@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using FleetManager.Helpers;
+using FleetManager.Services;
 using Microsoft.Win32;
 using System.IO;
 using System.Configuration;
@@ -11,6 +12,7 @@ namespace FleetManager.ViewModels
 {
     public class SettingsViewModel : BaseViewModel
     {
+        private readonly NotificationPersistenceService? _notificationService;
         // Propriétés Base de données
         private string _databaseServer = "localhost";
         private string _databaseName = "fleet_manager";
@@ -24,6 +26,10 @@ namespace FleetManager.ViewModels
         private int _insuranceAlertDays = 30;
         private bool _enableHighConsumptionAlerts = true;
         private double _highConsumptionThreshold = 20;
+        private bool _enableVehicleActionNotifications = true;
+        private bool _enableFuelActionNotifications = true;
+        private bool _enableMaintenanceActionNotifications = true;
+        private bool _enableDeletionActionNotifications = true;
 
         // Propriétés Rapports
         private string _defaultDateFormat = "dd/MM/yyyy";
@@ -43,6 +49,7 @@ namespace FleetManager.ViewModels
 
         public SettingsViewModel()
         {
+            _notificationService = App.ServiceProvider?.GetService(typeof(NotificationPersistenceService)) as NotificationPersistenceService;
             // Commandes
             TestConnectionCommand = new AsyncRelayCommand(_ => TestConnectionAsync());
             BrowseFolderCommand = new RelayCommand(_ => BrowseFolder());
@@ -117,6 +124,30 @@ namespace FleetManager.ViewModels
         {
             get => _highConsumptionThreshold;
             set => SetProperty(ref _highConsumptionThreshold, value);
+        }
+
+        public bool EnableVehicleActionNotifications
+        {
+            get => _enableVehicleActionNotifications;
+            set => SetProperty(ref _enableVehicleActionNotifications, value);
+        }
+
+        public bool EnableFuelActionNotifications
+        {
+            get => _enableFuelActionNotifications;
+            set => SetProperty(ref _enableFuelActionNotifications, value);
+        }
+
+        public bool EnableMaintenanceActionNotifications
+        {
+            get => _enableMaintenanceActionNotifications;
+            set => SetProperty(ref _enableMaintenanceActionNotifications, value);
+        }
+
+        public bool EnableDeletionActionNotifications
+        {
+            get => _enableDeletionActionNotifications;
+            set => SetProperty(ref _enableDeletionActionNotifications, value);
         }
 
         #endregion
@@ -264,12 +295,23 @@ namespace FleetManager.ViewModels
             }
         }
 
-        private void SaveSettings()
+        private async void SaveSettings()
         {
             try
             {
                 // Enregistrer les paramètres (ici on pourrait utiliser un fichier de configuration)
                 // Pour l'instant, on simule juste la sauvegarde
+
+                if (_notificationService != null)
+                {
+                    await _notificationService.UpdateAppNotificationSettingsAsync(new AppNotificationSettings
+                    {
+                        EnableVehicleNotifications = EnableVehicleActionNotifications,
+                        EnableFuelNotifications = EnableFuelActionNotifications,
+                        EnableMaintenanceNotifications = EnableMaintenanceActionNotifications,
+                        EnableDeletionNotifications = EnableDeletionActionNotifications
+                    });
+                }
 
                 MessageBox.Show("Paramètres enregistrés avec succès!", "Enregistrement",
                     MessageBoxButton.OK, MessageBoxImage.Information);
@@ -308,6 +350,10 @@ namespace FleetManager.ViewModels
                 InsuranceAlertDays = 30;
                 EnableHighConsumptionAlerts = true;
                 HighConsumptionThreshold = 20;
+                EnableVehicleActionNotifications = true;
+                EnableFuelActionNotifications = true;
+                EnableMaintenanceActionNotifications = true;
+                EnableDeletionActionNotifications = true;
 
                 // Rapports
                 DefaultDateFormat = "dd/MM/yyyy";
@@ -331,6 +377,14 @@ namespace FleetManager.ViewModels
         {
             // Charger les paramètres depuis un fichier de configuration ou la base de données
             // Pour l'instant, on utilise les valeurs par défaut
+            if (_notificationService != null)
+            {
+                var settings = _notificationService.GetAppNotificationSettings();
+                EnableVehicleActionNotifications = settings.EnableVehicleNotifications;
+                EnableFuelActionNotifications = settings.EnableFuelNotifications;
+                EnableMaintenanceActionNotifications = settings.EnableMaintenanceNotifications;
+                EnableDeletionActionNotifications = settings.EnableDeletionNotifications;
+            }
         }
 
         private void CloseWindow()

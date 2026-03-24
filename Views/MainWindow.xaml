@@ -10,6 +10,10 @@
         WindowState="Maximized"
         Background="#F8FAFC">
 
+    <Window.InputBindings>
+        <KeyBinding Key="K" Modifiers="Control" Command="{Binding OpenGlobalSearchCommand}"/>
+    </Window.InputBindings>
+
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     </Window.Resources>
@@ -148,6 +152,22 @@
                                           Foreground="#475569"/>
                             </StackPanel>
                         </Button>
+
+                        <Button Command="{Binding ShowFeaturesCommand}"
+                                Height="40"
+                                Padding="20,0"
+                                HorizontalContentAlignment="Left"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🧰" FontSize="16" Margin="0,0,12,0"/>
+                                <TextBlock Text="Fonctionnalités" 
+                                          FontSize="14" 
+                                          Foreground="#475569"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
 
                     <!-- User Info en bas -->
@@ -231,7 +251,13 @@
                                     Command="{Binding ShowNotificationsCommand}">
                                 <Grid>
                                     <TextBlock Text="🔔" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    <Ellipse Width="8" Height="8" Fill="#EF4444" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0"/>
+                                    <Ellipse Width="8"
+                                             Height="8"
+                                             Fill="#EF4444"
+                                             HorizontalAlignment="Right"
+                                             VerticalAlignment="Top"
+                                             Margin="0,4,4,0"
+                                             Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}"/>
                                 </Grid>
                             </Button>
                         </Border>
@@ -253,6 +279,28 @@
                                           Foreground="#94A3B8"/>
                             </StackPanel>
                         </StackPanel>
+
+                        <!-- Bouton Fonctionnalités -->
+                        <Border Background="#10B981"
+                                CornerRadius="8"
+                                Padding="16,0"
+                                Height="40"
+                                Cursor="Hand"
+                                Margin="0,0,12,0">
+                            <Button Content="🧰 Fonctionnalités"
+                                    Background="Transparent"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Padding="0"
+                                    FontSize="14"
+                                    FontWeight="Medium"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Cursor="Hand"
+                                    Command="{Binding ShowFeaturesCommand}"
+                                    ToolTip="Outils et fonctionnalités (Prix carburant, Insertion SQL, ParcVehiculesAPI)">
+                            </Button>
+                        </Border>
 
                         <!-- Bouton Export -->
                         <Border Background="#3B82F6"

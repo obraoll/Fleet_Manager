@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using FleetManager.Helpers;
 using FleetManager.Services;
 using FleetManager.Views;
@@ -13,10 +15,12 @@ using System.Runtime.CompilerServices;
 
 namespace FleetManager.ViewModels
 {
-    public class MainViewModel : INotifyPropertyChanged
+    public class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         private readonly AuthenticationService _authService;
         private readonly IServiceProvider _serviceProvider;
+        private readonly NotificationPersistenceService _notificationPersistence;
+        private readonly IApplicationNavigationService _applicationNavigation;
         private object? _currentView;
         private string _currentUserName = "Utilisateur";
         private string _currentUserRole = "User";
@@ -24,6 +28,7 @@ namespace FleetManager.ViewModels
         private bool _isSuperAdmin;
         private string _searchText = string.Empty;
         private bool _isDarkMode = false;
+        private int _notificationCount;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -105,6 +110,19 @@ namespace FleetManager.ViewModels
         public string ThemeIcon => _isDarkMode ? "🌙" : "☀️";
         public string ThemeText => _isDarkMode ? "Dark" : "Light";
 
+        public int NotificationCount
+        {
+            get => _notificationCount;
+            set
+            {
+                _notificationCount = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasNotifications));
+            }
+        }
+
+        public bool HasNotifications => NotificationCount > 0;
+
         // Commandes de navigation
         public ICommand NavigateCommand { get; }
         public ICommand LogoutCommand { get; }
@@ -118,11 +136,22 @@ namespace FleetManager.ViewModels
         public ICommand ToggleThemeCommand { get; }
         public ICommand ShowNotificationsCommand { get; }
         public ICommand ExportCommand { get; }
+        public ICommand ShowFeaturesCommand { get; }
+        public ICommand OpenGlobalSearchCommand { get; }
 
-        public MainViewModel(AuthenticationService authService, IServiceProvider serviceProvider)
+        public MainViewModel(AuthenticationService authService, IServiceProvider serviceProvider, NotificationPersistenceService notificationPersistence, IApplicationNavigationService applicationNavigation)
         {
             _authService = authService;
             _serviceProvider = serviceProvider;
+            _notificationPersistence = notificationPersistence ?? throw new ArgumentNullException(nameof(notificationPersistence));
+            _applicationNavigation = applicationNavigation ?? throw new ArgumentNullException(nameof(applicationNavigation));
+            _notificationPersistence.AppNotificationsChanged += OnAppNotificationsChanged;
+
+            _applicationNavigation.RegisterHandler(registration =>
+            {
+                Navigate("VehiclesView");
+                _ = DispatcherNavigateToVehicleAsync(registration);
+            });
 
             // Initialisation des commandes
             NavigateCommand = new RelayCommand(param => Navigate(param as string));
@@ -137,12 +166,40 @@ namespace FleetManager.ViewModels
             ToggleThemeCommand = new RelayCommand(param => ToggleTheme());
             ShowNotificationsCommand = new RelayCommand(param => ShowNotifications());
             ExportCommand = new RelayCommand(param => ShowExportMenu(param));
+            ShowFeaturesCommand = new RelayCommand(param => ShowFeatures());
+            OpenGlobalSearchCommand = new RelayCommand(_ => OpenGlobalSearch());
 
             // Initialisation des informations utilisateur
             InitializeUserInfo();
 
             // Vue par défaut
             Navigate("DashboardView");
+
+            // Charger le badge notifications au démarrage
+            _ = RefreshNotificationBadgeAsync();
+        }
+
+        private void OnAppNotificationsChanged()
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null)
+            {
+                return;
+            }
+
+            if (dispatcher.CheckAccess())
+            {
+                _ = RefreshNotificationBadgeAsync();
+            }
+            else
+            {
+                dispatcher.BeginInvoke(new Action(() => _ = RefreshNotificationBadgeAsync()));
+            }
+        }
+
+        public void Dispose()
+        {
+            _notificationPersistence.AppNotificationsChanged -= OnAppNotificationsChanged;
         }
 
         private void InitializeUserInfo()
@@ -465,6 +522,13 @@ namespace FleetManager.ViewModels
                         }
                     }
                 }
+
+                if (Application.Current.MainWindow != null)
+                {
+                    Application.Current.MainWindow.Background = IsDarkMode
+                        ? new SolidColorBrush(Color.FromRgb(15, 23, 42))
+                        : new SolidColorBrush(Color.FromRgb(248, 250, 252));
+                }
             }
             catch (Exception ex)
             {
@@ -493,10 +557,103 @@ namespace FleetManager.ViewModels
                 }
                 
                 window.ShowDialog();
+
+                // Rafraîchir le badge après fermeture de la fenêtre notifications
+                _ = RefreshNotificationBadgeAsync();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Erreur lors de l'ouverture des notifications:\n{ex.Message}",
+                    "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task RefreshNotificationBadgeAsync()
+        {
+            try
+            {
+                if (_serviceProvider == null)
+                {
+                    NotificationCount = 0;
+                    return;
+                }
+
+                var statsService = _serviceProvider.GetRequiredService<StatisticsService>();
+                _notificationPersistence.ReloadAppNotificationsFromDisk();
+
+                List<DashboardAlert> alerts;
+                try
+                {
+                    alerts = await statsService.GetDashboardAlertsAsync();
+                }
+                catch (Exception statsEx)
+                {
+                    // Si les alertes système échouent, on garde au moins le badge
+                    // basé sur les notifications d'actions.
+                    System.Diagnostics.Debug.WriteLine($"Erreur alertes système pour badge: {statsEx.Message}");
+                    alerts = new List<DashboardAlert>();
+                }
+                var appNotifications = _notificationPersistence.GetAppNotifications();
+                var deletedIds = _notificationPersistence.GetDeletedNotificationIds();
+
+                NotificationCount = alerts
+                    .Concat(appNotifications)
+                    .GroupBy(a => a.Id)
+                    .Select(g => g.First())
+                    .Count(a => !deletedIds.Contains(a.Id));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Erreur lors du chargement du badge notifications: {ex.Message}");
+                NotificationCount = 0;
+            }
+        }
+
+        private void OpenGlobalSearch()
+        {
+            try
+            {
+                if (_serviceProvider == null) return;
+                var vm = _serviceProvider.GetRequiredService<GlobalSearchViewModel>();
+                var w = new GlobalSearchWindow(vm)
+                {
+                    Owner = Application.Current.MainWindow,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                if (w.ShowDialog() == true && !string.IsNullOrWhiteSpace(w.SelectedRegistration))
+                {
+                    _applicationNavigation.NavigateToVehicleByRegistration(w.SelectedRegistration);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur recherche globale:\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ShowFeatures()
+        {
+            try
+            {
+                var window = _serviceProvider.GetRequiredService<FeaturesWindow>();
+                
+                // Vérifier que MainWindow est visible avant de définir Owner
+                var mainWindow = Application.Current.MainWindow;
+                if (mainWindow != null && mainWindow.IsLoaded && mainWindow.IsVisible)
+                {
+                    window.Owner = mainWindow;
+                    window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                }
+                else
+                {
+                    window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                }
+                
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors de l'ouverture de la fenêtre de test:\n{ex.Message}",
                     "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -691,10 +848,57 @@ namespace FleetManager.ViewModels
             }
         }
 
-        private void ExportToExcel()
+        private async void ExportToExcel()
         {
-            MessageBox.Show("L'export Excel sera bientôt disponible.",
-                "Export Excel", MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                var saveDialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "Fichiers Excel (*.xlsx)|*.xlsx",
+                    FileName = $"FleetManager_Export_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+                };
+
+                if (saveDialog.ShowDialog() == true && _serviceProvider != null)
+                {
+                    var exportService = _serviceProvider.GetRequiredService<ExportService>();
+                    var vehicleService = _serviceProvider.GetRequiredService<VehicleService>();
+                    var vehicles = await vehicleService.GetAllVehiclesAsync();
+                    if (vehicles != null && vehicles.Any())
+                    {
+                        var (success, message) = await exportService.ExportVehiclesToExcelAsync(vehicles, saveDialog.FileName);
+                        MessageBox.Show(success ? $"✅ {message}" : message,
+                            success ? "Export Excel" : "Erreur",
+                            MessageBoxButton.OK,
+                            success ? MessageBoxImage.Information : MessageBoxImage.Error);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Aucun véhicule à exporter.", "Export Excel", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors de l'export Excel:\n{ex.Message}",
+                    "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task DispatcherNavigateToVehicleAsync(string? registration)
+        {
+            try
+            {
+                await Task.Delay(80);
+                await Application.Current.Dispatcher.InvokeAsync(new Func<Task>(async () =>
+                {
+                    if (CurrentView is VehiclesView vv && vv.DataContext is VehiclesViewModel vm)
+                        await vm.SelectByRegistrationAsync(registration);
+                }));
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Navigation véhicule: {ex.Message}");
+            }
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)

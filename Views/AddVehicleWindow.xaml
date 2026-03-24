@@ -52,6 +52,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <!-- Immatriculation -->
@@ -87,6 +88,13 @@
                                  Text="{Binding VIN, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource ModernTextBox}"
                                  ToolTip="Numéro d'identification du véhicule (17 caractères)"/>
+
+                        <!-- Mode d'insertion -->
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Mode d'insertion" Style="{StaticResource FormLabel}"/>
+                        <ComboBox Grid.Row="5" Grid.Column="2"
+                                  SelectedItem="{Binding InsertionMode, UpdateSourceTrigger=PropertyChanged}"
+                                  ItemsSource="{Binding InsertionModes}"
+                                  Height="42"/>
                     </Grid>
 
                     <!-- Separator -->

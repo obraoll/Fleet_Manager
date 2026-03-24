@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FleetManager.Models;
 using CsvHelper;
+using ClosedXML.Excel;
 using CsvHelper.Configuration;
 using System.Globalization;
 using iText.Kernel.Pdf;
@@ -643,6 +644,91 @@ namespace FleetManager.Services
             catch (Exception ex)
             {
                 return (false, $"Erreur lors de l'export des comparaisons: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Export Excel des statistiques par véhicule (ClosedXML).
+        /// </summary>
+        public Task<(bool Success, string Message)> ExportStatisticsToExcelAsync(List<VehicleStatistics> statistics, string filePath)
+        {
+            try
+            {
+                using var wb = new XLWorkbook();
+                var ws = wb.Worksheets.Add("Statistiques");
+                var headers = new[]
+                {
+                    "Véhicule", "Immatriculation", "Km", "Pleins", "L totaux", "Coût carburant (€)",
+                    "Conso moy. L/100km", "Coût maintenance (€)", "Coût total (€)"
+                };
+                for (int c = 0; c < headers.Length; c++)
+                    ws.Cell(1, c + 1).Value = headers[c];
+
+                int row = 2;
+                foreach (var s in statistics)
+                {
+                    ws.Cell(row, 1).Value = s.VehicleName;
+                    ws.Cell(row, 2).Value = s.RegistrationNumber;
+                    ws.Cell(row, 3).Value = s.CurrentMileage;
+                    ws.Cell(row, 4).Value = s.TotalRefuels;
+                    ws.Cell(row, 5).Value = s.TotalLiters;
+                    ws.Cell(row, 6).Value = s.TotalFuelCost;
+                    ws.Cell(row, 7).Value = s.AverageConsumption;
+                    ws.Cell(row, 8).Value = s.TotalMaintenanceCost;
+                    ws.Cell(row, 9).Value = s.TotalCost;
+                    row++;
+                }
+
+                ws.Columns().AdjustToContents();
+                wb.SaveAs(filePath);
+                return Task.FromResult((true, $"Export Excel : {statistics.Count} ligne(s)."));
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult((false, $"Erreur Excel: {ex.Message}"));
+            }
+        }
+
+        /// <summary>
+        /// Export Excel des véhicules (complément au CSV).
+        /// </summary>
+        public Task<(bool Success, string Message)> ExportVehiclesToExcelAsync(List<Vehicle> vehicles, string filePath)
+        {
+            try
+            {
+                using var wb = new XLWorkbook();
+                var ws = wb.Worksheets.Add("Véhicules");
+                var headers = new[]
+                {
+                    "Immatriculation", "Marque", "Modèle", "Année", "Type", "Carburant",
+                    "Km", "Statut", "Date achat", "Prix achat"
+                };
+                for (int c = 0; c < headers.Length; c++)
+                    ws.Cell(1, c + 1).Value = headers[c];
+
+                int row = 2;
+                foreach (var v in vehicles)
+                {
+                    ws.Cell(row, 1).Value = v.RegistrationNumber;
+                    ws.Cell(row, 2).Value = v.Brand;
+                    ws.Cell(row, 3).Value = v.Model;
+                    ws.Cell(row, 4).Value = v.Year;
+                    ws.Cell(row, 5).Value = v.VehicleType;
+                    ws.Cell(row, 6).Value = v.FuelType;
+                    ws.Cell(row, 7).Value = v.CurrentMileage;
+                    ws.Cell(row, 8).Value = v.Status;
+                    ws.Cell(row, 9).Value = v.PurchaseDate?.ToString("dd/MM/yyyy") ?? "";
+                    ws.Cell(row, 10).Value = v.PurchasePrice ?? 0;
+                    row++;
+                }
+
+                ws.Columns().AdjustToContents();
+                wb.SaveAs(filePath);
+                return Task.FromResult((true, $"Export Excel : {vehicles.Count} véhicule(s)."));
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult((false, $"Erreur Excel: {ex.Message}"));
             }
         }
 

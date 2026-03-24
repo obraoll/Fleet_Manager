@@ -12,6 +12,12 @@
     <Company>BTS SIO</Company>
     <Product>Fleet Manager</Product>
     <Description>Application de gestion de parc automobile</Description>
+    <!--
+      Corrige un problème de build où des attributs d’assembly sont générés en double
+      via les projets temporaires WPF (wpftmp).
+    -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
     <!-- Désactiver les avertissements de nullabilité courants -->
     <NoWarn>$(NoWarn);CS8618;CS8604;CS8603;CS8602;CS8601;CS8600;CS8892</NoWarn>
   </PropertyGroup>
@@ -28,7 +34,10 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="MySql.Data" Version="9.5.0" />
-    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />    <!-- Graphiques LiveCharts -->
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+    <!-- SQLite pour déploiement standalone -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.10" />
+    <!-- Graphiques LiveCharts -->
 
     <!-- Export PDF - Using iText 9 (compatible with .NET 8) -->
     <PackageReference Include="itext" Version="9.0.0" />
@@ -36,6 +45,7 @@
     
     <!-- Export CSV -->
     <PackageReference Include="CsvHelper" Version="33.1.0" />
+    <PackageReference Include="ClosedXML" Version="0.102.3" />
     
     <!-- Sécurité BCrypt -->
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
@@ -62,6 +72,19 @@
     <Folder Include="Views\" />
     <Folder Include="Services\" />
     <Folder Include="Helpers\" />
+  </ItemGroup>
+
+  <!-- Exclure le projet de tests (dossier imbriqué sous le même répertoire) -->
+  <ItemGroup>
+    <Compile Remove="FleetManager.Tests\**" />
+  </ItemGroup>
+
+  <!-- Exclure le projet ParcVehiculesAPI de la compilation -->
+  <ItemGroup>
+    <Compile Remove="ParcVehiculesAPI\**" />
+    <Content Remove="ParcVehiculesAPI\**" />
+    <EmbeddedResource Remove="ParcVehiculesAPI\**" />
+    <None Remove="ParcVehiculesAPI\**" />
   </ItemGroup>
 
 </Project>

@@ -359,18 +359,15 @@ namespace FleetManager.ViewModels
 
         private async Task<PeriodStatistics> LoadPeriodStatisticsAsync(DateTime start, DateTime end)
         {
-            // Simulation - À remplacer par vraies requêtes
-            await Task.Delay(500);
-
-            var random = new Random();
+            var fs = await _statisticsService.GetFleetPeriodStatisticsAsync(start, end);
             return new PeriodStatistics
             {
-                FuelCost = random.Next(5000, 15000),
-                MaintenanceCost = random.Next(2000, 8000),
-                TotalMileage = random.Next(10000, 50000),
-                AverageConsumption = (decimal)(random.NextDouble() * 3 + 6),
-                TotalLiters = random.Next(1000, 5000),
-                VehicleCount = random.Next(10, 25)
+                FuelCost = fs.FuelCost,
+                MaintenanceCost = fs.MaintenanceCost,
+                TotalMileage = fs.TotalMileage,
+                AverageConsumption = fs.AverageConsumption,
+                TotalLiters = fs.TotalLiters,
+                VehicleCount = fs.VehicleCount
             };
         }
 
@@ -482,8 +479,33 @@ namespace FleetManager.ViewModels
 
         private async Task ExportComparisonAsync()
         {
-            MessageBox.Show("Export de la comparaison - Fonctionnalité à implémenter",
-                "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                var dlg = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "CSV (*.csv)|*.csv",
+                    FileName = $"Comparaison_periodes_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+                };
+                if (dlg.ShowDialog() != true)
+                    return;
+
+                var lines = new System.Collections.Generic.List<string>
+                {
+                    "Indicateur;Période 1;Période 2;Différence;%"
+                };
+                foreach (var row in ComparisonDetails)
+                {
+                    lines.Add($"{row.Indicator};{row.Period1Value};{row.Period2Value};{row.Difference};{row.PercentageChange:F2}");
+                }
+
+                await System.IO.File.WriteAllLinesAsync(dlg.FileName, lines, System.Text.Encoding.UTF8);
+                MessageBox.Show($"Export enregistré :\n{dlg.FileName}", "Export",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Export", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void CloseWindow()

@@ -1,16 +1,18 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using FleetManager.Services;
+using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 
 namespace FleetManager
 {
     public class DatabaseDiagnostic
     {
-        public static async Task TestConnectionAsync()
+        public static async Task<bool> TestDatabaseConnectionAsync()
         {
-            Console.WriteLine("=== TEST DE CONNEXION MYSQL ===\n");
-
             try
             {
                 // Charger la configuration
@@ -19,194 +21,177 @@ namespace FleetManager
                     .AddJsonFile("appsettings.json", optional: false)
                     .Build();
 
-                var connectionString = configuration.GetConnectionString("DefaultConnection");
-                Console.WriteLine($"Chaîne de connexion : {connectionString}\n");
+                var connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+                System.Diagnostics.Debug.WriteLine($"=== TEST DE CONNEXION BASE DE DONNÉES ===");
+                System.Diagnostics.Debug.WriteLine($"Chaîne de connexion : {connectionString}");
 
-                // Test de connexion direct
-                Console.WriteLine("1. Test de connexion directe...");
-                using var connection = new MySqlConnection(connectionString);
+                // Détecter le type de base de données
+                var dbConfigService = new DatabaseConfigurationService(configuration);
+                System.Diagnostics.Debug.WriteLine($"Type de base de données détecté : {dbConfigService.CurrentDatabaseType}");
 
-                await connection.OpenAsync();
-                Console.WriteLine("✅ Connexion réussie !");
-
-                // Test de version MySQL
-                Console.WriteLine("\n2. Version de MySQL...");
-                using var command = new MySqlCommand("SELECT VERSION()", connection);
-                var version = await command.ExecuteScalarAsync();
-                Console.WriteLine($"✅ Version MySQL : {version}");
-
-                // Test de création de base de données
-                Console.WriteLine("\n3. Création de la base 'fleet_manager' si nécessaire...");
-                var createDbCommand = new MySqlCommand("CREATE DATABASE IF NOT EXISTS fleet_manager", connection);
-                await createDbCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Base de données prête");
-
-                // Test de sélection de la base
-                Console.WriteLine("\n4. Sélection de la base de données...");
-                var useDbCommand = new MySqlCommand("USE fleet_manager", connection);
-                await useDbCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Base sélectionnée");
-
-                // Test de création d'une table simple
-                Console.WriteLine("\n5. Test de création de table...");
-                var createTableCommand = new MySqlCommand(@"
-                    CREATE TABLE IF NOT EXISTS test_connection (
-                        id INT AUTO_INCREMENT PRIMARY KEY,
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                    )", connection);
-                await createTableCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Table de test créée");
-
-                // Test d'insertion
-                Console.WriteLine("\n6. Test d'insertion...");
-                var insertCommand = new MySqlCommand("INSERT INTO test_connection () VALUES ()", connection);
-                await insertCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Insertion réussie");
-
-                // Test de lecture
-                Console.WriteLine("\n7. Test de lecture...");
-                var selectCommand = new MySqlCommand("SELECT COUNT(*) FROM test_connection", connection);
-                var count = await selectCommand.ExecuteScalarAsync();
-                Console.WriteLine($"✅ Nombre d'enregistrements : {count}");
-
-                // Nettoyage
-                Console.WriteLine("\n8. Nettoyage...");
-                var dropCommand = new MySqlCommand("DROP TABLE test_connection", connection);
-                await dropCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Table supprimée");
-
-                Console.WriteLine("\n🎉 TOUS LES TESTS RÉUSSIS !");
-                Console.WriteLine("\nVotre base de données MySQL est prête pour Fleet Manager.");
-            }
-            catch (MySqlException ex)
-            {
-                Console.WriteLine($"\n❌ ERREUR MYSQL : {ex.Message}");
-                Console.WriteLine($"Code d'erreur : {ex.Number}");
-
-                switch (ex.Number)
+                if (dbConfigService.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite)
                 {
-                    case 1045:
-                        Console.WriteLine("\n🔧 SOLUTION :");
-                        Console.WriteLine("- Vérifiez que l'utilisateur 'root' peut se connecter sans mot de passe");
-                        Console.WriteLine("- Ou modifiez la chaîne de connexion dans appsettings.json avec le bon mot de passe");
-                        break;
-                    case 1049:
-                        Console.WriteLine("\n🔧 SOLUTION :");
-                        Console.WriteLine("- La base 'fleet_manager' sera créée automatiquement");
-                        break;
-                    case 2003:
-                        Console.WriteLine("\n🔧 SOLUTION :");
-                        Console.WriteLine("- Vérifiez que MySQL est démarré");
-                        Console.WriteLine("- Vérifiez le port (3306)");
-                        break;
+                    return await TestSqliteConnectionAsync(dbConfigService);
+                }
+                else
+                {
+                    return await TestMySqlConnectionAsync(connectionString);
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"\n❌ ERREUR : {ex.Message}");
-                Console.WriteLine($"Type : {ex.GetType().Name}");
+                System.Diagnostics.Debug.WriteLine($"❌ ERREUR : {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Type : {ex.GetType().Name}");
                 if (ex.InnerException != null)
                 {
-                    Console.WriteLine($"Erreur interne : {ex.InnerException.Message}");
+                    System.Diagnostics.Debug.WriteLine($"Erreur interne : {ex.InnerException.Message}");
                 }
+                return false;
             }
         }
 
-        public static async Task<bool> TestDatabaseConnectionAsync()
+        private static async Task<bool> TestSqliteConnectionAsync(DatabaseConfigurationService dbConfig)
         {
-            Console.WriteLine("=== TEST DE CONNEXION MYSQL ===\n");
-
             try
             {
-                // Charger la configuration
-                var configuration = new ConfigurationBuilder()
-                    .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                    .AddJsonFile("appsettings.json", optional: false)
-                    .Build();
+                System.Diagnostics.Debug.WriteLine("1. Vérification du fichier SQLite...");
+                dbConfig.EnsureSqliteDatabaseExists();
+                System.Diagnostics.Debug.WriteLine($"✅ Fichier SQLite : {dbConfig.DatabasePath}");
 
-                var connectionString = configuration.GetConnectionString("DefaultConnection");
-                Console.WriteLine($"Chaîne de connexion : {connectionString}\n");
+                System.Diagnostics.Debug.WriteLine("2. Test de connexion...");
+                var serviceCollection = new ServiceCollection();
+                serviceCollection.AddSingleton(dbConfig);
+                serviceCollection.AddDbContext<FleetDbContext>(options =>
+                {
+                    dbConfig.ConfigureDbContext(options);
+                });
 
-                // Test de connexion direct
-                Console.WriteLine("1. Test de connexion directe...");
+                using var serviceProvider = serviceCollection.BuildServiceProvider();
+                using var scope = serviceProvider.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
+
+                bool canConnect = await Task.Run(() => dbContext.Database.CanConnect());
+                if (!canConnect)
+                {
+                    System.Diagnostics.Debug.WriteLine("❌ Impossible de se connecter à SQLite");
+                    return false;
+                }
+                System.Diagnostics.Debug.WriteLine("✅ Connexion SQLite réussie");
+
+                System.Diagnostics.Debug.WriteLine("3. Vérification des tables...");
+                bool tablesExist = await Task.Run(() => dbContext.Database.EnsureCreated());
+                System.Diagnostics.Debug.WriteLine($"✅ Tables vérifiées/créées : {tablesExist}");
+
+                System.Diagnostics.Debug.WriteLine("🎉 TOUS LES TESTS SQLITE RÉUSSIS !");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ ERREUR SQLITE : {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Type : {ex.GetType().Name}");
+                if (ex.InnerException != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Erreur interne : {ex.InnerException.Message}");
+                }
+                return false;
+            }
+        }
+
+        private static async Task<bool> TestMySqlConnectionAsync(string connectionString)
+        {
+            try
+            {
+                System.Diagnostics.Debug.WriteLine("1. Test de connexion MySQL...");
                 using var connection = new MySqlConnection(connectionString);
-
                 await connection.OpenAsync();
-                Console.WriteLine("✅ Connexion réussie !");
+                System.Diagnostics.Debug.WriteLine("✅ Connexion MySQL réussie");
 
-                // Test de version MySQL
-                Console.WriteLine("\n2. Version de MySQL...");
-                using var command = new MySqlCommand("SELECT VERSION()", connection);
-                var version = await command.ExecuteScalarAsync();
-                Console.WriteLine($"✅ Version MySQL : {version}");
+                System.Diagnostics.Debug.WriteLine("2. Version MySQL...");
+                using var versionCommand = new MySqlCommand("SELECT VERSION()", connection);
+                var version = await versionCommand.ExecuteScalarAsync();
+                System.Diagnostics.Debug.WriteLine($"✅ Version MySQL : {version}");
 
-                // Test de création de base de données
-                Console.WriteLine("\n3. Création de la base 'fleet_manager' si nécessaire...");
+                System.Diagnostics.Debug.WriteLine("3. Création de la base 'fleet_manager' si nécessaire...");
                 var createDbCommand = new MySqlCommand("CREATE DATABASE IF NOT EXISTS fleet_manager", connection);
                 await createDbCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Base de données prête");
+                System.Diagnostics.Debug.WriteLine("✅ Base de données prête");
 
-                // Test de sélection de la base
-                Console.WriteLine("\n4. Sélection de la base de données...");
-                var useDbCommand = new MySqlCommand("USE fleet_manager", connection);
-                await useDbCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Base sélectionnée");
+                System.Diagnostics.Debug.WriteLine("4. Sélection de la base...");
+                var useCommand = new MySqlCommand("USE fleet_manager", connection);
+                await useCommand.ExecuteNonQueryAsync();
+                System.Diagnostics.Debug.WriteLine("✅ Base sélectionnée");
 
-                // Test de création d'une table simple
-                Console.WriteLine("\n5. Test de création de table...");
-                var createTableCommand = new MySqlCommand(@"
-                    CREATE TABLE IF NOT EXISTS test_connection (
-                        id INT AUTO_INCREMENT PRIMARY KEY,
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                    )", connection);
-                await createTableCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Table de test créée");
-
-                // Test d'insertion
-                Console.WriteLine("\n6. Test d'insertion...");
-                var insertCommand = new MySqlCommand("INSERT INTO test_connection () VALUES ()", connection);
-                await insertCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Insertion réussie");
-
-                // Test de lecture
-                Console.WriteLine("\n7. Test de lecture...");
-                var selectCommand = new MySqlCommand("SELECT COUNT(*) FROM test_connection", connection);
-                var count = await selectCommand.ExecuteScalarAsync();
-                Console.WriteLine($"✅ Nombre d'enregistrements : {count}");
-
-                // Nettoyage
-                Console.WriteLine("\n8. Nettoyage...");
-                var dropCommand = new MySqlCommand("DROP TABLE test_connection", connection);
-                await dropCommand.ExecuteNonQueryAsync();
-                Console.WriteLine("✅ Table supprimée");
-
-                Console.WriteLine("\n🎉 TOUS LES TESTS RÉUSSIS !");
-                Console.WriteLine("\nVotre base de données MySQL est prête pour Fleet Manager.");
+                System.Diagnostics.Debug.WriteLine("🎉 TOUS LES TESTS MYSQL RÉUSSIS !");
                 return true;
             }
             catch (MySqlException ex)
             {
-                Console.WriteLine($"\n❌ ERREUR MYSQL : {ex.Message}");
-                Console.WriteLine($"Code d'erreur : {ex.Number}");
+                System.Diagnostics.Debug.WriteLine($"❌ ERREUR MYSQL : {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Code d'erreur : {ex.Number}");
 
                 switch (ex.Number)
                 {
                     case 1045:
-                        Console.WriteLine("\n🔧 SOLUTION :");
-                        Console.WriteLine("- Vérifiez que l'utilisateur 'root' peut se connecter sans mot de passe");
-                        Console.WriteLine("- Ou modifiez la chaîne de connexion dans appsettings.json avec le bon mot de passe");
+                        System.Diagnostics.Debug.WriteLine("🔧 SOLUTION : Vérifiez les identifiants MySQL");
                         break;
                     case 1049:
-                        Console.WriteLine("\n🔧 SOLUTION :");
-                        Console.WriteLine("- La base 'fleet_manager' sera créée automatiquement");
+                        System.Diagnostics.Debug.WriteLine("🔧 SOLUTION : La base sera créée automatiquement");
                         break;
                     case 2003:
-                        Console.WriteLine("\n🔧 SOLUTION :");
-                        Console.WriteLine("- Vérifiez que MySQL est démarré");
-                        Console.WriteLine("- Vérifiez le port (3306)");
+                        System.Diagnostics.Debug.WriteLine("🔧 SOLUTION : Vérifiez que MySQL est démarré");
                         break;
                 }
                 return false;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ ERREUR : {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Type : {ex.GetType().Name}");
+                if (ex.InnerException != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Erreur interne : {ex.InnerException.Message}");
+                }
+                return false;
+            }
+        }
+
+        public static async Task TestConnectionAsync()
+        {
+            Console.WriteLine("=== TEST DE CONNEXION BASE DE DONNÉES ===\n");
+
+            try
+            {
+                // Charger la configuration
+                var configuration = new ConfigurationBuilder()
+                    .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
+                    .AddJsonFile("appsettings.json", optional: false)
+                    .Build();
+
+                var connectionString = configuration.GetConnectionString("DefaultConnection");
+                Console.WriteLine($"Chaîne de connexion : {connectionString}\n");
+
+                // Détecter le type de base de données
+                var dbConfigService = new DatabaseConfigurationService(configuration);
+                Console.WriteLine($"Type de base de données : {dbConfigService.CurrentDatabaseType}\n");
+
+                if (dbConfigService.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite)
+                {
+                    var result = await TestSqliteConnectionAsync(dbConfigService);
+                    if (result)
+                    {
+                        Console.WriteLine("\n🎉 TOUS LES TESTS SQLITE RÉUSSIS !");
+                        Console.WriteLine("\nVotre base de données SQLite est prête pour Fleet Manager.");
+                    }
+                }
+                else
+                {
+                    var result = await TestMySqlConnectionAsync(connectionString ?? "");
+                    if (result)
+                    {
+                        Console.WriteLine("\n🎉 TOUS LES TESTS MYSQL RÉUSSIS !");
+                        Console.WriteLine("\nVotre base de données MySQL est prête pour Fleet Manager.");
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -216,7 +201,6 @@ namespace FleetManager
                 {
                     Console.WriteLine($"Erreur interne : {ex.InnerException.Message}");
                 }
-                return false;
             }
         }
     }

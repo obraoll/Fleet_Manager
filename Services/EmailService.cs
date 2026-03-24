@@ -2,6 +2,7 @@ using System;
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 
 namespace FleetManager.Services
 {
@@ -19,23 +20,18 @@ namespace FleetManager.Services
     /// </summary>
     public class EmailService : IEmailService
     {
-        private readonly string _smtpServer = "smtp.gmail.com";
-        private readonly int _smtpPort = 587;
-        private readonly string _senderEmail = "fleet.manager.noreply@gmail.com";
-        private readonly string _senderPassword = ""; // À configurer dans appsettings.json
+        private readonly string _smtpServer;
+        private readonly int _smtpPort;
+        private readonly string _senderEmail;
+        private readonly string _senderPassword;
 
-        public EmailService()
+        public EmailService(IConfiguration configuration)
         {
-            // Charger depuis configuration si disponible
-            try
-            {
-                _senderEmail = System.Configuration.ConfigurationManager.AppSettings["EmailService:SenderEmail"] ?? _senderEmail;
-                _senderPassword = System.Configuration.ConfigurationManager.AppSettings["EmailService:SenderPassword"] ?? _senderPassword;
-            }
-            catch
-            {
-                // Utiliser les valeurs par défaut
-            }
+            var section = configuration.GetSection("EmailService");
+            _smtpServer = section["SmtpServer"] ?? "smtp.gmail.com";
+            _smtpPort = int.TryParse(section["SmtpPort"], out var p) ? p : 587;
+            _senderEmail = section["SenderEmail"] ?? "fleet.manager.noreply@gmail.com";
+            _senderPassword = section["SenderPassword"] ?? "";
         }
 
         /// <summary>

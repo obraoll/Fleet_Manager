@@ -9,6 +9,7 @@ using System.Windows.Input;
 using FleetManager.Helpers;
 using FleetManager.Models;
 using FleetManager.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FleetManager.ViewModels
 {
@@ -531,6 +532,29 @@ namespace FleetManager.ViewModels
 
                     MessageBox.Show("Plein de carburant enregistré avec succès !", "Succès",
                         MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    // Notification automatique: plein enregistré
+                    try
+                    {
+                        var notificationService = App.ServiceProvider.GetRequiredService<NotificationPersistenceService>();
+                        if (notificationService.ShouldNotifyFuel())
+                        {
+                            await notificationService.AddAppNotificationAsync(new DashboardAlert
+                            {
+                                Id = $"App_FuelAdded_{SelectedVehicle.RegistrationNumber}_{DateTime.Now:yyyyMMddHHmmssfff}",
+                                Type = AlertType.HighConsumption,
+                                Title = "Plein enregistré",
+                                Message = $"{SelectedVehicle.RegistrationNumber}: {QuantityLiters:F1} L à {PricePerLiter:F2} €/L (total {TotalCost:F2} €).",
+                                VehicleRegistration = SelectedVehicle.RegistrationNumber,
+                                Date = DateTime.Now,
+                                Priority = AlertPriority.Low
+                            });
+                        }
+                    }
+                    catch (Exception notifEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Erreur notification plein ajouté: {notifEx.Message}");
+                    }
 
                     // Fermer la fenêtre
                     if (parameter is Window window)

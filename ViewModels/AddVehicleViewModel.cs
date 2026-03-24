@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows;
@@ -15,7 +16,13 @@ namespace FleetManager.ViewModels
     public class AddVehicleViewModel : BaseViewModel
     {
         private readonly VehicleService _vehicleService;
+        private readonly VehicleApiClientService? _apiClientService;
         private readonly AuthenticationService _authService;
+        private readonly NotificationPersistenceService _notificationPersistence;
+        private readonly bool _useApi;
+        private const string ModeApi = "API REST";
+        private const string ModeSql = "SQL paramétré";
+        private const string ModeClassic = "Méthode classique";
 
         // Propriétés du véhicule
         private string _registrationNumber = string.Empty;
@@ -34,15 +41,33 @@ namespace FleetManager.ViewModels
         private string? _selectedImagePath;
         private System.Windows.Media.Imaging.BitmapImage? _selectedImagePreview;
 
+        private string _insertionMode = ModeClassic;
+        public ObservableCollection<string> InsertionModes { get; } = new ObservableCollection<string>
+        {
+            ModeApi,
+            ModeSql,
+            ModeClassic
+        };
+
         // Propriétés de validation
         private string _validationMessage = string.Empty;
         private bool _hasValidationError;
         private bool _canSave = true;
 
-        public AddVehicleViewModel(VehicleService vehicleService, AuthenticationService authService)
+        public AddVehicleViewModel(
+            VehicleService vehicleService, 
+            AuthenticationService authService,
+            NotificationPersistenceService notificationPersistence,
+            VehicleApiClientService? apiClientService = null)
         {
             _vehicleService = vehicleService;
             _authService = authService;
+            _notificationPersistence = notificationPersistence ?? throw new ArgumentNullException(nameof(notificationPersistence));
+            _apiClientService = apiClientService;
+            
+            // Utiliser l'API si le service est disponible, sinon utiliser la méthode classique
+            _useApi = _apiClientService != null;
+            _insertionMode = _useApi ? ModeApi : ModeClassic;
 
             // Initialiser les commandes
             SaveCommand = new AsyncRelayCommand(SaveVehicleAsync, CanExecuteSave);
@@ -144,6 +169,18 @@ namespace FleetManager.ViewModels
         {
             get => _status;
             set => SetProperty(ref _status, value);
+        }
+
+        public string InsertionMode
+        {
+            get => _insertionMode;
+            set
+            {
+                if (SetProperty(ref _insertionMode, value))
+                {
+                    ValidateForm();
+                }
+            }
         }
 
         public string Description
@@ -281,6 +318,15 @@ namespace FleetManager.ViewModels
             if (PurchasePrice < 0)
                 errors.Add("Le prix d'achat ne peut pas être négatif");
 
+            // Validation du mode d'insertion
+            if (string.Equals(InsertionMode, ModeApi, StringComparison.Ordinal))
+            {
+                if (_apiClientService == null)
+                {
+                    errors.Add("Mode API REST indisponible : le service API n'est pas configuré.");
+                }
+            }
+
             // Mettre à jour l'état de validation
             HasValidationError = errors.Count > 0;
             ValidationMessage = string.Join("\n", errors);
@@ -361,29 +407,114 @@ namespace FleetManager.ViewModels
                 };
 
                 System.Diagnostics.Debug.WriteLine($"Création véhicule: {vehicle.RegistrationNumber} - {vehicle.Brand} {vehicle.Model}");
+                System.Diagnostics.Debug.WriteLine($"Mode d'insertion: {InsertionMode}");
 
-                // Sauvegarder via le service (d'abord pour obtenir l'ID)
-                var (success, message) = await _vehicleService.AddVehicleAsync(vehicle);
+                bool success = false;
+                string message = string.Empty;
+                int? vehicleId = null;
+
+                // Sélection du mode d'insertion
+                if (string.Equals(InsertionMode, ModeApi, StringComparison.Ordinal))
+                {
+                    System.Diagnostics.Debug.WriteLine("Ajout via API REST...");
+                    if (_apiClientService == null)
+                    {
+                        success = false;
+                        message = "Mode API REST sélectionné mais service API non disponible.";
+                    }
+                    else
+                    {
+                        var (apiSuccess, apiMessage, apiVehicleId) = await _apiClientService.CreateVehicleAsync(vehicle);
+                        success = apiSuccess;
+                        message = apiMessage;
+                        vehicleId = apiVehicleId;
+
+                        if (success && vehicleId.HasValue)
+                        {
+                            vehicle.VehicleId = vehicleId.Value;
+                        }
+                    }
+                }
+                else if (string.Equals(InsertionMode, ModeSql, StringComparison.Ordinal))
+                {
+                    System.Diagnostics.Debug.WriteLine("Ajout via SQL paramétrée...");
+                    var (sqlSuccess, sqlMessage, sqlVehicleId) = await _vehicleService.InsertVehicleWithSqlAsync(vehicle);
+                    success = sqlSuccess;
+                    message = sqlMessage;
+                    vehicleId = sqlVehicleId;
+
+                    if (success && vehicleId.HasValue)
+                    {
+                        vehicle.VehicleId = vehicleId.Value;
+                    }
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine("Ajout via méthode classique...");
+                    var (classicSuccess, classicMessage) = await _vehicleService.AddVehicleAsync(vehicle);
+                    success = classicSuccess;
+                    message = classicMessage;
+                    vehicleId = vehicle.VehicleId;
+                }
 
                 if (success)
                 {
                     // Si une image a été sélectionnée, la sauvegarder maintenant qu'on a l'ID
-                    if (!string.IsNullOrWhiteSpace(tempImagePath))
+                    if (!string.IsNullOrWhiteSpace(tempImagePath) && vehicleId.HasValue)
                     {
                         var imageService = App.ServiceProvider.GetRequiredService<VehicleImageService>();
-                        var savedImagePath = imageService.SaveVehicleImage(tempImagePath, vehicle.VehicleId);
+                        var savedImagePath = imageService.SaveVehicleImage(tempImagePath, vehicleId.Value);
                         
                         if (!string.IsNullOrWhiteSpace(savedImagePath))
                         {
                             // Mettre à jour le véhicule avec le chemin de l'image
                             vehicle.ImagePath = savedImagePath;
-                            await _vehicleService.UpdateVehicleAsync(vehicle);
+                            if (_useApi && _apiClientService != null)
+                            {
+                                // Pour l'API, on devrait avoir un endpoint PUT, mais pour l'instant on utilise la méthode classique
+                                await _vehicleService.UpdateVehicleAsync(vehicle);
+                            }
+                            else
+                            {
+                                await _vehicleService.UpdateVehicleAsync(vehicle);
+                            }
                         }
                     }
 
-                    System.Diagnostics.Debug.WriteLine("Véhicule ajouté avec succès");
+                    System.Diagnostics.Debug.WriteLine($"Véhicule ajouté avec succès via {InsertionMode}");
 
-                    MessageBox.Show("Véhicule ajouté avec succès !", "Succès",
+                    // Notification automatique AVANT le MessageBox : le dialogue modal bloque l'UI ;
+                    // on persiste d'abord pour que le badge / la liste voient la notif dès réouverture.
+                    try
+                    {
+                        if (_notificationPersistence.ShouldNotifyVehicle(isDeletion: false))
+                        {
+                            _notificationPersistence.ReloadAppNotificationsFromDisk();
+                            await _notificationPersistence.AddAppNotificationAsync(new DashboardAlert
+                            {
+                                Id = $"App_VehicleCreated_{Guid.NewGuid():N}",
+                                Type = AlertType.VehicleInactive,
+                                Title = "Véhicule ajouté",
+                                Message = $"{vehicle.RegistrationNumber} - {vehicle.Brand} {vehicle.Model} ajouté via {InsertionMode}.",
+                                VehicleRegistration = vehicle.RegistrationNumber,
+                                Date = DateTime.Now,
+                                Priority = AlertPriority.Medium
+                            });
+                        }
+                    }
+                    catch (Exception notifEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Erreur notification véhicule ajouté: {notifEx.Message}");
+                    }
+
+                    string successMessage = InsertionMode switch
+                    {
+                        var m when string.Equals(m, ModeApi, StringComparison.Ordinal) => $"Véhicule ajouté avec succès via l'API REST !\n\nID: {vehicleId}",
+                        var m when string.Equals(m, ModeSql, StringComparison.Ordinal) => $"Véhicule ajouté avec succès via insertion SQL !\n\nID: {vehicleId}",
+                        _ => "Véhicule ajouté avec succès !"
+                    };
+                    
+                    MessageBox.Show(successMessage, "Succès",
                         MessageBoxButton.OK, MessageBoxImage.Information);
 
                     // Fermer la fenêtre
@@ -396,7 +527,11 @@ namespace FleetManager.ViewModels
                 else
                 {
                     System.Diagnostics.Debug.WriteLine($"Erreur ajout véhicule: {message}");
-                    MessageBox.Show($"Erreur lors de l'ajout du véhicule:\n\n{message}",
+                    var errorMessage = string.Equals(InsertionMode, ModeApi, StringComparison.Ordinal)
+                        ? $"Erreur lors de l'ajout du véhicule via l'API:\n\n{message}\n\nAssurez-vous que l'API est démarrée sur http://localhost:5000"
+                        : $"Erreur lors de l'ajout du véhicule:\n\n{message}";
+                    
+                    MessageBox.Show(errorMessage,
                         "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }

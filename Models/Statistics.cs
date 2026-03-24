@@ -243,4 +243,17 @@ namespace FleetManager.Models
         public string PerformanceGrade { get; set; } = string.Empty; // A, B, C, D, E
         public List<string> Recommendations { get; set; } = new();
     }
+
+    /// <summary>
+    /// Agrégats flotte sur une plage de dates (comparaison de périodes).
+    /// </summary>
+    public class FleetPeriodStatistics
+    {
+        public decimal FuelCost { get; set; }
+        public decimal MaintenanceCost { get; set; }
+        public decimal TotalMileage { get; set; }
+        public decimal AverageConsumption { get; set; }
+        public decimal TotalLiters { get; set; }
+        public int VehicleCount { get; set; }
+    }
 }

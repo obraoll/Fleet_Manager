@@ -35,6 +35,10 @@
 
             <!-- Contenu principal -->
             <StackPanel VerticalAlignment="Center" Margin="32,50,32,32">
+                <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16">
+                    <TextBlock Text="{Binding SecurityNotice}" TextWrapping="Wrap" FontSize="12" Foreground="#92400E"/>
+                </Border>
+
                 <!-- En-tête -->
                 <StackPanel HorizontalAlignment="Center" Margin="0,0,0,32">
                     <Border Width="48" Height="48" Background="#6366F1" CornerRadius="8" Margin="0,0,0,16">
@@ -112,7 +116,7 @@
                             CornerRadius="6"
                             Padding="10,8"
                             Margin="0,0,0,16"
-                            Visibility="{Binding ErrorMessage, Converter={StaticResource BoolToVisibility}}">
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}">
                         <TextBlock Text="{Binding ErrorMessage}"
                                    Foreground="#DC2626"
                                    FontSize="12"

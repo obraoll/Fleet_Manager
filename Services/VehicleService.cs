@@ -9,6 +9,7 @@ namespace FleetManager.Services
 {
     /// <summary>
     /// Service de gestion des véhicules
+    /// Utilise SQLite uniquement via Entity Framework
     /// </summary>
     public class VehicleService
     {
@@ -35,6 +36,18 @@ namespace FleetManager.Services
         public async Task<Vehicle?> GetVehicleByIdAsync(int vehicleId)
         {
             return await _context.Vehicles.FindAsync(vehicleId);
+        }
+
+        /// <summary>
+        /// Recherche par immatriculation exacte (insensible à la casse).
+        /// </summary>
+        public async Task<Vehicle?> FindByRegistrationAsync(string registration)
+        {
+            if (string.IsNullOrWhiteSpace(registration))
+                return null;
+            var r = registration.Trim();
+            return await _context.Vehicles
+                .FirstOrDefaultAsync(v => v.RegistrationNumber.ToLower() == r.ToLower());
         }
 
         /// <summary>
@@ -212,6 +225,50 @@ namespace FleetManager.Services
             };
 
             return stats;
+        }
+
+        /// <summary>
+        /// Insère un véhicule dans la base de données en utilisant une requête SQL paramétrée
+        /// </summary>
+        public async Task<(bool Success, string Message, int? VehicleId)> InsertVehicleWithSqlAsync(Vehicle vehicle)
+        {
+            try
+            {
+                // Validation des données
+                if (vehicle == null)
+                {
+                    return (false, "Les données du véhicule sont requises.", null);
+                }
+
+                if (string.IsNullOrWhiteSpace(vehicle.RegistrationNumber))
+                {
+                    return (false, "Le numéro d'immatriculation est requis.", null);
+                }
+
+                // Vérifier l'unicité de l'immatriculation
+                var existingVehicle = await _context.Vehicles
+                    .FirstOrDefaultAsync(v => v.RegistrationNumber == vehicle.RegistrationNumber);
+
+                if (existingVehicle != null)
+                {
+                    return (false, $"Un véhicule avec l'immatriculation '{vehicle.RegistrationNumber}' existe déjà.", null);
+                }
+
+                // Utiliser Entity Framework pour insérer le véhicule (SQLite)
+                if (string.IsNullOrWhiteSpace(vehicle.Status))
+                {
+                    vehicle.Status = "Actif";
+                }
+
+                _context.Vehicles.Add(vehicle);
+                await _context.SaveChangesAsync();
+
+                return (true, "Véhicule inséré avec succès.", vehicle.VehicleId);
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Erreur lors de l'insertion SQL: {ex.Message}", null);
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -16,6 +17,7 @@ namespace FleetManager.ViewModels
     {
         private readonly FuelService _fuelService;
         private readonly VehicleService _vehicleService;
+        private readonly FuelPriceApiService _fuelPriceService;
         private readonly AuthenticationService _authService;
         private readonly IServiceProvider _serviceProvider;
         private ObservableCollection<FuelRecord> _fuelRecords = new();
@@ -25,10 +27,19 @@ namespace FleetManager.ViewModels
         private FuelRecord? _selectedFuelRecord;
         private string _searchText = string.Empty;
 
-        public FuelViewModel(FuelService fuelService, VehicleService vehicleService, AuthenticationService authService, IServiceProvider serviceProvider)
+        private string _fuelPriceResult = "Cliquez sur \"Actualiser\" pour récupérer le prix du carburant.";
+        private string _jsonFilePath = "";
+
+        public FuelViewModel(
+            FuelService fuelService,
+            VehicleService vehicleService,
+            FuelPriceApiService fuelPriceService,
+            AuthenticationService authService,
+            IServiceProvider serviceProvider)
         {
             _fuelService = fuelService;
             _vehicleService = vehicleService;
+            _fuelPriceService = fuelPriceService;
             _authService = authService;
             _serviceProvider = serviceProvider;
             LoadDataCommand = new AsyncRelayCommand(LoadDataAsync);
@@ -36,6 +47,7 @@ namespace FleetManager.ViewModels
             EditFuelRecordCommand = new AsyncRelayCommand(EditFuelRecordAsync);
             DeleteFuelRecordCommand = new AsyncRelayCommand(DeleteFuelRecordAsync);
             ResetFiltersCommand = new RelayCommand(ResetFilters);
+            GetFuelPriceCommand = new AsyncRelayCommand(GetFuelPriceAsync);
 
             // Charger les données au démarrage
             _ = LoadDataAsync(null);
@@ -88,6 +100,19 @@ namespace FleetManager.ViewModels
         public AsyncRelayCommand EditFuelRecordCommand { get; }
         public AsyncRelayCommand DeleteFuelRecordCommand { get; }
         public ICommand ResetFiltersCommand { get; }
+        public AsyncRelayCommand GetFuelPriceCommand { get; }
+
+        public string FuelPriceResult
+        {
+            get => _fuelPriceResult;
+            set => SetProperty(ref _fuelPriceResult, value);
+        }
+
+        public string JsonFilePath
+        {
+            get => _jsonFilePath;
+            set => SetProperty(ref _jsonFilePath, value);
+        }
         private async Task AddFuelRecordAsync(object? parameter)
         {
             try
@@ -221,7 +246,40 @@ namespace FleetManager.ViewModels
             SelectedVehicle = null;
         }
 
+        private async Task GetFuelPriceAsync(object? parameter)
+        {
+            try
+            {
+                FuelPriceResult = "Récupération en cours...";
+                JsonFilePath = "";
 
+                var (success, message, data) = await _fuelPriceService.GetFuelPricesAsync();
+
+                if (success && data != null)
+                {
+                    FuelPriceResult =
+                        $"✅ Succès\n\n" +
+                        $"Type de carburant: {data.PrixNom ?? "N/A"}\n" +
+                        $"Prix: {data.PrixValeur ?? "N/A"} €/L\n" +
+                        $"Station: {data.Adresse ?? "N/A"}\n" +
+                        $"Ville: {data.Ville ?? "N/A"}\n" +
+                        $"Code postal: {data.Cp ?? "N/A"}\n" +
+                        $"Mise à jour: {data.PrixMaj ?? "N/A"}\n\n" +
+                        $"Message: {message}";
+
+                    var appDirectory = AppDomain.CurrentDomain.BaseDirectory;
+                    JsonFilePath = Path.Combine(appDirectory, "fuel_prices.json");
+                }
+                else
+                {
+                    FuelPriceResult = $"❌ Erreur: {message}";
+                }
+            }
+            catch (Exception ex)
+            {
+                FuelPriceResult = $"❌ Exception: {ex.Message}\n\nDétails: {ex.StackTrace}";
+            }
+        }
 
         private async Task DeleteFuelRecordAsync(object? parameter)
         {

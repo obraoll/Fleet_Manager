@@ -1,0 +1,35 @@
+<Window x:Class="FleetManager.Views.AuditLogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Journal d'audit"
+        Height="560" Width="920"
+        WindowStartupLocation="CenterOwner"
+        Background="#F8FAFC">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="Dernières actions (création / modification / suppression)" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+            <Button Content="Actualiser" Margin="16,0,0,0" Padding="12,6" Command="{Binding RefreshCommand}" Cursor="Hand"/>
+        </StackPanel>
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Entries}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  HeadersVisibility="Column"
+                  AlternatingRowBackground="#F1F5F9"
+                  GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Date" Binding="{Binding OccurredAt, StringFormat=dd/MM/yyyy HH:mm}" Width="140"/>
+                <DataGridTextColumn Header="Utilisateur" Binding="{Binding UserName}" Width="120"/>
+                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="100"/>
+                <DataGridTextColumn Header="Entité" Binding="{Binding EntityType}" Width="120"/>
+                <DataGridTextColumn Header="Clé" Binding="{Binding EntityKey}" Width="140"/>
+                <DataGridTextColumn Header="Détails" Binding="{Binding Details}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

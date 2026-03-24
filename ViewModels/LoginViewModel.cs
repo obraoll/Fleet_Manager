@@ -59,6 +59,10 @@ namespace FleetManager.ViewModels
         public AsyncRelayCommand LoginCommand { get; }
         public AsyncRelayCommand DiagnosticCommand { get; }
 
+        /// <summary>Message affiché sur l'écran de connexion (démo / sécurité).</summary>
+        public string SecurityNotice { get; } =
+            "Démo / jury : changez les mots de passe par défaut (comptes admin / démo) ; ne pas utiliser en production sans durcissement (rôles, mots de passe, HTTPS API).";
+
         private bool CanLogin(object? parameter)
         {
             var canLogin = !string.IsNullOrWhiteSpace(Username) &&
@@ -207,7 +211,7 @@ namespace FleetManager.ViewModels
                 {
                     ErrorMessage = "✗ Problème avec la base de données";
                     MessageBox.Show(
-                        "✗ Diagnostic échoué !\n\nIl y a un problème avec la base de données.\nVérifiez que MySQL est démarré et configuré correctement.\n\nConsultez la console pour plus de détails.",
+                        "✗ Diagnostic échoué !\n\nIl y a un problème avec la base de données.\nVérifiez la configuration dans appsettings.json.\n\nConsultez la console pour plus de détails.",
                         "Diagnostic - Échec",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);

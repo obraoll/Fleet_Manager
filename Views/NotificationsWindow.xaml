@@ -14,6 +14,7 @@
         <helpers:RelativeTimeConverter x:Key="RelativeTimeConverter"/>
         <helpers:AlertIconConverter x:Key="AlertIconConverter"/>
         <helpers:PriorityColorConverter x:Key="PriorityColorConverter"/>
+        <helpers:NotificationOriginConverter x:Key="NotificationOriginConverter"/>
     </Window.Resources>
 
     <Grid>
@@ -45,8 +46,8 @@
                             CornerRadius="12"
                             Padding="8,4"
                             Margin="12,0,0,0"
-                            Visibility="{Binding VisibleAlerts.Count, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="{Binding VisibleAlerts.Count}"
+                            Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding NotificationCount}"
                                   Foreground="White"
                                   FontSize="12"
                                   FontWeight="Bold"/>
@@ -56,31 +57,54 @@
                               FontSize="14" 
                               Foreground="#94A3B8"
                               Margin="12,0,0,0"
-                              Visibility="{Binding VisibleAlerts.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}"/>
+                              Visibility="{Binding HasNoNotifications, Converter={StaticResource BoolToVisibility}}"/>
                 </StackPanel>
 
-                <Button Grid.Column="1"
-                        Content="Supprimer tout"
-                        Command="{Binding DeleteAllAlertsCommand}"
-                        Visibility="{Binding VisibleAlerts.Count, Converter={StaticResource BoolToVisibility}}"
-                        Background="#EF4444"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Padding="12,6"
-                        FontSize="12"
-                        FontWeight="Medium"
-                        Cursor="Hand">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}"
-                                    CornerRadius="6"
-                                    Padding="{TemplateBinding Padding}">
-                                <ContentPresenter HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="Actualiser"
+                            Command="{Binding LoadAlertsCommand}"
+                            Background="#3B82F6"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Padding="12,6"
+                            FontSize="12"
+                            FontWeight="Medium"
+                            Cursor="Hand"
+                            Margin="0,0,8,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="6"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Content="Supprimer tout"
+                            Command="{Binding DeleteAllAlertsCommand}"
+                            Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}"
+                            Background="#EF4444"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Padding="12,6"
+                            FontSize="12"
+                            FontWeight="Medium"
+                            Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="6"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -133,6 +157,16 @@
                                                       FontWeight="Medium"
                                                       Foreground="White"/>
                                         </Border>
+
+                                        <Border CornerRadius="4"
+                                               Padding="6,2"
+                                               Margin="0,0,8,0"
+                                               Background="{Binding Id, Converter={StaticResource NotificationOriginConverter}, ConverterParameter=Background}">
+                                            <TextBlock Text="{Binding Id, Converter={StaticResource NotificationOriginConverter}, ConverterParameter=Text}"
+                                                      FontSize="10"
+                                                      FontWeight="Medium"
+                                                      Foreground="{Binding Id, Converter={StaticResource NotificationOriginConverter}, ConverterParameter=Foreground}"/>
+                                        </Border>
                                         
                                         <TextBlock Text="{Binding Date, Converter={StaticResource RelativeTimeConverter}}"
                                                   FontSize="10"
@@ -140,21 +174,36 @@
                                     </StackPanel>
                                 </StackPanel>
 
-                                <Button Grid.Column="1"
-                                       Command="{Binding DataContext.DeleteAlertCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Top">
+                                    <Button Command="{Binding DataContext.OpenNotificationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           CommandParameter="{Binding}"
+                                           Background="#EEF2FF"
+                                           Foreground="#3730A3"
+                                           BorderBrush="#C7D2FE"
+                                           BorderThickness="1"
+                                           Padding="10,6"
+                                           Margin="0,0,0,8"
+                                           Cursor="Hand"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           ToolTip="Ouvre la fiche véhicules filtrée sur l’immatriculation (si disponible)">
+                                        <TextBlock Text="Ouvrir véhicule"/>
+                                    </Button>
+                                    <Button Command="{Binding DataContext.DeleteAlertCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                        CommandParameter="{Binding}"
                                        Background="Transparent"
                                        BorderThickness="0"
                                        Padding="8"
                                        Cursor="Hand"
                                        ToolTip="Supprimer"
-                                       VerticalAlignment="Top">
-                                    <TextBlock Text="✕" 
+                                       HorizontalAlignment="Right">
+                                        <TextBlock Text="✕" 
                                               FontSize="18" 
                                               Foreground="#94A3B8"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
-                                </Button>
+                                    </Button>
+                                </StackPanel>
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -166,7 +215,7 @@
         <StackPanel Grid.Row="1"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
-                   Visibility="{Binding VisibleAlerts.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Inverse}">
+                   Visibility="{Binding HasNoNotifications, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="📬"
                       FontSize="48"
                       HorizontalAlignment="Center"
@@ -174,6 +223,12 @@
             <TextBlock Text="Aucune notification pour le moment."
                       FontSize="14"
                       Foreground="#94A3B8"
+                      HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding StatusMessage}"
+                      FontSize="12"
+                      Foreground="#64748B"
+                      Margin="0,8,0,0"
+                      TextWrapping="Wrap"
                       HorizontalAlignment="Center"/>
         </StackPanel>
 

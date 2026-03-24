@@ -298,16 +298,72 @@ namespace FleetManager.Services
                 using var scope = _scopeFactory.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
 
-                if (!await context.Users.AnyAsync())
+                // Garantir que les comptes de dev existent et ont les mots de passe attendus.
+                // Sinon, si la DB existe déjà mais que les mots de passe ont été changés,
+                // la connexion échoue alors que l'UI affiche des identifiants "par défaut".
+                var defaults = new[]
                 {
-                    // Créer le super administrateur par défaut
-                    await CreateUserAsync("superadmin", "SuperAdmin123!", "Super Administrateur", "superadmin@fleetmanager.com", UserRole.SuperAdmin);
+                    new { Username = "superadmin", Password = "SuperAdmin123!", FullName = "Super Administrateur", Email = "superadmin@fleetmanager.com", Role = UserRole.SuperAdmin },
+                    new { Username = "admin", Password = "admin123", FullName = "Administrateur", Email = "admin@fleetmanager.com", Role = UserRole.Admin },
+                    new { Username = "user", Password = "user123", FullName = "Utilisateur Standard", Email = "user@fleetmanager.com", Role = UserRole.User },
+                };
 
-                    // Créer l'administrateur par défaut
-                    await CreateUserAsync("admin", "admin123", "Administrateur", "admin@fleetmanager.com", UserRole.Admin);
+                bool changed = false;
+                foreach (var d in defaults)
+                {
+                    var user = await context.Users.FirstOrDefaultAsync(u => u.Username == d.Username);
 
-                    // Créer un utilisateur standard
-                    await CreateUserAsync("user", "user123", "Utilisateur Standard", "user@fleetmanager.com", UserRole.User);
+                    if (user == null)
+                    {
+                        context.Users.Add(new User
+                        {
+                            Username = d.Username,
+                            PasswordHash = BCrypt.Net.BCrypt.HashPassword(d.Password),
+                            FullName = d.FullName,
+                            Email = d.Email,
+                            Role = d.Role.ToString(),
+                            IsActive = true,
+                            CreatedAt = DateTime.Now
+                        });
+                        changed = true;
+                        continue;
+                    }
+
+                    // Mettre à jour les champs "statiques" si nécessaire.
+                    if (user.Role != d.Role.ToString())
+                    {
+                        user.Role = d.Role.ToString();
+                        changed = true;
+                    }
+                    if (user.FullName != d.FullName)
+                    {
+                        user.FullName = d.FullName;
+                        changed = true;
+                    }
+                    if (user.Email != d.Email)
+                    {
+                        user.Email = d.Email;
+                        changed = true;
+                    }
+                    if (!user.IsActive)
+                    {
+                        user.IsActive = true;
+                        changed = true;
+                    }
+
+                    // Si le hash ne correspond pas au mot de passe attendu, on le met à jour.
+                    // (BCrypt gère le sel, donc on doit vérifier via Verify puis re-hasher si besoin.)
+                    if (string.IsNullOrWhiteSpace(user.PasswordHash) ||
+                        !BCrypt.Net.BCrypt.Verify(d.Password, user.PasswordHash))
+                    {
+                        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(d.Password);
+                        changed = true;
+                    }
+                }
+
+                if (changed)
+                {
+                    await context.SaveChangesAsync();
                 }
             }
             catch (Exception)

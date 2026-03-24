@@ -9,6 +9,13 @@ namespace FleetManager.Views
         {
             InitializeComponent();
             DataContext = viewModel;
+            Closed += (_, _) =>
+            {
+                if (DataContext is MainViewModel vm)
+                {
+                    vm.Dispose();
+                }
+            };
         }
 
     }

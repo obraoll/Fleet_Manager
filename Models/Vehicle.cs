@@ -80,6 +80,8 @@ namespace FleetManager.Models
         public virtual ICollection<FuelRecord> FuelRecords { get; set; } = new List<FuelRecord>();
         // MaintenanceRecords navigation property retirée - utilisation d'ADO.NET uniquement
         public virtual ICollection<VehicleAssignment> VehicleAssignments { get; set; } = new List<VehicleAssignment>();
+        public virtual ICollection<VehicleReservation> VehicleReservations { get; set; } = new List<VehicleReservation>();
+        public virtual ICollection<VehicleDocument> VehicleDocuments { get; set; } = new List<VehicleDocument>();
 
         // Propriétés calculées
         [NotMapped]

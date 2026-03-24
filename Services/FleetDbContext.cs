@@ -19,6 +19,9 @@ namespace FleetManager.Services
         // MaintenanceRecord retiré du DbContext - utilisation d'ADO.NET uniquement
         public DbSet<Driver> Drivers { get; set; } = null!;
         public DbSet<VehicleAssignment> VehicleAssignments { get; set; } = null!;
+        public DbSet<VehicleReservation> VehicleReservations { get; set; } = null!;
+        public DbSet<VehicleDocument> VehicleDocuments { get; set; } = null!;
+        public DbSet<AuditLogEntry> AuditLogEntries { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -58,6 +61,26 @@ namespace FleetManager.Services
                 entity.HasOne(va => va.Driver)
                     .WithMany(d => d.VehicleAssignments)
                     .HasForeignKey(va => va.DriverId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<VehicleReservation>(entity =>
+            {
+                entity.HasOne(r => r.Vehicle)
+                    .WithMany(v => v.VehicleReservations)
+                    .HasForeignKey(r => r.VehicleId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(r => r.Driver)
+                    .WithMany()
+                    .HasForeignKey(r => r.DriverId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<VehicleDocument>(entity =>
+            {
+                entity.HasOne(d => d.Vehicle)
+                    .WithMany(v => v.VehicleDocuments)
+                    .HasForeignKey(d => d.VehicleId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

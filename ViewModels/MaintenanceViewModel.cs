@@ -8,6 +8,7 @@ using System.Windows.Input;
 using FleetManager.Helpers;
 using FleetManager.Models;
 using FleetManager.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 
 namespace FleetManager.ViewModels
@@ -367,6 +368,28 @@ namespace FleetManager.ViewModels
 
                     if (success)
                     {
+                        try
+                        {
+                            var notificationService = App.ServiceProvider.GetRequiredService<NotificationPersistenceService>();
+                            if (notificationService.ShouldNotifyMaintenance(isDeletion: true))
+                            {
+                                await notificationService.AddAppNotificationAsync(new DashboardAlert
+                                {
+                                    Id = $"App_MaintenanceDeleted_{maintenanceVM.MaintenanceRecord.MaintenanceRecordId}_{DateTime.Now:yyyyMMddHHmmssfff}",
+                                    Type = AlertType.MaintenanceDue,
+                                    Title = "Entretien supprimé",
+                                    Message = $"{maintenanceVM.VehicleRegistration}: entretien {maintenanceVM.MaintenanceRecord.MaintenanceType} supprimé.",
+                                    VehicleRegistration = maintenanceVM.VehicleRegistration,
+                                    Date = DateTime.Now,
+                                    Priority = AlertPriority.Medium
+                                });
+                            }
+                        }
+                        catch (Exception notifEx)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Erreur notification suppression maintenance: {notifEx.Message}");
+                        }
+
                         MessageBox.Show("Entretien supprimé avec succès", "Succès",
                             MessageBoxButton.OK, MessageBoxImage.Information);
                         await LoadMaintenancesAsync();

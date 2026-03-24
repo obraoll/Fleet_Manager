@@ -7,6 +7,7 @@ using FleetManager.Helpers;
 using FleetManager.Models;
 using FleetManager.Services;
 using FleetManager.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FleetManager.Views
 {
@@ -326,6 +327,35 @@ namespace FleetManager.Views
 
                 if (result.success)
                 {
+                    // Notification automatique: maintenance créée / modifiée
+                    try
+                    {
+                        var notificationService = App.ServiceProvider.GetRequiredService<NotificationPersistenceService>();
+                        if (notificationService.ShouldNotifyMaintenance(isDeletion: false))
+                        {
+                            var registration = SelectedVehicle?.RegistrationNumber ?? "N/A";
+                            var title = IsEditMode ? "Entretien modifié" : "Entretien ajouté";
+                            var message = IsEditMode
+                                ? $"{registration}: entretien {SelectedMaintenanceType} modifié ({Cost:F2} €)."
+                                : $"{registration}: nouvel entretien {SelectedMaintenanceType} enregistré ({Cost:F2} €).";
+
+                            await notificationService.AddAppNotificationAsync(new DashboardAlert
+                            {
+                                Id = $"App_Maintenance_{maintenance.VehicleId}_{DateTime.Now:yyyyMMddHHmmssfff}",
+                                Type = AlertType.MaintenanceDue,
+                                Title = title,
+                                Message = message,
+                                VehicleRegistration = registration,
+                                Date = DateTime.Now,
+                                Priority = IsEditMode ? AlertPriority.Low : AlertPriority.Medium
+                            });
+                        }
+                    }
+                    catch (Exception notifEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Erreur notification maintenance: {notifEx.Message}");
+                    }
+
                     MessageBox.Show(result.message, "Succès",
                         MessageBoxButton.OK, MessageBoxImage.Information);
                     _window.DialogResult = true;

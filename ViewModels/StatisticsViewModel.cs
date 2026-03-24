@@ -15,6 +15,7 @@ using Microsoft.Win32;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 using System.IO;
+using FleetManager.Views;
 
 namespace FleetManager.ViewModels
 {
@@ -25,6 +26,7 @@ namespace FleetManager.ViewModels
         private readonly StatisticsService _statisticsService;
         private readonly ExportService _exportService;
         private readonly IEmailService _emailService;
+        private readonly TcoService _tcoService;
 
         // Collections principales
         private ObservableCollection<Vehicle> _vehicles = new();
@@ -78,19 +80,23 @@ namespace FleetManager.ViewModels
         private string _loadingMessage = string.Empty;
         private bool _showAdvancedFilters;
         private string _searchText = string.Empty;
+        private string _periodComparisonSummary = string.Empty;
+        private string _tcoSummary = string.Empty;
 
         public StatisticsViewModel(
             VehicleService vehicleService,
             FuelService fuelService,
             StatisticsService statisticsService,
             ExportService exportService,
-            IEmailService emailService)
+            IEmailService emailService,
+            TcoService tcoService)
         {
             _vehicleService = vehicleService;
             _fuelService = fuelService;
             _statisticsService = statisticsService;
             _exportService = exportService;
             _emailService = emailService;
+            _tcoService = tcoService;
 
             // Initialiser toutes les collections pour éviter les NullReferenceException
             _vehicles = new ObservableCollection<Vehicle>();
@@ -203,6 +209,18 @@ namespace FleetManager.ViewModels
         {
             get => _monthlyLabels;
             set => SetProperty(ref _monthlyLabels, value);
+        }
+
+        public string PeriodComparisonSummary
+        {
+            get => _periodComparisonSummary;
+            set => SetProperty(ref _periodComparisonSummary, value);
+        }
+
+        public string TcoSummary
+        {
+            get => _tcoSummary;
+            set => SetProperty(ref _tcoSummary, value);
         }
 
         #endregion
@@ -421,6 +439,7 @@ namespace FleetManager.ViewModels
         public ICommand SendReportCommand { get; private set; }
         public ICommand SetTargetsCommand { get; private set; }
         public ICommand AnalysisSettingsCommand { get; private set; }
+        public ICommand RefreshTcoCommand { get; private set; }
 
         private void InitializeCommands()
         {
@@ -440,6 +459,7 @@ namespace FleetManager.ViewModels
             SendReportCommand = new AsyncRelayCommand(SendReportAsync);
             SetTargetsCommand = new RelayCommand(_ => SetTargets());
             AnalysisSettingsCommand = new RelayCommand(_ => OpenAnalysisSettings());
+            RefreshTcoCommand = new AsyncRelayCommand(_ => RefreshTcoAsync());
         }
 
         #endregion
@@ -482,6 +502,8 @@ namespace FleetManager.ViewModels
                 {
                     MonthlyStatistics = new ObservableCollection<MonthlyStatistics>();
                 }
+
+                UpdatePeriodComparisonSummary();
                 
                 // Préparer les séries et labels pour les graphiques LiveCharts
                 try
@@ -895,19 +917,18 @@ namespace FleetManager.ViewModels
             {
                 var saveDialog = new SaveFileDialog
                 {
-                    Filter = "Fichiers CSV (*.csv)|*.csv",
-                    FileName = $"Statistiques_FleetManager_{DateTime.Now:yyyyMMdd}.csv"
+                    Filter = "Fichiers Excel (*.xlsx)|*.xlsx",
+                    FileName = $"Statistiques_FleetManager_{DateTime.Now:yyyyMMdd}.xlsx"
                 };
 
                 if (saveDialog.ShowDialog() == true)
                 {
-                    // Export CSV comme alternative à Excel
-                    var (success, message) = await _exportService.ExportStatisticsToCsvAsync(
+                    var (success, message) = await _exportService.ExportStatisticsToExcelAsync(
                         VehicleStatistics.ToList(), saveDialog.FileName);
 
                     if (success)
                     {
-                        MessageBox.Show("Export réussi!\n\nLe fichier CSV peut être ouvert dans Excel.", "Succès",
+                        MessageBox.Show("Export Excel réussi.", "Succès",
                             MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                     else
@@ -1082,10 +1103,63 @@ namespace FleetManager.ViewModels
             }
         }
 
+        private void UpdatePeriodComparisonSummary()
+        {
+            try
+            {
+                if (MonthlyStatistics == null || MonthlyStatistics.Count < 2)
+                {
+                    PeriodComparisonSummary = "Comparer deux mois : au moins 2 mois de données sont nécessaires.";
+                    return;
+                }
+
+                var ordered = MonthlyStatistics.OrderBy(x => x.Year).ThenBy(x => x.Month).ToList();
+                var last = ordered[^1];
+                var prev = ordered[^2];
+                var dFuel = last.FuelCost - prev.FuelCost;
+                var dMaint = last.MaintenanceCost - prev.MaintenanceCost;
+                var pct = prev.FuelCost != 0 ? (dFuel / prev.FuelCost) * 100 : 0;
+                PeriodComparisonSummary =
+                    $"Dernier mois ({last.MonthName}) vs précédent ({prev.MonthName}) — " +
+                    $"Carburant: {dFuel:+0.##;-0.##;0} € ({pct:F1} %), Maintenance: {dMaint:+0.##;-0.##;0} €.";
+            }
+            catch
+            {
+                PeriodComparisonSummary = "Comparaison indisponible.";
+            }
+        }
+
+        private async Task RefreshTcoAsync()
+        {
+            if (SelectedVehicle == null)
+            {
+                TcoSummary = "Sélectionnez un véhicule pour estimer le TCO sur la période.";
+                return;
+            }
+
+            var r = await _tcoService.ComputeForVehicleAsync(SelectedVehicle.VehicleId, StartDate, EndDate);
+            TcoSummary =
+                $"{r.RegistrationNumber}: TCO estimé sur la période = {r.TotalTco:C} " +
+                $"(carburant {r.FuelCost:C}, entretien {r.MaintenanceCost:C}, amort. {r.AmortizationEstimate:C}) — ≈ {r.CostPerKm:C}/km.";
+        }
+
         private void ComparePeriod()
         {
-            MessageBox.Show("Comparaison de périodes - En développement\n\nPériode Actuelle: " + SelectedPeriod,
-                "Comparaison de Périodes", MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                var vm = new PeriodComparisonViewModel(_statisticsService);
+                var w = new PeriodComparisonWindow(vm)
+                {
+                    Owner = Application.Current.MainWindow,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                w.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur :\n{ex.Message}", "Comparaison de périodes",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private async Task SendReportAsync(object? parameter)

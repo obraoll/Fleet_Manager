@@ -675,5 +675,86 @@ namespace FleetManager.Services
 
             return predictions;
         }
+
+        /// <summary>
+        /// Agrégats carburant / entretien / kilométrage sur une plage de dates.
+        /// </summary>
+        public async Task<FleetPeriodStatistics> GetFleetPeriodStatisticsAsync(DateTime start, DateTime end)
+        {
+            var fuelRecords = await _context.FuelRecords.AsNoTracking()
+                .Where(f => f.RefuelDate >= start && f.RefuelDate <= end)
+                .ToListAsync();
+
+            var maintenanceRecords = (await _maintenanceRepo.GetAllAsync())
+                .Where(m => m.MaintenanceDate >= start && m.MaintenanceDate <= end)
+                .ToList();
+
+            decimal totalMileage = 0;
+            foreach (var g in fuelRecords.GroupBy(f => f.VehicleId))
+            {
+                var ordered = g.OrderBy(f => f.RefuelDate).ToList();
+                if (ordered.Count >= 2)
+                {
+                    var delta = ordered.Last().Mileage - ordered.First().Mileage;
+                    if (delta > 0)
+                        totalMileage += delta;
+                }
+            }
+
+            var withConso = fuelRecords.Where(f => f.CalculatedConsumption > 0).ToList();
+            var avgConso = withConso.Any() ? withConso.Average(f => f.CalculatedConsumption ?? 0) : 0m;
+
+            return new FleetPeriodStatistics
+            {
+                FuelCost = fuelRecords.Sum(f => f.TotalCost),
+                MaintenanceCost = maintenanceRecords.Sum(m => m.Cost),
+                TotalMileage = totalMileage,
+                AverageConsumption = avgConso,
+                TotalLiters = fuelRecords.Sum(f => f.LitersRefueled),
+                VehicleCount = fuelRecords.Select(f => f.VehicleId).Distinct().Count()
+            };
+        }
+
+        /// <summary>
+        /// Tendance consommation journalière sur une plage donnée.
+        /// </summary>
+        public async Task<List<TimeSeriesData>> GetConsumptionTrendForRangeAsync(DateTime start, DateTime end)
+        {
+            var fuelRecords = await _context.FuelRecords
+                .AsNoTracking()
+                .Where(f => f.RefuelDate >= start && f.RefuelDate <= end && f.CalculatedConsumption > 0)
+                .OrderBy(f => f.RefuelDate)
+                .ToListAsync();
+
+            return fuelRecords.GroupBy(f => f.RefuelDate.Date)
+                .Select(g => new TimeSeriesData
+                {
+                    Date = g.Key,
+                    Value = g.Average(f => f.CalculatedConsumption) ?? 0m,
+                    Label = g.Key.ToString("dd/MM"),
+                    Category = "Consommation"
+                }).ToList();
+        }
+
+        /// <summary>
+        /// Tendance coûts journaliers sur une plage donnée.
+        /// </summary>
+        public async Task<List<TimeSeriesData>> GetCostTrendForRangeAsync(DateTime start, DateTime end)
+        {
+            var fuelRecords = await _context.FuelRecords
+                .AsNoTracking()
+                .Where(f => f.RefuelDate >= start && f.RefuelDate <= end)
+                .OrderBy(f => f.RefuelDate)
+                .ToListAsync();
+
+            return fuelRecords.GroupBy(f => f.RefuelDate.Date)
+                .Select(g => new TimeSeriesData
+                {
+                    Date = g.Key,
+                    Value = g.Sum(f => f.TotalCost),
+                    Label = g.Key.ToString("dd/MM"),
+                    Category = "Coût"
+                }).ToList();
+        }
     }
 }

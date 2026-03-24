@@ -92,6 +92,20 @@
                                 TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,5"/>
                         <TextBlock Text="{Binding HighConsumptionThreshold, StringFormat=+{0}% au-dessus de la moyenne}" 
                                    FontSize="11" Foreground="#666" HorizontalAlignment="Center"/>
+
+                        <TextBlock Style="{StaticResource LabelStyle}" Text="Notifications automatiques d'actions:" Margin="0,16,0,4"/>
+                        <CheckBox Content="Créer une notification quand un véhicule est ajouté"
+                                  IsChecked="{Binding EnableVehicleActionNotifications}"
+                                  Margin="0,4"/>
+                        <CheckBox Content="Créer une notification quand un plein est enregistré"
+                                  IsChecked="{Binding EnableFuelActionNotifications}"
+                                  Margin="0,4"/>
+                        <CheckBox Content="Créer une notification quand une maintenance est créée/modifiée"
+                                  IsChecked="{Binding EnableMaintenanceActionNotifications}"
+                                  Margin="0,4"/>
+                        <CheckBox Content="Inclure les notifications de suppression"
+                                  IsChecked="{Binding EnableDeletionActionNotifications}"
+                                  Margin="0,4"/>
                     </StackPanel>
                 </Border>
 

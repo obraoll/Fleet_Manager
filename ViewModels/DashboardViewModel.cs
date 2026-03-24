@@ -23,6 +23,8 @@ namespace FleetManager.ViewModels
         private readonly FuelService _fuelService;
         private readonly StatisticsService _statisticsService;
         private readonly ExportService _exportService;
+        private readonly ITargetService _targetService;
+        private readonly IApplicationNavigationService _applicationNavigation;
 
         // Propriétés pour les indicateurs clés
         private int _totalVehicles;
@@ -71,6 +73,10 @@ namespace FleetManager.ViewModels
         private decimal _yearlyOperatingCost;
         private decimal _monthlyAverageCost;
 
+        // Objectifs & conformité (aperçu)
+        private string _objectivesSummary = string.Empty;
+        private string _complianceScoreLabel = "—";
+
         // État de chargement
         private bool _isLoading;
         private string _lastUpdated = string.Empty;
@@ -83,12 +89,16 @@ namespace FleetManager.ViewModels
             VehicleService vehicleService,
             FuelService fuelService,
             StatisticsService statisticsService,
-            ExportService exportService)
+            ExportService exportService,
+            ITargetService targetService,
+            IApplicationNavigationService applicationNavigation)
         {
             _vehicleService = vehicleService;
             _fuelService = fuelService;
             _statisticsService = statisticsService;
             _exportService = exportService;
+            _targetService = targetService;
+            _applicationNavigation = applicationNavigation;
 
             LoadDataCommand = new AsyncRelayCommand(_ => LoadDataAsync(null));
             RefreshCommand = new AsyncRelayCommand(_ => RefreshDataAsync(null));
@@ -96,6 +106,10 @@ namespace FleetManager.ViewModels
             GenerateReportCommand = new AsyncRelayCommand(GenerateReportAsync);
             ExportDataCommand = new AsyncRelayCommand(ExportDataAsync);
             OpenSettingsCommand = new RelayCommand(_ => OpenSettings());
+            NavigateToStatisticsCommand = new RelayCommand(_ => _applicationNavigation.NavigateToView("StatisticsView"));
+            OpenAlertVehicleCommand = new RelayCommand<DashboardAlert>(OpenAlertVehicle);
+            ApplyDashboardFilterCommand = new AsyncRelayCommand(_ => LoadDataAsync(null));
+            ResetDashboardFilterCommand = new AsyncRelayCommand(ResetDashboardFilterAsync);
 
             // Initialiser avec des données vides pour éviter les erreurs de binding
             InitializeEmptyData();
@@ -365,6 +379,24 @@ namespace FleetManager.ViewModels
         public ICommand GenerateReportCommand { get; }
         public ICommand ExportDataCommand { get; }
         public ICommand OpenSettingsCommand { get; }
+        public ICommand NavigateToStatisticsCommand { get; }
+        public ICommand OpenAlertVehicleCommand { get; }
+        public ICommand ApplyDashboardFilterCommand { get; }
+        public ICommand ResetDashboardFilterCommand { get; }
+
+        public string ObjectivesSummary
+        {
+            get => _objectivesSummary;
+            set => SetProperty(ref _objectivesSummary, value);
+        }
+
+        public string ComplianceScoreLabel
+        {
+            get => _complianceScoreLabel;
+            set => SetProperty(ref _complianceScoreLabel, value);
+        }
+
+        public bool HasAlerts => Alerts != null && Alerts.Count > 0;
 
         #endregion
 
@@ -434,13 +466,14 @@ namespace FleetManager.ViewModels
                     ? new ObservableCollection<DashboardAlert>(dashboardData.Alerts) 
                     : new ObservableCollection<DashboardAlert>();
                 
-                ConsumptionTrend = dashboardData.ConsumptionTrend != null 
-                    ? new ObservableCollection<TimeSeriesData>(dashboardData.ConsumptionTrend) 
-                    : new ObservableCollection<TimeSeriesData>();
-                
-                CostTrend = dashboardData.CostTrend != null 
-                    ? new ObservableCollection<TimeSeriesData>(dashboardData.CostTrend) 
-                    : new ObservableCollection<TimeSeriesData>();
+                var rangeStart = StartDate ?? DateTime.Now.AddDays(-7);
+                var rangeEnd = EndDate ?? DateTime.Now;
+                var consumptionTrendRange = await _statisticsService.GetConsumptionTrendForRangeAsync(rangeStart, rangeEnd);
+                var costTrendRange = await _statisticsService.GetCostTrendForRangeAsync(rangeStart, rangeEnd);
+                ConsumptionTrend = new ObservableCollection<TimeSeriesData>(consumptionTrendRange);
+                CostTrend = new ObservableCollection<TimeSeriesData>(costTrendRange);
+
+                await LoadObjectivesSummaryAsync();
 
                 // Préparer les séries et labels pour LiveCharts (pour affichage rapide)
                 try
@@ -689,6 +722,8 @@ namespace FleetManager.ViewModels
             };
 
             LastUpdated = "Données non disponibles";
+            ObjectivesSummary = string.Empty;
+            ComplianceScoreLabel = "—";
 
             // Notifier les changements
             OnPropertyChanged(nameof(AlertCount));
@@ -698,6 +733,56 @@ namespace FleetManager.ViewModels
             OnPropertyChanged(nameof(MaintenanceVehiclePercentage));
             OnPropertyChanged(nameof(TotalMonthlyCost));
             OnPropertyChanged(nameof(FuelToMaintenanceRatio));
+            OnPropertyChanged(nameof(HasAlerts));
+        }
+
+        private async Task LoadObjectivesSummaryAsync()
+        {
+            try
+            {
+                var targets = await _targetService.GetAllTargetsAsync();
+                if (targets == null || targets.Count == 0)
+                {
+                    ObjectivesSummary = "Aucun objectif défini (Statistiques → Objectifs).";
+                    ComplianceScoreLabel = "—";
+                    return;
+                }
+
+                var avgTargetConso = targets.Average(t => t.TargetConsumption);
+                ObjectivesSummary =
+                    $"{targets.Count} objectif(s) — conso cible moy. {avgTargetConso:F1} L/100km, budget max moy. {targets.Average(t => t.MaxMonthlyCost):F0} €/mois.";
+                if (avgTargetConso > 0 && AverageFuelConsumption > 0)
+                {
+                    var ratio = AverageFuelConsumption / avgTargetConso;
+                    ComplianceScoreLabel = ratio <= 1m
+                        ? $"Flotte sous objectif ({ratio:P0} de la cible moyenne)"
+                        : $"Flotte au-dessus de la cible ({ratio:P0} de la cible moyenne)";
+                }
+                else
+                {
+                    ComplianceScoreLabel = "Comparer après chargement des données.";
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Objectifs dashboard: {ex.Message}");
+                ObjectivesSummary = "Objectifs indisponibles.";
+                ComplianceScoreLabel = "—";
+            }
+        }
+
+        private void OpenAlertVehicle(DashboardAlert? alert)
+        {
+            if (alert == null || string.IsNullOrWhiteSpace(alert.VehicleRegistration))
+                return;
+            _applicationNavigation.NavigateToVehicleByRegistration(alert.VehicleRegistration);
+        }
+
+        private async Task ResetDashboardFilterAsync(object? _)
+        {
+            StartDate = DateTime.Now.AddDays(-7);
+            EndDate = DateTime.Now;
+            await LoadDataAsync(null);
         }
 
         private async Task RefreshDataAsync(object? parameter)

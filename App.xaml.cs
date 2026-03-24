@@ -47,6 +47,12 @@ namespace FleetManager
                 ConfigureServices(serviceCollection);
                 ServiceProvider = serviceCollection.BuildServiceProvider();
 
+                // Démarrer le serveur API intégré en arrière-plan
+                var apiServer = ServiceProvider.GetRequiredService<IntegratedApiServer>();
+                apiServer.Start();
+
+                AppFileLogger.Write("Startup", "Application démarrée.");
+
                 // Ouvrir la fenêtre de connexion IMMÉDIATEMENT
                 var loginWindow = ServiceProvider.GetRequiredService<LoginWindow>();
                 loginWindow.Show();
@@ -70,10 +76,15 @@ namespace FleetManager
             // Configuration
             services.AddSingleton(Configuration);
 
-            // DbContext
-            var connectionString = Configuration.GetConnectionString("DefaultConnection");
+            // Service de configuration de base de données
+            var dbConfigService = new DatabaseConfigurationService(Configuration);
+            services.AddSingleton(dbConfigService);
+
+            // DbContext - Configuration automatique selon le type de base de données
             services.AddDbContext<FleetDbContext>(options =>
-                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+            {
+                dbConfigService.ConfigureDbContext(options);
+            });
 
             // Services
             // Dans la méthode ConfigureServices
@@ -88,10 +99,24 @@ namespace FleetManager
             services.AddTransient<IEmailService, EmailService>();
             // Service de persistance des notifications
             services.AddSingleton<NotificationPersistenceService>();
+            services.AddSingleton<IApplicationNavigationService, ApplicationNavigationService>();
+            services.AddTransient<ParcManagementService>();
+            services.AddTransient<TcoService>();
+            services.AddTransient<VehicleCsvImportService>();
+            services.AddTransient<AuditLogService>();
+            services.AddTransient<WebhookNotificationService>();
+            services.AddTransient<BackupService>();
             // Service de gestion des images de véhicules
             services.AddSingleton<VehicleImageService>();
             // Service de gestion des images d'utilisateurs
             services.AddSingleton<UserImageService>();
+            // Service API Prix du Carburant
+            services.AddSingleton<FuelPriceApiService>();
+            // Service client pour l'API REST ParcVehicules
+            services.AddSingleton<VehicleApiClientService>();
+            // Serveur API intégré (démarre automatiquement avec l'application)
+            services.AddSingleton<IntegratedApiServer>(sp => 
+                new IntegratedApiServer(Configuration, sp));
             // Services et Repository pour Maintenance (ADO.NET)
             services.AddTransient<MaintenanceRepository>(sp => 
             {
@@ -111,6 +136,10 @@ namespace FleetManager
             services.AddTransient<AddFuelRecordViewModel>();
             services.AddTransient<MaintenanceViewModel>();
             services.AddTransient<UsersViewModel>();
+            services.AddTransient<FeaturesViewModel>();
+            services.AddTransient<GlobalSearchViewModel>();
+            services.AddTransient<AuditLogViewModel>();
+            services.AddSingleton<ScheduledBackupService>();
 
             // Views
             services.AddTransient<LoginWindow>();
@@ -122,6 +151,7 @@ namespace FleetManager
             services.AddTransient<AddVehicleWindow>();
             services.AddTransient<MaintenanceView>();
             services.AddTransient<UsersView>();
+            services.AddTransient<FeaturesWindow>();
         }
 
         private async Task InitializeDatabaseAsync()
@@ -130,22 +160,33 @@ namespace FleetManager
             {
                 System.Diagnostics.Debug.WriteLine("=== INITIALISATION BASE DE DONNÉES ===");
 
-                var connectionString = Configuration.GetConnectionString("DefaultConnection");
-                System.Diagnostics.Debug.WriteLine($"Chaîne de connexion : {connectionString}");
-
                 using var scope = ServiceProvider.CreateScope();
+                var dbConfigService = scope.ServiceProvider.GetRequiredService<DatabaseConfigurationService>();
                 var dbContext = scope.ServiceProvider.GetRequiredService<FleetDbContext>();
                 var authService = scope.ServiceProvider.GetRequiredService<AuthenticationService>();
 
+                System.Diagnostics.Debug.WriteLine($"Type de base de données : {dbConfigService.CurrentDatabaseType}");
+                System.Diagnostics.Debug.WriteLine($"Chaîne de connexion : {dbConfigService.ConnectionString}");
+
+                // Pour SQLite, s'assurer que le fichier existe
+                if (dbConfigService.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite)
+                {
+                    dbConfigService.EnsureSqliteDatabaseExists();
+                    System.Diagnostics.Debug.WriteLine($"Fichier SQLite : {dbConfigService.DatabasePath}");
+                }
+
                 System.Diagnostics.Debug.WriteLine("Test de connexion à la base de données...");
 
-                // Vérifier la connexion (peut prendre du temps si MySQL est down)
+                // Vérifier la connexion
                 bool canConnect = await Task.Run(() => dbContext.Database.CanConnect());
                 System.Diagnostics.Debug.WriteLine($"Connexion possible : {canConnect}");
 
                 if (!canConnect)
                 {
-                    throw new Exception("Impossible de se connecter à MySQL. Vérifiez que MySQL est démarré et que la configuration est correcte.");
+                    var dbType = dbConfigService.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite 
+                        ? "SQLite" 
+                        : "MySQL";
+                    throw new Exception($"Impossible de se connecter à {dbType}. Vérifiez la configuration.");
                 }
 
                 System.Diagnostics.Debug.WriteLine("Création des tables si nécessaire...");
@@ -153,28 +194,14 @@ namespace FleetManager
                 bool created = await Task.Run(() => dbContext.Database.EnsureCreated());
                 System.Diagnostics.Debug.WriteLine($"Tables créées/vérifiées : {created}");
 
-                // Exécuter la migration TankCapacity
-                System.Diagnostics.Debug.WriteLine("Vérification/ajout de la colonne TankCapacity...");
-                var migrationResult = await MigrationTankCapacity.ExecuteAsync(connectionString ?? "");
-                System.Diagnostics.Debug.WriteLine($"Migration TankCapacity: {migrationResult.Message}");
-
-                // Exécuter la migration ImagePath pour Vehicles AVANT SuperAdmin pour éviter les erreurs de chargement
-                System.Diagnostics.Debug.WriteLine("Vérification/ajout de la colonne ImagePath pour Vehicles...");
-                var imagePathResult = await MigrationAddImagePath.ExecuteAsync(connectionString ?? "");
-                System.Diagnostics.Debug.WriteLine($"Migration ImagePath Vehicles: {imagePathResult.Message}");
-                if (!imagePathResult.Success)
+                if (dbConfigService.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite)
                 {
-                    System.Diagnostics.Debug.WriteLine($"⚠️ ATTENTION: Échec de la migration ImagePath Vehicles: {imagePathResult.Message}");
+                    await FleetDatabaseMigrator.EnsureParcExtensionTablesAsync(dbContext);
+                    System.Diagnostics.Debug.WriteLine("Tables d'extension (réservations, documents, audit) vérifiées.");
                 }
 
-                // Exécuter la migration ImagePath pour Users
-                System.Diagnostics.Debug.WriteLine("Vérification/ajout de la colonne ImagePath pour Users...");
-                var userImagePathResult = await MigrationAddUserImagePath.ExecuteAsync(connectionString ?? "");
-                System.Diagnostics.Debug.WriteLine($"Migration ImagePath Users: {userImagePathResult.Message}");
-                if (!userImagePathResult.Success)
-                {
-                    System.Diagnostics.Debug.WriteLine($"⚠️ ATTENTION: Échec de la migration ImagePath Users: {userImagePathResult.Message}");
-                }
+                // SQLite utilise EnsureCreated qui crée toutes les colonnes automatiquement
+                // Les migrations MySQL ne sont plus nécessaires avec SQLite
 
                 // Exécuter la migration SuperAdmin
                 System.Diagnostics.Debug.WriteLine("Vérification/ajout du compte SuperAdmin...");
@@ -204,6 +231,13 @@ namespace FleetManager
             }
             catch (MySqlConnector.MySqlException mysqlEx)
             {
+                // Vérifier si on utilise MySQL
+                using var scope = ServiceProvider.CreateScope();
+                var dbConfig = scope.ServiceProvider.GetRequiredService<DatabaseConfigurationService>();
+                if (dbConfig.CurrentDatabaseType != DatabaseConfigurationService.DatabaseType.MySQL)
+                {
+                    throw; // Re-lancer si ce n'est pas MySQL
+                }
                 System.Diagnostics.Debug.WriteLine($"ERREUR MYSQL: Code {mysqlEx.Number} - {mysqlEx.Message}");
 
                 string errorMessage = mysqlEx.Number switch

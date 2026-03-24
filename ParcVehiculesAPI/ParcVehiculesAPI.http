@@ -1,0 +1,66 @@
+@ParcVehiculesAPI_HostAddress = http://localhost:5000
+@apiKey = change-me-dev-key
+@immat = ZZ-{{$randomInt 100 999}}-ZZ
+@year = 2026
+
+### GET /vehicules (pagination + filtres)
+GET {{ParcVehiculesAPI_HostAddress}}/vehicules?page=1&pageSize=20&brand=Renault
+Accept: application/json
+X-API-Key: {{apiKey}}
+
+### GET /vehicules/{immat}
+GET {{ParcVehiculesAPI_HostAddress}}/vehicules/{{immat}}
+Accept: application/json
+X-API-Key: {{apiKey}}
+
+### POST /vehicules
+POST {{ParcVehiculesAPI_HostAddress}}/vehicules
+Content-Type: application/json; charset=utf-8
+X-API-Key: {{apiKey}}
+
+{
+  "registrationNumber": "{{immat}}",
+  "brand": "Renault",
+  "model": "Clio",
+  "year": {{year}},
+  "vehicleType": "Voiture",
+  "fuelType": "Essence",
+  "currentMileage": 10000,
+  "tankCapacity": 42.0,
+  "averageFuelConsumption": 5.8,
+  "status": "Actif",
+  "purchaseDate": "2022-01-15",
+  "purchasePrice": 18500.00,
+  "insuranceExpiryDate": "2026-01-15",
+  "technicalInspectionDate": "2026-01-15",
+  "notes": "Véhicule de direction",
+  "imagePath": null
+}
+
+### PUT /vehicules/{immat}
+PUT {{ParcVehiculesAPI_HostAddress}}/vehicules/{{immat}}
+Content-Type: application/json; charset=utf-8
+X-API-Key: {{apiKey}}
+
+{
+  "brand": "Renault",
+  "model": "Clio Restylée",
+  "year": {{year}},
+  "vehicleType": "Voiture",
+  "fuelType": "Essence",
+  "currentMileage": 12000,
+  "tankCapacity": 42.0,
+  "averageFuelConsumption": 5.9,
+  "status": "Actif",
+  "purchaseDate": "2022-01-15",
+  "purchasePrice": 18500.00,
+  "insuranceExpiryDate": "2026-01-15",
+  "technicalInspectionDate": "2026-01-15",
+  "notes": "Mise à jour API",
+  "imagePath": null
+}
+
+### DELETE /vehicules/{immat}
+DELETE {{ParcVehiculesAPI_HostAddress}}/vehicules/{{immat}}
+X-API-Key: {{apiKey}}
+

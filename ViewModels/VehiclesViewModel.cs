@@ -217,6 +217,28 @@ namespace FleetManager.ViewModels
                 var (success, message) = await _vehicleService.DeleteVehicleAsync(vehicleToDelete.VehicleId);
                 if (success)
                 {
+                    try
+                    {
+                        var notificationService = App.ServiceProvider.GetRequiredService<NotificationPersistenceService>();
+                        if (notificationService.ShouldNotifyVehicle(isDeletion: true))
+                        {
+                            await notificationService.AddAppNotificationAsync(new DashboardAlert
+                            {
+                                Id = $"App_VehicleDeleted_{vehicleToDelete.RegistrationNumber}_{DateTime.Now:yyyyMMddHHmmssfff}",
+                                Type = AlertType.VehicleInactive,
+                                Title = "Véhicule supprimé",
+                                Message = $"{vehicleToDelete.RegistrationNumber} - {vehicleToDelete.Brand} {vehicleToDelete.Model} a été supprimé.",
+                                VehicleRegistration = vehicleToDelete.RegistrationNumber,
+                                Date = DateTime.Now,
+                                Priority = AlertPriority.High
+                            });
+                        }
+                    }
+                    catch (Exception notifEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Erreur notification suppression véhicule: {notifEx.Message}");
+                    }
+
                     await LoadVehiclesAsync(null);
                     MessageBox.Show(message, "Succès", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
@@ -242,6 +264,21 @@ namespace FleetManager.ViewModels
                 MessageBox.Show($"Erreur lors de la recherche: {ex.Message}",
                     "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>
+        /// Utilisé par la navigation globale (ex. depuis une notification).
+        /// </summary>
+        public async Task SelectByRegistrationAsync(string? registration)
+        {
+            if (string.IsNullOrWhiteSpace(registration))
+                return;
+            await LoadVehiclesAsync(null);
+            SearchText = registration.Trim();
+            var match = Vehicles.FirstOrDefault(v =>
+                v.RegistrationNumber.Equals(registration, StringComparison.OrdinalIgnoreCase));
+            if (match != null)
+                SelectedVehicle = match;
         }
     }
 

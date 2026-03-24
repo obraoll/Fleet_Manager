@@ -13,6 +13,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <helpers:VehicleImagePathConverter x:Key="VehicleImagePathConverter"/>
         <helpers:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <helpers:AlertPriorityBrushConverter x:Key="AlertPriorityBrushConverter"/>
         
         <!-- Animation pour les cartes -->
         <Storyboard x:Key="CardHoverAnimation">
@@ -61,7 +62,7 @@
                            CornerRadius="8"
                            Padding="12,8"
                            Height="40"
-                           Margin="0,0,12,0"
+                           Margin="0,0,8,0"
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
@@ -71,6 +72,18 @@
                                Content="🔄 Actualiser"
                                Command="{Binding RefreshCommand}"
                                Cursor="Hand"/>
+                    </Border>
+                    <Border Background="Transparent" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,8" Height="40" Margin="0,0,8,0" Cursor="Hand">
+                        <Button Background="Transparent" BorderThickness="0" Foreground="#475569" FontSize="14" Padding="0" Content="📤 Export CSV" Command="{Binding ExportDataCommand}" Cursor="Hand"/>
+                    </Border>
+                    <Border Background="Transparent" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,8" Height="40" Margin="0,0,8,0" Cursor="Hand">
+                        <Button Background="Transparent" BorderThickness="0" Foreground="#475569" FontSize="14" Padding="0" Content="📄 Rapport PDF" Command="{Binding GenerateReportCommand}" Cursor="Hand"/>
+                    </Border>
+                    <Border Background="Transparent" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,8" Height="40" Margin="0,0,8,0" Cursor="Hand">
+                        <Button Background="Transparent" BorderThickness="0" Foreground="#475569" FontSize="14" Padding="0" Content="⚙ Paramètres" Command="{Binding OpenSettingsCommand}" Cursor="Hand"/>
+                    </Border>
+                    <Border Background="#6366F1" CornerRadius="8" Padding="12,8" Height="40" Margin="0,0,8,0" Cursor="Hand">
+                        <Button Background="Transparent" BorderThickness="0" Foreground="White" FontSize="14" FontWeight="Medium" Padding="0" Content="📈 Vue Statistiques" Command="{Binding NavigateToStatisticsCommand}" Cursor="Hand"/>
                     </Border>
                     <Border Background="#3B82F6"
                            CornerRadius="8"
@@ -83,7 +96,7 @@
                                FontSize="14"
                                FontWeight="Medium"
                                Padding="0"
-                               Content="📊 Statistiques"
+                               Content="📊 Détail stats"
                                Command="{Binding ViewDetailedStatisticsCommand}"
                                Cursor="Hand"/>
                     </Border>
@@ -97,7 +110,7 @@
                    CornerRadius="12"
                    Padding="16"
                    Margin="0,0,0,24"
-                   Visibility="{Binding AlertCount, Converter={StaticResource BoolToVisibility}}">
+                   Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="⚠️" FontSize="18" Margin="0,0,12,0"/>
@@ -118,22 +131,31 @@
                     <ItemsControl ItemsSource="{Binding Alerts}" MaxHeight="200">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="White"
-                                       CornerRadius="8"
-                                       Padding="12"
-                                       Margin="0,0,0,8">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Title}" 
-                                                  FontSize="14" 
-                                                  FontWeight="SemiBold" 
-                                                  Foreground="#0F172A"
-                                                  Margin="0,0,0,4"/>
-                                        <TextBlock Text="{Binding Message}" 
-                                                  FontSize="13" 
-                                                  Foreground="#64748B"
-                                                  TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
+                                <Button Background="Transparent"
+                                       BorderThickness="0"
+                                       Padding="0"
+                                       Margin="0,0,0,8"
+                                       Cursor="Hand"
+                                       Command="{Binding DataContext.OpenAlertVehicleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       CommandParameter="{Binding}">
+                                    <Border Background="White" CornerRadius="8" Padding="12"
+                                            BorderBrush="{Binding Priority, Converter={StaticResource AlertPriorityBrushConverter}}"
+                                            BorderThickness="4,1,1,1">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" 
+                                                      FontSize="14" 
+                                                      FontWeight="SemiBold" 
+                                                      Foreground="#0F172A"
+                                                      Margin="0,0,0,4"/>
+                                            <TextBlock Text="{Binding Message}" 
+                                                      FontSize="13" 
+                                                      Foreground="#64748B"
+                                                      TextWrapping="Wrap"/>
+                                            <TextBlock Text="Cliquer pour ouvrir le véhicule" FontSize="11" Foreground="#94A3B8" Margin="0,8,0,0"
+                                                      Visibility="{Binding VehicleRegistration, Converter={StaticResource NullToVisibility}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -410,6 +432,26 @@
                                                Height="220"/>
                         </StackPanel>
                     </Border>
+
+                    <Border Background="#FFFFFF" 
+                           BorderBrush="#E2E8F0" 
+                           BorderThickness="1" 
+                           CornerRadius="12" 
+                           Padding="20"
+                           Margin="0,16,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="📅 Carburant vs maintenance (12 mois)" 
+                                      FontSize="16" 
+                                      FontWeight="Bold" 
+                                      Foreground="#0F172A" 
+                                      Margin="0,0,0,16"/>
+                            <lvc:CartesianChart Series="{Binding MonthlyTrendsSeries}"
+                                               Height="240"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- COLONNE DROITE: Top Véhicules -->
@@ -585,7 +627,12 @@
                                    FontSize="13"
                                    Padding="0"
                                    Content="↺ Réinitialiser"
+                                   Command="{Binding ResetDashboardFilterCommand}"
                                    Cursor="Hand"/>
+                        </Border>
+                        <Border Background="#3B82F6" CornerRadius="8" Padding="10,8" Height="36" VerticalAlignment="Center" Margin="8,0,0,0" Cursor="Hand">
+                            <Button Background="Transparent" BorderThickness="0" Foreground="White" FontSize="13" Padding="0"
+                                    Content="Appliquer les dates" Command="{Binding ApplyDashboardFilterCommand}" Cursor="Hand"/>
                         </Border>
                     </WrapPanel>
                 </Border>

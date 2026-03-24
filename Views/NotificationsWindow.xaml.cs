@@ -15,7 +15,9 @@ namespace FleetManager.Views
             
             var statisticsService = App.ServiceProvider.GetRequiredService<StatisticsService>();
             var persistenceService = App.ServiceProvider.GetRequiredService<NotificationPersistenceService>();
-            _viewModel = new NotificationsViewModel(statisticsService, persistenceService);
+            var navigation = App.ServiceProvider.GetRequiredService<IApplicationNavigationService>();
+            _viewModel = new NotificationsViewModel(statisticsService, persistenceService, navigation);
+            _viewModel.CloseWindowAction = Close;
             DataContext = _viewModel;
             
             Loaded += (s, e) => _viewModel.Initialize();
