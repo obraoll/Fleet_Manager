@@ -105,10 +105,10 @@
                                 Height="200"
                                 HorizontalAlignment="Left"
                                 Margin="0,0,0,12"
-                                BorderBrush="#E2E8F0"
+                                BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="100"
-                                Background="#F1F5F9"
+                                Background="{StaticResource BackgroundLightBrush}"
                                 ClipToBounds="True">
                             <Grid>
                                 <!-- Image avec recadrage circulaire parfait -->
@@ -161,7 +161,7 @@
 
             <!-- Boutons -->
             <Border Grid.Row="2" Padding="0,20,0,0" BorderThickness="0,1,0,0" 
-                   BorderBrush="#EEE" Margin="0,20,0,0">
+                   BorderBrush="{StaticResource FleetChromeBorderBrush}" Margin="0,20,0,0">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="💾 Enregistrer" 
                             Command="{Binding SaveCommand}"

@@ -24,7 +24,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="20">
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,0,0,1" Padding="20">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -33,14 +33,12 @@
 
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="📊 Statistiques Détaillées" FontSize="20" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding PeriodDescription}" FontSize="12" Foreground="#666666" Margin="0,5,0,0"/>
+                    <TextBlock Text="{Binding PeriodDescription}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,0"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="🔄 Actualiser" Command="{Binding RefreshCommand}"
-                            Padding="12,6" Margin="5" Background="#2196F3" Foreground="White" BorderThickness="0"/>
-                    <Button Content="📤 Exporter" Command="{Binding ExportCommand}"
-                            Padding="12,6" Margin="5" Background="#4CAF50" Foreground="White" BorderThickness="0"/>
+                            Padding="12,6" Margin="5" Background="{StaticResource PrimaryBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -60,31 +58,31 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Margin="10">
-                            <TextBlock Text="🚗 Véhicules Actifs" FontSize="12" Foreground="#666"/>
-                            <TextBlock Text="{Binding ActiveVehiclesCount}" FontSize="32" FontWeight="Bold" Foreground="#2196F3"/>
+                            <TextBlock Text="🚗 Véhicules Actifs" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding ActiveVehiclesCount}" FontSize="32" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
                             <TextBlock Text="{Binding ActiveVehiclesPercentage, StringFormat={}{0:F1}% de la flotte}" 
-                                       FontSize="10" Foreground="#999"/>
+                                       FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="10">
-                            <TextBlock Text="⛽ Litres Consommés" FontSize="12" Foreground="#666"/>
-                            <TextBlock Text="{Binding TotalLitersConsumed, StringFormat={}{0:N0}}" FontSize="32" FontWeight="Bold" Foreground="#4CAF50"/>
+                            <TextBlock Text="⛽ Litres Consommés" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding TotalLitersConsumed, StringFormat={}{0:N0}}" FontSize="32" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
                             <TextBlock Text="{Binding AverageConsumption, StringFormat={}{0:F2} L/100km moy.}" 
-                                       FontSize="10" Foreground="#999"/>
+                                       FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Margin="10">
-                            <TextBlock Text="💰 Coût Total" FontSize="12" Foreground="#666"/>
-                            <TextBlock Text="{Binding TotalOperatingCost, StringFormat={}{0:C0}}" FontSize="32" FontWeight="Bold" Foreground="#FF9800"/>
+                            <TextBlock Text="💰 Coût Total" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding TotalOperatingCost, StringFormat={}{0:C0}}" FontSize="32" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
                             <TextBlock Text="{Binding CostPerKm, StringFormat={}{0:C} par km}" 
-                                       FontSize="10" Foreground="#999"/>
+                                       FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" Margin="10">
-                            <TextBlock Text="📏 Kilométrage Total" FontSize="12" Foreground="#666"/>
-                            <TextBlock Text="{Binding TotalKilometers, StringFormat={}{0:N0}}" FontSize="32" FontWeight="Bold" Foreground="#9C27B0"/>
+                            <TextBlock Text="📏 Kilométrage Total" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding TotalKilometers, StringFormat={}{0:N0}}" FontSize="32" FontWeight="Bold" Foreground="{StaticResource SecondaryBrush}"/>
                             <TextBlock Text="{Binding AverageKmPerVehicle, StringFormat={}{0:N0} km/véhicule}" 
-                                       FontSize="10" Foreground="#999"/>
+                                       FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -135,13 +133,13 @@
                         <DataGrid ItemsSource="{Binding FilteredVehicleStatistics}"
                                   AutoGenerateColumns="False"
                                   IsReadOnly="True"
-                                  Background="White"
+                                  Background="{StaticResource SurfaceBrush}"
                                   BorderThickness="1"
-                                  BorderBrush="#E0E0E0"
+                                  BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                   GridLinesVisibility="Horizontal"
                                   HeadersVisibility="Column"
-                                  RowBackground="White"
-                                  AlternatingRowBackground="#F8F9FA"
+                                  RowBackground="{StaticResource SurfaceBrush}"
+                                  AlternatingRowBackground="{StaticResource BackgroundBrush}"
                                   MaxHeight="400">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Immatriculation" Binding="{Binding RegistrationNumber}" Width="120"/>
@@ -158,7 +156,7 @@
                         </DataGrid>
 
                         <Grid Margin="0,10,0,0">
-                            <TextBlock Text="{Binding TotalVehiclesDisplay}" FontSize="12" Foreground="#666"/>
+                            <TextBlock Text="{Binding TotalVehiclesDisplay}" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -186,13 +184,13 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding Rank}" FontWeight="Bold" Foreground="#4CAF50"/>
+                                                <TextBlock Grid.Column="0" Text="{Binding Rank}" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
                                                 <StackPanel Grid.Column="1">
                                                     <TextBlock Text="{Binding RegistrationNumber}" FontWeight="Bold"/>
-                                                    <TextBlock Text="{Binding VehicleName}" FontSize="10" Foreground="#666"/>
+                                                    <TextBlock Text="{Binding VehicleName}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="2" Text="{Binding AverageConsumption, StringFormat={}{0:F2} L/100km}" 
-                                                           FontWeight="Bold" Foreground="#4CAF50"/>
+                                                           FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
                                             </Grid>
                                         </DataTemplate>
                                     </ListView.ItemTemplate>
@@ -211,13 +209,13 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding Rank}" FontWeight="Bold" Foreground="#F44336"/>
+                                                <TextBlock Grid.Column="0" Text="{Binding Rank}" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"/>
                                                 <StackPanel Grid.Column="1">
                                                     <TextBlock Text="{Binding RegistrationNumber}" FontWeight="Bold"/>
-                                                    <TextBlock Text="{Binding VehicleName}" FontSize="10" Foreground="#666"/>
+                                                    <TextBlock Text="{Binding VehicleName}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="2" Text="{Binding TotalCost, StringFormat={}{0:C}}" 
-                                                           FontWeight="Bold" Foreground="#F44336"/>
+                                                           FontWeight="Bold" Foreground="{StaticResource DangerBrush}"/>
                                             </Grid>
                                         </DataTemplate>
                                     </ListView.ItemTemplate>
@@ -231,28 +229,28 @@
         </ScrollViewer>
 
         <!-- Footer avec actions -->
-        <Border Grid.Row="2" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="20">
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,1,0,0" Padding="20">
             <Grid>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="📅" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Text="{Binding LastUpdated}" FontSize="12" Foreground="#666" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding LastUpdated}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="📊 Export Excel" Command="{Binding ExportExcelCommand}"
-                            Padding="15,8" Margin="5" Background="#4CAF50" Foreground="White" BorderThickness="0"/>
+                            Padding="15,8" Margin="5" Background="{StaticResource SuccessBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                     <Button Content="📄 Export PDF" Command="{Binding ExportPdfCommand}"
-                            Padding="15,8" Margin="5" Background="#2196F3" Foreground="White" BorderThickness="0"/>
+                            Padding="15,8" Margin="5" Background="{StaticResource PrimaryBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                     <Button Content="✖ Fermer" Command="{Binding CloseCommand}"
-                            Padding="15,8" Margin="5" Background="#9E9E9E" Foreground="White" BorderThickness="0"/>
+                            Padding="15,8" Margin="5" Background="{StaticResource TextMutedBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Indicateur de chargement -->
-        <Grid Grid.RowSpan="3" Background="#80000000" 
+        <Grid Grid.RowSpan="3" Background="{StaticResource FleetOverlayBrush}" 
               Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Border Background="White" CornerRadius="10" Padding="40" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="40" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <ProgressBar IsIndeterminate="True" Width="200" Height="6" Margin="0,0,0,20"/>
                     <TextBlock Text="Chargement des statistiques..." FontSize="14" HorizontalAlignment="Center"/>

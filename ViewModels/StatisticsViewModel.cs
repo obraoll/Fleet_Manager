@@ -1148,11 +1148,17 @@ namespace FleetManager.ViewModels
             try
             {
                 var vm = new PeriodComparisonViewModel(_statisticsService);
-                var w = new PeriodComparisonWindow(vm)
+                var w = new PeriodComparisonWindow(vm);
+                var main = Application.Current?.MainWindow;
+                if (main != null && main.IsLoaded && main.IsVisible)
                 {
-                    Owner = Application.Current.MainWindow,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
+                    w.Owner = main;
+                    w.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                }
+                else
+                {
+                    w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                }
                 w.ShowDialog();
             }
             catch (Exception ex)

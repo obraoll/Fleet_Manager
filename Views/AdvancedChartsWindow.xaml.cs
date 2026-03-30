@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -215,6 +216,8 @@ namespace FleetManager.Views
                 }
 
                 LoadingMessage = "Données chargées avec succès";
+
+                NotifySummaryProperties();
             }
             catch (Exception ex)
             {
@@ -227,6 +230,25 @@ namespace FleetManager.Views
                 IsLoading = false;
             }
         }
+
+        private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+
+        private void NotifySummaryProperties()
+        {
+            OnPropertyChanged(nameof(TotalVehicles));
+            OnPropertyChanged(nameof(TotalFleetCost));
+            OnPropertyChanged(nameof(AverageFleetConsumption));
+            OnPropertyChanged(nameof(HasData));
+            OnPropertyChanged(nameof(TotalFuelCostDisplay));
+            OnPropertyChanged(nameof(TotalMaintenanceCostDisplay));
+        }
+
+        /// <summary>Totaux carburant / maintenance sur l'échantillon chargé pour les graphiques.</summary>
+        public string TotalFuelCostDisplay =>
+            VehicleStats.Sum(v => v.TotalFuelCost).ToString("C0", Fr);
+
+        public string TotalMaintenanceCostDisplay =>
+            VehicleStats.Sum(v => v.TotalMaintenanceCost).ToString("C0", Fr);
 
         /// <summary>
         /// Initialise les graphiques avec les données

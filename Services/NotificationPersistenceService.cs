@@ -269,6 +269,22 @@ namespace FleetManager.Services
         }
 
         /// <summary>
+        /// Efface toutes les données de notification persistées (fichiers AppData) après vidage de la base.
+        /// </summary>
+        public async Task ResetPersistedNotificationsAsync()
+        {
+            _deletedNotificationIds.Clear();
+            lock (_appNotificationsSync)
+            {
+                _appNotifications.Clear();
+            }
+            _appNotificationSettings = new AppNotificationSettings();
+            await SaveDeletedNotificationsAsync();
+            await SaveAppNotificationsAsync();
+            await SaveAppNotificationSettingsAsync();
+        }
+
+        /// <summary>
         /// Récupère les notifications applicatives (actions utilisateur) persistées.
         /// </summary>
         public List<Models.DashboardAlert> GetAppNotifications()

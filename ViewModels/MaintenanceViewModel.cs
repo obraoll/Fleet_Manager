@@ -18,6 +18,7 @@ namespace FleetManager.ViewModels
         private readonly MaintenanceService _maintenanceService;
         private readonly VehicleService _vehicleService;
         private readonly ExportService _exportService;
+        private readonly FleetActivityNotifier _fleetActivityNotifier;
 
         // Collections
         private ObservableCollection<MaintenanceRecordViewModel> _maintenanceRecords = new();
@@ -153,11 +154,13 @@ namespace FleetManager.ViewModels
         public MaintenanceViewModel(
             MaintenanceService maintenanceService,
             VehicleService vehicleService,
-            ExportService exportService)
+            ExportService exportService,
+            FleetActivityNotifier fleetActivityNotifier)
         {
             _maintenanceService = maintenanceService;
             _vehicleService = vehicleService;
             _exportService = exportService;
+            _fleetActivityNotifier = fleetActivityNotifier;
 
             // Initialiser les commandes
             AddMaintenanceCommand = new AsyncRelayCommand(AddMaintenanceAsync);
@@ -313,6 +316,7 @@ namespace FleetManager.ViewModels
                 if (window.ShowDialog() == true)
                 {
                     await LoadMaintenancesAsync();
+                    _fleetActivityNotifier.NotifyFleetActivityChanged();
                 }
             }
             catch (Exception ex)
@@ -336,6 +340,7 @@ namespace FleetManager.ViewModels
                 if (window.ShowDialog() == true)
                 {
                     _ = LoadMaintenancesAsync();
+                    _fleetActivityNotifier.NotifyFleetActivityChanged();
                 }
             }
             catch (Exception ex)
@@ -393,6 +398,7 @@ namespace FleetManager.ViewModels
                         MessageBox.Show("Entretien supprimé avec succès", "Succès",
                             MessageBoxButton.OK, MessageBoxImage.Information);
                         await LoadMaintenancesAsync();
+                        _fleetActivityNotifier.NotifyFleetActivityChanged();
                     }
                     else
                     {

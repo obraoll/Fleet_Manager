@@ -79,10 +79,10 @@
                     </ComboBox>
 
                     <!-- Prochain entretien -->
-                    <Border Background="#E3F2FD" CornerRadius="8" Padding="15" Margin="0,20,0,0">
+                    <Border Background="{StaticResource InfoLightBrush}" CornerRadius="8" Padding="15" Margin="0,20,0,0">
                         <StackPanel>
                             <TextBlock Text="📅 Prochain entretien" FontWeight="Bold" 
-                                       Foreground="#1976D2" Margin="0,0,0,10"/>
+                                       Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,10"/>
                             
                             <TextBlock Text="Date prévue"/>
                             <DatePicker SelectedDate="{Binding NextMaintenanceDate}" 
@@ -103,7 +103,7 @@
             </ScrollViewer>
 
             <!-- Boutons -->
-            <Border Grid.Row="2" Padding="0,20,0,0" BorderThickness="0,1,0,0" BorderBrush="#EEE" Margin="0,20,0,0">
+            <Border Grid.Row="2" Padding="0,20,0,0" BorderThickness="0,1,0,0" BorderBrush="{StaticResource FleetChromeBorderBrush}" Margin="0,20,0,0">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="💾 Enregistrer" Width="150" Height="45"
                             Command="{Binding SaveCommand}"

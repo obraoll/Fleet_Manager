@@ -6,7 +6,7 @@
              xmlns:helpers="clr-namespace:FleetManager.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900"
-             Background="#F8FAFC">
+             Background="{StaticResource BackgroundBrush}">
 
     <UserControl.Resources>
         <helpers:VehicleImagePathConverter x:Key="VehicleImagePathConverter"/>
@@ -27,16 +27,16 @@
                               FontFamily="Inter, Segoe UI"
                               FontSize="28" 
                               FontWeight="Bold" 
-                              Foreground="#0F172A" 
+                              Foreground="{StaticResource TextPrimaryBrush}" 
                               Margin="0,0,0,6"/>
                     <TextBlock Text="Gérez votre flotte de véhicules" 
                               FontSize="14" 
-                              Foreground="#64748B"/>
+                              Foreground="{StaticResource TextSubtleBrush}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Border Background="Transparent"
-                           BorderBrush="#E2E8F0"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
                            CornerRadius="8"
                            Padding="12,8"
@@ -45,21 +45,21 @@
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="#475569"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                FontSize="14"
                                Padding="0"
                                Content="🔄 Actualiser"
                                Command="{Binding LoadVehiclesCommand}"
                                Cursor="Hand"/>
                     </Border>
-                    <Border Background="#3B82F6"
+                    <Border Background="{StaticResource PrimaryBrush}"
                            CornerRadius="8"
                            Padding="12,8"
                            Height="40"
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="White"
+                               Foreground="{StaticResource TextOnPrimaryBrush}"
                                FontSize="14"
                                FontWeight="Medium"
                                Padding="0"
@@ -71,8 +71,8 @@
             </Grid>
 
             <!-- BARRE DE RECHERCHE ET FILTRES -->
-            <Border Background="#FFFFFF" 
-                   BorderBrush="#E2E8F0" 
+            <Border Background="{StaticResource SurfaceBrush}" 
+                   BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                    BorderThickness="1" 
                    CornerRadius="12" 
                    Padding="16" 
@@ -81,7 +81,7 @@
                     <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
                 </Border.Effect>
                 <WrapPanel Orientation="Horizontal">
-                    <Border Background="#F8FAFC" 
+                    <Border Background="{StaticResource BackgroundBrush}" 
                            CornerRadius="8" 
                            Height="40" 
                            Width="400"
@@ -93,14 +93,14 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     FontSize="14"
-                                    Foreground="#475569"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
                                     VerticalContentAlignment="Center"
                                     Width="300"/>
                         </StackPanel>
                     </Border>
                     
-                    <Border Background="#F8FAFC"
-                           BorderBrush="#E2E8F0"
+                    <Border Background="{StaticResource BackgroundBrush}"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
                            CornerRadius="8"
                            Padding="10,8"
@@ -110,7 +110,7 @@
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="#475569"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                FontSize="13"
                                Padding="0"
                                Content="↺ Réinitialiser"
@@ -129,8 +129,8 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#FFFFFF" 
-                               BorderBrush="#E2E8F0" 
+                        <Border Background="{StaticResource SurfaceBrush}" 
+                               BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                                BorderThickness="1" 
                                CornerRadius="12" 
                                Padding="0"
@@ -151,7 +151,7 @@
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter Property="Effect">
                                                 <Setter.Value>
-                                                    <DropShadowEffect Color="#3B82F6" Opacity="0.15" BlurRadius="16" ShadowDepth="6"/>
+                                                    <DropShadowEffect Color="#00488D" Opacity="0.15" BlurRadius="16" ShadowDepth="6"/>
                                                 </Setter.Value>
                                             </Setter>
                                             <Setter Property="RenderTransform">
@@ -166,7 +166,7 @@
                             <StackPanel>
                                 <!-- Image du véhicule -->
                                 <Border Height="160" 
-                                       Background="#F1F5F9" 
+                                       Background="{StaticResource BackgroundLightBrush}" 
                                        CornerRadius="12,12,0,0"
                                        ClipToBounds="True">
                                     <Grid>
@@ -188,7 +188,7 @@
                                 <StackPanel Margin="16">
                                     <TextBlock FontSize="15" 
                                               FontWeight="SemiBold" 
-                                              Foreground="#0F172A" 
+                                              Foreground="{StaticResource TextPrimaryBrush}" 
                                               Margin="0,0,0,10">
                                         <Run Text="{Binding Brand}"/>
                                         <Run Text=" "/>
@@ -203,22 +203,22 @@
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="Type" 
                                                       FontSize="11" 
-                                                      Foreground="#94A3B8" 
+                                                      Foreground="{StaticResource FleetTextCaptionBrush}" 
                                                       Margin="0,0,0,4"/>
                                             <TextBlock Text="{Binding VehicleType}" 
                                                       FontSize="13" 
                                                       FontWeight="Medium" 
-                                                      Foreground="#0F172A"/>
+                                                      Foreground="{StaticResource TextPrimaryBrush}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="Carburant" 
                                                       FontSize="11" 
-                                                      Foreground="#94A3B8" 
+                                                      Foreground="{StaticResource FleetTextCaptionBrush}" 
                                                       Margin="0,0,0,4"/>
                                             <TextBlock Text="{Binding FuelType}" 
                                                       FontSize="13" 
                                                       FontWeight="Medium" 
-                                                      Foreground="#0F172A"/>
+                                                      Foreground="{StaticResource TextPrimaryBrush}"/>
                                         </StackPanel>
                                     </Grid>
 
@@ -228,8 +228,8 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         
-                                        <Border Background="#EFF6FF" 
-                                               BorderBrush="#3B82F6" 
+                                        <Border Background="{StaticResource PrimaryLightBrush}" 
+                                               BorderBrush="{StaticResource PrimaryBrush}" 
                                                BorderThickness="1" 
                                                CornerRadius="6" 
                                                Padding="8,6"
@@ -237,13 +237,13 @@
                                             <TextBlock Text="{Binding Status}" 
                                                       FontSize="12" 
                                                       FontWeight="SemiBold" 
-                                                      Foreground="#3B82F6"
+                                                      Foreground="{StaticResource PrimaryBrush}"
                                                       HorizontalAlignment="Center"/>
                                         </Border>
                                         
                                         <TextBlock Grid.Column="1" 
                                                   FontSize="13" 
-                                                  Foreground="#64748B"
+                                                  Foreground="{StaticResource TextSubtleBrush}"
                                                   VerticalAlignment="Center"
                                                   Margin="12,0,0,0">
                                             <Run Text="{Binding RegistrationNumber}"/>
@@ -253,8 +253,8 @@
                                     <!-- Boutons d'action -->
                                     <StackPanel Orientation="Horizontal" 
                                                HorizontalAlignment="Stretch">
-                                        <Border Background="#F8FAFC"
-                                               BorderBrush="#E2E8F0"
+                                        <Border Background="{StaticResource BackgroundBrush}"
+                                               BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                                BorderThickness="1"
                                                CornerRadius="6"
                                                Padding="10,8"
@@ -264,7 +264,7 @@
                                                VerticalAlignment="Center">
                                             <Button Background="Transparent"
                                                    BorderThickness="0"
-                                                   Foreground="#475569"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
                                                    FontSize="13"
                                                    Padding="0"
                                                    Content="✏️ Modifier"
@@ -272,8 +272,8 @@
                                                    CommandParameter="{Binding}"
                                                    Cursor="Hand"/>
                                         </Border>
-                                        <Border Background="#FEF2F2"
-                                               BorderBrush="#FCA5A5"
+                                        <Border Background="{StaticResource DangerLightBrush}"
+                                               BorderBrush="{StaticResource DangerLightBrush}"
                                                BorderThickness="1"
                                                CornerRadius="6"
                                                Padding="10,8"
@@ -282,7 +282,7 @@
                                                VerticalAlignment="Center">
                                             <Button Background="Transparent"
                                                    BorderThickness="0"
-                                                   Foreground="#DC2626"
+                                                   Foreground="{StaticResource DangerBrush}"
                                                    FontSize="13"
                                                    Padding="0"
                                                    Content="🗑️ Supprimer"

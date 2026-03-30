@@ -34,8 +34,8 @@
         <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" CornerRadius="8" Padding="20" Margin="0,0,0,20">
             <Grid>
                 <StackPanel>
-                    <TextBlock Text="🎯 Définir les Objectifs" FontSize="24" FontWeight="Bold" Foreground="White"/>
-                    <TextBlock Text="Configurez les objectifs de performance de votre flotte" FontSize="14" Foreground="White" Opacity="0.9" Margin="0,5,0,0"/>
+                    <TextBlock Text="🎯 Définir les Objectifs" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextOnPrimaryBrush}"/>
+                    <TextBlock Text="Configurez les objectifs de performance de votre flotte" FontSize="14" Foreground="{StaticResource TextOnPrimaryBrush}" Opacity="0.9" Margin="0,5,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -45,7 +45,7 @@
             <StackPanel>
                 
                 <!-- Objectifs de consommation -->
-                <Border Background="White" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
                     <StackPanel>
                         <TextBlock Text="⛽ Objectifs de Consommation" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,15"/>
                         
@@ -97,7 +97,7 @@
                 </Border>
 
                 <!-- Objectifs de coûts -->
-                <Border Background="White" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
                     <StackPanel>
                         <TextBlock Text="💰 Objectifs de Coûts" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,15"/>
                         
@@ -161,7 +161,7 @@
                 </Border>
 
                 <!-- Objectifs de maintenance -->
-                <Border Background="White" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
                     <StackPanel>
                         <TextBlock Text="🔧 Objectifs de Maintenance" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,15"/>
                         
@@ -214,7 +214,7 @@
                 </Border>
 
                 <!-- Alertes et notifications -->
-                <Border Background="White" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="20" Margin="0,0,0,15" Style="{StaticResource CardBorder}">
                     <StackPanel>
                         <TextBlock Text="🔔 Alertes et Notifications" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,15"/>
                         
@@ -236,7 +236,7 @@
         </ScrollViewer>
 
         <!-- Boutons d'action -->
-        <Border Grid.Row="2" Background="White" CornerRadius="8" Padding="15" Margin="0,15,0,0" Style="{StaticResource CardBorder}">
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,15,0,0" Style="{StaticResource CardBorder}">
             <Grid>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="💡 Les objectifs seront appliqués immédiatement" VerticalAlignment="Center" Foreground="Gray"/>

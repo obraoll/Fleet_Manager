@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Fonctionnalités" Height="720" Width="900"
         WindowStartupLocation="CenterOwner"
-        Background="#F8FAFC">
+        Background="{StaticResource BackgroundBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="24">
             <Grid.RowDefinitions>
@@ -13,15 +13,15 @@
 
             <!-- En-tête -->
             <StackPanel Grid.Row="0" Margin="0,0,0,20">
-                <TextBlock Text="Fonctionnalités" FontSize="28" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,6"/>
-                <TextBlock Text="Accédez rapidement aux outils intégrés du logiciel." FontSize="14" Foreground="#64748B" TextWrapping="Wrap"/>
+                <TextBlock Text="Fonctionnalités" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBlock Text="Accédez rapidement aux outils intégrés du logiciel." FontSize="14" Foreground="{StaticResource TextSubtleBrush}" TextWrapping="Wrap"/>
             </StackPanel>
 
             <!-- Cartes -->
             <StackPanel Grid.Row="1">
                 <!-- Prix carburant (API) -->
-                <Border Background="#FFFFFF"
-                        BorderBrush="#E2E8F0"
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16"
@@ -36,16 +36,16 @@
                             <TextBlock Text="Prix carburant (API)"
                                        FontSize="16"
                                        FontWeight="Bold"
-                                       Foreground="#0F172A"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
                                        Margin="0,0,0,4"/>
                             <TextBlock Text="Récupère le prix via l’API publique, puis affiche le résultat et le chemin du fichier JSON local."
                                        FontSize="12"
-                                       Foreground="#64748B"
+                                       Foreground="{StaticResource TextSubtleBrush}"
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                         <Border Grid.Column="1"
-                                Background="#F8FAFC"
-                                BorderBrush="#E2E8F0"
+                                Background="{StaticResource BackgroundBrush}"
+                                BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Height="40"
@@ -53,7 +53,7 @@
                                 Margin="12,0,0,0">
                             <Button Background="Transparent"
                                     BorderThickness="0"
-                                    Foreground="#475569"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
                                     FontSize="13"
                                     FontWeight="Medium"
                                     Padding="0"
@@ -64,8 +64,8 @@
                     </Grid>
 
                     <TextBlock Text="Résultat :" FontWeight="Bold" Margin="0,6,0,6"/>
-                    <Border Background="#F8FAFC"
-                            BorderBrush="#E2E8F0"
+                    <Border Background="{StaticResource BackgroundBrush}"
+                            BorderBrush="{StaticResource FleetChromeBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="10"
                             Padding="12"
@@ -77,14 +77,14 @@
 
                     <TextBlock Text="Fichier JSON :" FontWeight="Bold" Margin="0,10,0,6"/>
                     <TextBlock Text="{Binding JsonFilePath}"
-                               Foreground="#2563EB"
+                               Foreground="{StaticResource PrimaryBrush}"
                                TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Insertion véhicule (SQL) -->
-                <Border Background="#FFFFFF"
-                        BorderBrush="#E2E8F0"
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16"
@@ -93,12 +93,12 @@
                     <TextBlock Text="Insertion véhicule (SQL paramétré)"
                                FontSize="16"
                                FontWeight="Bold"
-                               Foreground="#0F172A"
+                               Foreground="{StaticResource TextPrimaryBrush}"
                                Margin="0,0,0,6"/>
 
                     <TextBlock Text="Insère un véhicule via une requête SQL paramétrée (pratique pour contrôler rapidement la persistance)."
                                FontSize="12"
-                               Foreground="#64748B"
+                               Foreground="{StaticResource TextSubtleBrush}"
                                TextWrapping="Wrap"
                                Margin="0,0,0,14"/>
 
@@ -115,19 +115,19 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Immatriculation :" FontSize="12" Foreground="#475569" VerticalAlignment="Center" Margin="0,6,10,6"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Immatriculation :" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,6,10,6"/>
                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Immatriculation, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,6" Height="34"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Marque :" FontSize="12" Foreground="#475569" VerticalAlignment="Center" Margin="0,6,10,6"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Marque :" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,6,10,6"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Marque, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,6" Height="34"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Modèle :" FontSize="12" Foreground="#475569" VerticalAlignment="Center" Margin="0,6,10,6"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Modèle :" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,6,10,6"/>
                         <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Modele, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,6" Height="34"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Année :" FontSize="12" Foreground="#475569" VerticalAlignment="Center" Margin="0,6,10,6"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Année :" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,6,10,6"/>
                         <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Annee, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,6" Height="34"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Type :" FontSize="12" Foreground="#475569" VerticalAlignment="Center" Margin="0,6,10,6"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Type :" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,6,10,6"/>
                         <ComboBox Grid.Row="4" Grid.Column="1"
                                   ItemsSource="{Binding VehicleTypes}"
                                   SelectedItem="{Binding VehicleType}"
@@ -136,8 +136,8 @@
                     </Grid>
 
                     <Button Content="✅ Insérer avec SQL paramétrée"
-                            Background="#6366F1"
-                            Foreground="White"
+                            Background="{StaticResource PrimaryBrush}"
+                            Foreground="{StaticResource TextOnPrimaryBrush}"
                             BorderThickness="0"
                             Height="40"
                             Padding="12,0"
@@ -149,8 +149,8 @@
                             Margin="0,0,0,12"/>
 
                     <TextBlock Text="Résultat :" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <Border Background="#F8FAFC"
-                            BorderBrush="#E2E8F0"
+                    <Border Background="{StaticResource BackgroundBrush}"
+                            BorderBrush="{StaticResource FleetChromeBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="10"
                             Padding="12"
@@ -161,28 +161,38 @@
                 </Border>
 
                 <!-- Import / sauvegarde -->
-                <Border Background="#FFFFFF"
-                        BorderBrush="#E2E8F0"
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16"
                         Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="Import CSV &amp; sauvegarde (SQLite)"
+                        <TextBlock Text="Données &amp; sauvegarde (SQLite)"
                                    FontSize="16"
                                    FontWeight="Bold"
-                                   Foreground="#0F172A"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
                                    Margin="0,0,0,6"/>
                         <TextBlock Text="{Binding ParcToolsMessage}"
                                    FontSize="12"
-                                   Foreground="#64748B"
+                                   Foreground="{StaticResource TextSubtleBrush}"
                                    TextWrapping="Wrap"
                                    Margin="0,0,0,12"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="📥 Importer véhicules (CSV)"
-                                    Command="{Binding ImportVehiclesCsvCommand}"
-                                    Background="#6366F1"
-                                    Foreground="White"
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="🗑 Vider toutes les données"
+                                    Command="{Binding ClearAllDataCommand}"
+                                    Background="{StaticResource DangerBrush}"
+                                    Foreground="{StaticResource TextOnPrimaryBrush}"
+                                    BorderThickness="0"
+                                    Height="40"
+                                    Padding="12,0"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Margin="0,0,10,0"/>
+                            <Button Content="📦 Importer tout (fichier JSON bundle)"
+                                    Command="{Binding ImportBundleCommand}"
+                                    Background="{StaticResource PrimaryBrush}"
+                                    Foreground="{StaticResource TextOnPrimaryBrush}"
                                     BorderThickness="0"
                                     Height="40"
                                     Padding="12,0"
@@ -191,8 +201,8 @@
                                     Margin="0,0,10,0"/>
                             <Button Content="💾 Sauvegarder (copie .db + export CSV)"
                                     Command="{Binding BackupDatabaseCommand}"
-                                    Background="#0EA5E9"
-                                    Foreground="White"
+                                    Background="{StaticResource PrimaryBrush}"
+                                    Foreground="{StaticResource TextOnPrimaryBrush}"
                                     BorderThickness="0"
                                     Height="40"
                                     Padding="12,0"
@@ -203,8 +213,8 @@
                 </Border>
 
                 <!-- ParcVehiculesAPI -->
-                <Border Background="#FFFFFF"
-                        BorderBrush="#E2E8F0"
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16">
@@ -212,19 +222,19 @@
                     <TextBlock Text="ParcVehiculesAPI (Swagger)"
                                FontSize="16"
                                FontWeight="Bold"
-                               Foreground="#0F172A"
+                               Foreground="{StaticResource TextPrimaryBrush}"
                                Margin="0,0,0,6"/>
 
                     <TextBlock Text="Ouvre directement Swagger et/ou le dossier du projet API pour consulter les endpoints (PUT/DELETE inclus)."
                                FontSize="12"
-                               Foreground="#64748B"
+                               Foreground="{StaticResource TextSubtleBrush}"
                                TextWrapping="Wrap"
                                Margin="0,0,0,14"/>
 
                     <StackPanel>
                         <Button Content="Ouvrir Swagger (navigateur)"
-                                Background="#10B981"
-                                Foreground="White"
+                                Background="{StaticResource SuccessBrush}"
+                                Foreground="{StaticResource TextOnPrimaryBrush}"
                                 BorderThickness="0"
                                 Height="40"
                                 Padding="12,0"
@@ -236,8 +246,8 @@
                                 Margin="0,0,0,10"/>
 
                         <Button Content="Ouvrir le dossier de l’API"
-                                Background="#3B82F6"
-                                Foreground="White"
+                                Background="{StaticResource PrimaryBrush}"
+                                Foreground="{StaticResource TextOnPrimaryBrush}"
                                 BorderThickness="0"
                                 Height="40"
                                 Padding="12,0"
@@ -248,15 +258,15 @@
                                 HorizontalAlignment="Left"
                                 Margin="0,0,0,12"/>
 
-                        <TextBlock Text="Chemin :" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
-                        <TextBlock Text="{Binding ApiFolderPath}" Foreground="#2563EB" TextWrapping="Wrap"/>
+                        <TextBlock Text="Chemin :" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                        <TextBlock Text="{Binding ApiFolderPath}" Foreground="{StaticResource PrimaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Webhook, sync API, audit -->
-                <Border Background="#FFFFFF"
-                        BorderBrush="#E2E8F0"
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16"
@@ -265,18 +275,18 @@
                         <TextBlock Text="Intégrations (webhook, API, audit)"
                                    FontSize="16"
                                    FontWeight="Bold"
-                                   Foreground="#0F172A"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
                                    Margin="0,0,0,6"/>
                         <TextBlock Text="{Binding IntegrationMessage}"
                                    FontSize="12"
-                                   Foreground="#64748B"
+                                   Foreground="{StaticResource TextSubtleBrush}"
                                    TextWrapping="Wrap"
                                    Margin="0,0,0,12"/>
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Test webhook"
                                     Command="{Binding TestWebhookCommand}"
-                                    Background="#0EA5E9"
-                                    Foreground="White"
+                                    Background="{StaticResource PrimaryBrush}"
+                                    Foreground="{StaticResource TextOnPrimaryBrush}"
                                     BorderThickness="0"
                                     Height="38"
                                     Padding="12,0"
@@ -285,8 +295,8 @@
                                     Margin="0,0,10,0"/>
                             <Button Content="Lecture API Parc (GET véhicules)"
                                     Command="{Binding SyncFromParcApiCommand}"
-                                    Background="#10B981"
-                                    Foreground="White"
+                                    Background="{StaticResource SuccessBrush}"
+                                    Foreground="{StaticResource TextOnPrimaryBrush}"
                                     BorderThickness="0"
                                     Height="38"
                                     Padding="12,0"
@@ -295,8 +305,8 @@
                                     Margin="0,0,10,0"/>
                             <Button Content="Journal d'audit"
                                     Command="{Binding OpenAuditLogCommand}"
-                                    Background="#64748B"
-                                    Foreground="White"
+                                    Background="{StaticResource TextSubtleBrush}"
+                                    Foreground="{StaticResource TextOnPrimaryBrush}"
                                     BorderThickness="0"
                                     Height="38"
                                     Padding="12,0"

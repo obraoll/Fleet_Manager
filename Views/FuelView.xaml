@@ -6,7 +6,7 @@
              xmlns:helpers="clr-namespace:FleetManager.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900"
-             Background="#F8FAFC">
+             Background="{StaticResource BackgroundBrush}">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
@@ -14,8 +14,8 @@
         <helpers:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
         <Style x:Key="ModernComboBox" TargetType="ComboBox">
             <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#1E293B"/>
-            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FleetChromeBorderBrush}"/>
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="Padding" Value="14,10"/>
             <Setter Property="FontSize" Value="14"/>
@@ -48,7 +48,7 @@
                                                       HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"
                                                       Data="M 0 0 L 4 4 L 8 0 Z"
-                                                      Fill="#64748B"/>
+                                                      Fill="{StaticResource TextSubtleBrush}"/>
                                             </Grid>
                                         </Border>
                                     </ControlTemplate>
@@ -68,8 +68,8 @@
                                    AllowsTransparency="True"
                                    Focusable="False"
                                    PopupAnimation="Slide">
-                                <Border Background="White"
-                                        BorderBrush="#E2E8F0"
+                                <Border Background="{StaticResource SurfaceBrush}"
+                                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                         BorderThickness="2"
                                         CornerRadius="10"
                                         MaxHeight="200"
@@ -103,16 +103,16 @@
                               FontFamily="Inter, Segoe UI"
                               FontSize="28" 
                               FontWeight="Bold" 
-                              Foreground="#0F172A" 
+                              Foreground="{StaticResource TextPrimaryBrush}" 
                               Margin="0,0,0,6"/>
                     <TextBlock Text="Suivez les pleins de carburant de votre flotte" 
                               FontSize="14" 
-                              Foreground="#64748B"/>
+                              Foreground="{StaticResource TextSubtleBrush}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Border Background="Transparent"
-                           BorderBrush="#E2E8F0"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
                            CornerRadius="8"
                            Padding="12,8"
@@ -121,21 +121,21 @@
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="#475569"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                FontSize="14"
                                Padding="0"
                                Content="🔄 Actualiser"
                                Command="{Binding LoadDataCommand}"
                                Cursor="Hand"/>
                     </Border>
-                    <Border Background="#3B82F6"
+                    <Border Background="{StaticResource PrimaryBrush}"
                            CornerRadius="8"
                            Padding="12,8"
                            Height="40"
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="White"
+                               Foreground="{StaticResource TextOnPrimaryBrush}"
                                FontSize="14"
                                FontWeight="Medium"
                                Padding="0"
@@ -147,8 +147,8 @@
             </Grid>
 
             <!-- PRIX DU CARBURANT (API) -->
-            <Border Background="#FFFFFF"
-                    BorderBrush="#E2E8F0"
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource FleetChromeBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="16"
@@ -163,16 +163,16 @@
                             <TextBlock Text="Prix carburant (API)"
                                        FontSize="16"
                                        FontWeight="Bold"
-                                       Foreground="#0F172A"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
                                        Margin="0,0,0,4"/>
                             <TextBlock Text="Récupération du prix via l'API publique et sauvegarde locale."
                                        FontSize="12"
-                                       Foreground="#64748B"
+                                       Foreground="{StaticResource TextSubtleBrush}"
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                         <Border Grid.Column="1"
-                                Background="#F8FAFC"
-                                BorderBrush="#E2E8F0"
+                                Background="{StaticResource BackgroundBrush}"
+                                BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Height="40"
@@ -180,7 +180,7 @@
                                 Margin="12,0,0,0">
                             <Button Background="Transparent"
                                     BorderThickness="0"
-                                    Foreground="#475569"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
                                     FontSize="13"
                                     FontWeight="Medium"
                                     Padding="0"
@@ -191,20 +191,23 @@
                     </Grid>
 
                     <TextBlock Text="Résultat:" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12" MinHeight="60">
+                    <Border Background="{StaticResource SuccessLightBrush}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding FuelPriceHighlight}" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" FontSize="14"/>
+                    </Border>
+                    <Border Background="{StaticResource BackgroundBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" MinHeight="60">
                         <ScrollViewer>
                             <TextBlock Text="{Binding FuelPriceResult}" TextWrapping="Wrap"/>
                         </ScrollViewer>
                     </Border>
 
                     <TextBlock Text="Fichier JSON:" FontWeight="Bold" Margin="0,10,0,6"/>
-                    <TextBlock Text="{Binding JsonFilePath}" Foreground="#2563EB" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding JsonFilePath}" Foreground="{StaticResource PrimaryBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 
             <!-- BARRE DE FILTRES -->
-            <Border Background="#FFFFFF" 
-                   BorderBrush="#E2E8F0" 
+            <Border Background="{StaticResource SurfaceBrush}" 
+                   BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                    BorderThickness="1" 
                    CornerRadius="12" 
                    Padding="16" 
@@ -214,7 +217,7 @@
                 </Border.Effect>
                 <WrapPanel Orientation="Horizontal">
                     <!-- Recherche -->
-                    <Border Background="#F8FAFC" 
+                    <Border Background="{StaticResource BackgroundBrush}" 
                            CornerRadius="8" 
                            Height="40" 
                            Width="400"
@@ -226,7 +229,7 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     FontSize="14"
-                                    Foreground="#475569"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
                                     VerticalContentAlignment="Center"
                                     Width="300"/>
                         </StackPanel>
@@ -241,16 +244,16 @@
                                   Width="200"
                                   Height="36"
                                   FontSize="13"
-                                  Background="#FFFFFF"
-                                  BorderBrush="#E2E8F0"
+                                  Background="{StaticResource SurfaceBrush}"
+                                  BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                   BorderThickness="1"
                                   Padding="10,0"
                                   VerticalContentAlignment="Center"/>
                     </StackPanel>
                     
                     <!-- Bouton Réinitialiser -->
-                    <Border Background="#F8FAFC"
-                           BorderBrush="#E2E8F0"
+                    <Border Background="{StaticResource BackgroundBrush}"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
                            CornerRadius="8"
                            Padding="10,8"
@@ -259,7 +262,7 @@
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="#475569"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                FontSize="13"
                                Padding="0"
                                Content="↺ Réinitialiser"
@@ -273,8 +276,8 @@
             <ItemsControl ItemsSource="{Binding FuelRecords}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#FFFFFF" 
-                               BorderBrush="#E2E8F0" 
+                        <Border Background="{StaticResource SurfaceBrush}" 
+                               BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                                BorderThickness="1" 
                                CornerRadius="12" 
                                Padding="16"
@@ -294,7 +297,7 @@
                                 <Border Grid.Column="0" 
                                         Width="80" 
                                         Height="80" 
-                                        Background="#10B981"
+                                        Background="{StaticResource SuccessBrush}"
                                         CornerRadius="12" 
                                         Margin="0,0,20,0"
                                         ClipToBounds="True">
@@ -325,29 +328,29 @@
                                         <TextBlock Text="{Binding Vehicle.RegistrationNumber}" 
                                                    FontSize="20" 
                                                    FontWeight="Bold" 
-                                                   Foreground="#1E293B"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                                         
-                                        <Border Background="#EEF2FF" 
+                                        <Border Background="{StaticResource PrimaryLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="12,0,0,0">
                                             <TextBlock Text="{Binding RefuelDate, StringFormat=dd/MM/yyyy}" 
                                                        FontSize="13" 
                                                        FontWeight="SemiBold"
-                                                       Foreground="#6366F1"/>
+                                                       Foreground="{StaticResource PrimaryBrush}"/>
                                         </Border>
 
                                         <!-- Badge plein complet -->
                                         <Border Visibility="{Binding IsFullTank, Converter={StaticResource BoolToVisibility}}"
-                                                Background="#D1FAE5" 
+                                                Background="{StaticResource SuccessLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="8,0,0,0">
                                             <TextBlock Text="✓ Plein complet" 
                                                        FontSize="12" 
                                                        FontWeight="SemiBold"
-                                                       Foreground="#059669"/>
+                                                       Foreground="{StaticResource SuccessBrush}"/>
                                         </Border>
                                     </StackPanel>
 
@@ -357,43 +360,43 @@
                                         <Run Text="{Binding FuelType}" 
                                              FontSize="16" 
                                              FontWeight="SemiBold" 
-                                             Foreground="#475569"/>
+                                             Foreground="{StaticResource TextSecondaryBrush}"/>
                                         <Run Text="•" 
-                                             Foreground="#CBD5E1"/>
+                                             Foreground="{StaticResource TextSubtleBrush}"/>
                                         <Run Text="{Binding Station}" 
                                              FontSize="16" 
-                                             Foreground="#64748B"/>
+                                             Foreground="{StaticResource TextSubtleBrush}"/>
                                     </TextBlock>
 
                                     <!-- Détails du plein -->
                                     <StackPanel Grid.Row="2" Orientation="Horizontal">
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="0,0,8,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="📊" FontSize="12" Margin="0,0,4,0"/>
-                                                <TextBlock FontSize="13" Foreground="#475569">
+                                                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}">
                                                     <Run Text="{Binding LitersRefueled, StringFormat=N2}"/>
                                                     <Run Text="L"/>
                                                 </TextBlock>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="0,0,8,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="💰" FontSize="12" Margin="0,0,4,0"/>
-                                                <TextBlock FontSize="13" Foreground="#475569">
+                                                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}">
                                                     <Run Text="{Binding PricePerLiter, StringFormat=N3}"/>
                                                     <Run Text="€/L"/>
                                                 </TextBlock>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#FEF3C7" 
+                                        <Border Background="{StaticResource WarningLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="0,0,8,0">
@@ -401,19 +404,19 @@
                                                 <TextBlock Text="💳" FontSize="12" Margin="0,0,4,0"/>
                                                 <TextBlock FontSize="13" 
                                                            FontWeight="Bold"
-                                                           Foreground="#D97706">
+                                                           Foreground="{StaticResource WarningBrush}">
                                                     <Run Text="{Binding TotalCost, StringFormat=N2}"/>
                                                     <Run Text="€"/>
                                                 </TextBlock>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="📏" FontSize="12" Margin="0,0,4,0"/>
-                                                <TextBlock FontSize="13" Foreground="#475569">
+                                                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}">
                                                     <Run Text="{Binding Mileage, StringFormat=N0}"/>
                                                     <Run Text="km"/>
                                                 </TextBlock>

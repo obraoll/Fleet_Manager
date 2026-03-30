@@ -20,10 +20,12 @@ namespace FleetManager.ViewModels
         private readonly FuelPriceApiService _fuelPriceService;
         private readonly VehicleService _vehicleService;
         private readonly NotificationPersistenceService _notificationPersistence;
-        private readonly VehicleCsvImportService _csvImport;
+        private readonly FleetDataResetService _fleetReset;
+        private readonly FleetBundleImportService _bundleImport;
         private readonly BackupService _backup;
         private readonly WebhookNotificationService _webhook;
         private readonly VehicleApiClientService _apiClient;
+        private readonly FleetActivityNotifier _fleetActivityNotifier;
 
         // FleetDbContext n'est pas utilisé directement ici, mais on le garde pour la compatibilité
         // avec l'ancien modèle et pour d’éventuelles évolutions.
@@ -34,26 +36,31 @@ namespace FleetManager.ViewModels
             VehicleService vehicleService,
             FleetDbContext context,
             NotificationPersistenceService notificationPersistence,
-            VehicleCsvImportService csvImport,
+            FleetDataResetService fleetReset,
+            FleetBundleImportService bundleImport,
             BackupService backup,
             WebhookNotificationService webhook,
-            VehicleApiClientService apiClient)
+            VehicleApiClientService apiClient,
+            FleetActivityNotifier fleetActivityNotifier)
         {
             _fuelPriceService = fuelPriceService;
             _vehicleService = vehicleService;
             _context = context;
             _notificationPersistence = notificationPersistence ?? throw new ArgumentNullException(nameof(notificationPersistence));
-            _csvImport = csvImport;
+            _fleetReset = fleetReset;
+            _bundleImport = bundleImport;
             _backup = backup;
             _webhook = webhook;
             _apiClient = apiClient;
+            _fleetActivityNotifier = fleetActivityNotifier;
 
             GetFuelPriceCommand = new AsyncRelayCommand(GetFuelPriceAsync);
             InsertVehicleSqlCommand = new AsyncRelayCommand(InsertVehicleSqlAsync);
 
             OpenApiFolderCommand = new RelayCommand(OpenApiFolder);
             OpenSwaggerCommand = new RelayCommand(OpenSwagger);
-            ImportVehiclesCsvCommand = new AsyncRelayCommand(ImportVehiclesCsvAsync);
+            ClearAllDataCommand = new AsyncRelayCommand(ClearAllDataAsync);
+            ImportBundleCommand = new AsyncRelayCommand(ImportBundleAsync);
             BackupDatabaseCommand = new AsyncRelayCommand(BackupDatabaseAsync);
             TestWebhookCommand = new AsyncRelayCommand(TestWebhookAsync);
             SyncFromParcApiCommand = new AsyncRelayCommand(SyncFromParcApiAsync);
@@ -87,7 +94,8 @@ namespace FleetManager.ViewModels
         public IRelayCommand InsertVehicleSqlCommand { get; }
         public RelayCommand OpenApiFolderCommand { get; }
         public RelayCommand OpenSwaggerCommand { get; }
-        public IRelayCommand ImportVehiclesCsvCommand { get; }
+        public IRelayCommand ClearAllDataCommand { get; }
+        public IRelayCommand ImportBundleCommand { get; }
         public IRelayCommand BackupDatabaseCommand { get; }
         public IRelayCommand TestWebhookCommand { get; }
         public IRelayCommand SyncFromParcApiCommand { get; }
@@ -100,7 +108,7 @@ namespace FleetManager.ViewModels
             set => SetProperty(ref _integrationMessage, value);
         }
 
-        private string _parcToolsMessage = "Import CSV (même format que l’export) et sauvegarde SQLite + CSV sur le Bureau.";
+        private string _parcToolsMessage = "Un fichier JSON regroupe véhicules, pleins et entretiens (voir setup/fleet_import_bundle.json). Sauvegarde .db + CSV sur le Bureau.";
         public string ParcToolsMessage
         {
             get => _parcToolsMessage;
@@ -335,25 +343,52 @@ namespace FleetManager.ViewModels
             }
         }
 
-        private async Task ImportVehiclesCsvAsync()
+        private async Task ClearAllDataAsync()
+        {
+            var confirm = MessageBox.Show(
+                "Supprimer TOUTES les données (véhicules, pleins, entretiens, conducteurs, réservations, documents, audit, utilisateurs) ?\n\n" +
+                "Les comptes par défaut seront recréés (superadmin, admin, user). L'application va se fermer : reconnectez-vous après redémarrage.",
+                "Réinitialisation complète",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes)
+                return;
+
+            var (ok, msg) = await _fleetReset.ClearAllDataAsync();
+            ParcToolsMessage = msg;
+            if (!ok)
+            {
+                MessageBox.Show(msg, "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            MessageBox.Show(msg, "Base vidée", MessageBoxButton.OK, MessageBoxImage.Information);
+            Application.Current.Shutdown();
+        }
+
+        private async Task ImportBundleAsync()
         {
             try
             {
                 var dlg = new OpenFileDialog
                 {
-                    Filter = "CSV (*.csv)|*.csv",
-                    Title = "Importer des véhicules"
+                    Filter = "Bundle FleetManager (*.json)|*.json|Tous les fichiers (*.*)|*.*",
+                    Title = "Importer le fichier bundle (véhicules + pleins + entretiens)"
                 };
                 if (dlg.ShowDialog() != true)
                     return;
 
-                var (c, u, msg) = await _csvImport.ImportAsync(dlg.FileName, updateExisting: true);
-                ParcToolsMessage = $"{msg} (créés: {c}, MAJ: {u})";
-                MessageBox.Show(msg, "Import CSV", MessageBoxButton.OK, MessageBoxImage.Information);
+                var (ok, msg) = await _bundleImport.ImportFromJsonFileAsync(dlg.FileName, updateExistingVehicles: true);
+                ParcToolsMessage = msg;
+                MessageBox.Show(msg, ok ? "Import bundle" : "Erreur", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                if (ok)
+                {
+                    _fleetActivityNotifier.NotifyFleetActivityChanged();
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur import CSV:\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Erreur import bundle :\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

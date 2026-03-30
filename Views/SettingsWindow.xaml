@@ -19,10 +19,10 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="20">
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,0,0,1" Padding="20">
             <StackPanel>
                 <TextBlock Text="⚙️ Configuration de l'Application" FontSize="20" FontWeight="Bold"/>
-                <TextBlock Text="Personnalisez les paramètres de Fleet Manager" FontSize="12" Foreground="#666666" Margin="0,5,0,0"/>
+                <TextBlock Text="Personnalisez les paramètres de Fleet Manager" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,5,0,0"/>
             </StackPanel>
         </Border>
 
@@ -35,15 +35,15 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="🗄️ Base de Données"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Serveur:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Serveur:"/>
                         <TextBox Text="{Binding DatabaseServer, UpdateSourceTrigger=PropertyChanged}" 
                                  Padding="8" IsReadOnly="True" Background="{StaticResource BackgroundLightBrush}"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Base de données:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Base de données:"/>
                         <TextBox Text="{Binding DatabaseName, UpdateSourceTrigger=PropertyChanged}" 
                                  Padding="8" IsReadOnly="True" Background="{StaticResource BackgroundLightBrush}"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Statut de connexion:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Statut de connexion:"/>
                         <Grid Margin="0,5,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -53,7 +53,7 @@
                             <Ellipse Width="12" Height="12" Fill="{Binding ConnectionStatusColor}" Grid.Column="0" Margin="0,0,10,0"/>
                             <TextBlock Text="{Binding ConnectionStatusText}" Grid.Column="1" VerticalAlignment="Center"/>
                             <Button Content="🔄 Tester" Command="{Binding TestConnectionCommand}" 
-                                    Grid.Column="2" Padding="10,5" Background="#2196F3" Foreground="White" BorderThickness="0"/>
+                                    Grid.Column="2" Padding="10,5" Background="{StaticResource PrimaryBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -67,33 +67,33 @@
                                   IsChecked="{Binding EnableMaintenanceAlerts}" 
                                   Margin="0,5"/>
                         
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Délai d'alerte maintenance (jours):"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Délai d'alerte maintenance (jours):"/>
                         <Slider Minimum="7" Maximum="90" Value="{Binding MaintenanceAlertDays}" 
                                 TickFrequency="7" IsSnapToTickEnabled="True" Margin="0,5"/>
                         <TextBlock Text="{Binding MaintenanceAlertDays, StringFormat={}{0} jours avant échéance}" 
-                                   FontSize="11" Foreground="#666" HorizontalAlignment="Center"/>
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
 
                         <CheckBox Content="Activer les alertes d'assurance" 
                                   IsChecked="{Binding EnableInsuranceAlerts}" 
                                   Margin="0,15,0,5"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Délai d'alerte assurance (jours):"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Délai d'alerte assurance (jours):"/>
                         <Slider Minimum="7" Maximum="90" Value="{Binding InsuranceAlertDays}" 
                                 TickFrequency="7" IsSnapToTickEnabled="True" Margin="0,5"/>
                         <TextBlock Text="{Binding InsuranceAlertDays, StringFormat={}{0} jours avant expiration}" 
-                                   FontSize="11" Foreground="#666" HorizontalAlignment="Center"/>
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
 
                         <CheckBox Content="Activer les alertes de consommation élevée" 
                                   IsChecked="{Binding EnableHighConsumptionAlerts}" 
                                   Margin="0,15,0,5"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Seuil de consommation élevée (%):"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Seuil de consommation élevée (%):"/>
                         <Slider Minimum="10" Maximum="50" Value="{Binding HighConsumptionThreshold}" 
                                 TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,5"/>
                         <TextBlock Text="{Binding HighConsumptionThreshold, StringFormat=+{0}% au-dessus de la moyenne}" 
-                                   FontSize="11" Foreground="#666" HorizontalAlignment="Center"/>
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Notifications automatiques d'actions:" Margin="0,16,0,4"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Notifications automatiques d'actions:" Margin="0,16,0,4"/>
                         <CheckBox Content="Créer une notification quand un véhicule est ajouté"
                                   IsChecked="{Binding EnableVehicleActionNotifications}"
                                   Margin="0,4"/>
@@ -114,21 +114,21 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="📊 Rapports et Exports"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Format de date par défaut:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Format de date par défaut:"/>
                         <ComboBox SelectedItem="{Binding DefaultDateFormat}" Padding="8" Margin="0,5,0,10">
                             <ComboBoxItem Content="dd/MM/yyyy"/>
                             <ComboBoxItem Content="MM/dd/yyyy"/>
                             <ComboBoxItem Content="yyyy-MM-dd"/>
                         </ComboBox>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Séparateur CSV:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Séparateur CSV:"/>
                         <ComboBox SelectedItem="{Binding CsvSeparator}" Padding="8" Margin="0,5,0,10">
                             <ComboBoxItem Content="Point-virgule (;)"/>
                             <ComboBoxItem Content="Virgule (,)"/>
                             <ComboBoxItem Content="Tabulation"/>
                         </ComboBox>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Dossier d'export par défaut:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Dossier d'export par défaut:"/>
                         <Grid Margin="0,5,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -137,7 +137,7 @@
                             <TextBox Text="{Binding DefaultExportFolder, UpdateSourceTrigger=PropertyChanged}" 
                                      Padding="8" Grid.Column="0"/>
                             <Button Content="📁 Parcourir" Command="{Binding BrowseFolderCommand}" 
-                                    Grid.Column="1" Padding="10,5" Margin="5,0,0,0" Background="#9E9E9E" Foreground="White" BorderThickness="0"/>
+                                    Grid.Column="1" Padding="10,5" Margin="5,0,0,0" Background="{StaticResource TextMutedBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                         </Grid>
 
                         <CheckBox Content="Inclure les graphiques dans les exports PDF" 
@@ -155,7 +155,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="🎨 Affichage"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Nombre d'éléments par page:"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Nombre d'éléments par page:"/>
                         <ComboBox SelectedItem="{Binding ItemsPerPage}" Padding="8" Margin="0,5,0,10">
                             <ComboBoxItem Content="10"/>
                             <ComboBoxItem Content="25"/>
@@ -171,12 +171,12 @@
                                   IsChecked="{Binding AutoRefreshDashboard}" 
                                   Margin="0,5"/>
 
-                        <TextBlock Style="{StaticResource LabelStyle}" Text="Intervalle d'actualisation (minutes):"/>
+                        <TextBlock Style="{StaticResource FormLabel}" Text="Intervalle d'actualisation (minutes):"/>
                         <Slider Minimum="1" Maximum="60" Value="{Binding RefreshInterval}" 
                                 TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,5"
                                 IsEnabled="{Binding AutoRefreshDashboard}"/>
                         <TextBlock Text="{Binding RefreshInterval, StringFormat=Toutes les {0} minutes}" 
-                                   FontSize="11" Foreground="#666" HorizontalAlignment="Center"/>
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
 
@@ -216,18 +216,18 @@
         </ScrollViewer>
 
         <!-- Footer avec actions -->
-        <Border Grid.Row="2" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="20">
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,1,0,0" Padding="20">
             <Grid>
                 <StackPanel Orientation="Horizontal">
                     <Button Content="🔄 Valeurs par défaut" Command="{Binding ResetToDefaultCommand}"
-                            Padding="15,8" Margin="0,0,10,0" Background="#FF9800" Foreground="White" BorderThickness="0"/>
+                            Padding="15,8" Margin="0,0,10,0" Background="{StaticResource WarningBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="💾 Enregistrer" Command="{Binding SaveCommand}"
-                            Padding="15,8" Margin="5" Background="#4CAF50" Foreground="White" BorderThickness="0"/>
+                            Padding="15,8" Margin="5" Background="{StaticResource SuccessBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                     <Button Content="✖ Annuler" Command="{Binding CancelCommand}"
-                            Padding="15,8" Margin="5" Background="#9E9E9E" Foreground="White" BorderThickness="0"/>
+                            Padding="15,8" Margin="5" Background="{StaticResource TextMutedBrush}" Foreground="{StaticResource TextOnPrimaryBrush}" BorderThickness="0"/>
                 </StackPanel>
             </Grid>
         </Border>

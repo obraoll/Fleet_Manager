@@ -21,7 +21,7 @@
                           FontSize="24"
                           HorizontalAlignment="Center"
                           VerticalAlignment="Center"
-                          Foreground="White"/>
+                          Foreground="{StaticResource TextOnPrimaryBrush}"/>
             </Border>
             
             <!-- Stats Content -->

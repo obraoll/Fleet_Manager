@@ -4,7 +4,7 @@
         Title="Journal d'audit"
         Height="560" Width="920"
         WindowStartupLocation="CenterOwner"
-        Background="#F8FAFC">
+        Background="{StaticResource BackgroundBrush}">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -20,7 +20,7 @@
                   IsReadOnly="True"
                   CanUserAddRows="False"
                   HeadersVisibility="Column"
-                  AlternatingRowBackground="#F1F5F9"
+                  AlternatingRowBackground="{StaticResource BackgroundLightBrush}"
                   GridLinesVisibility="Horizontal">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Date" Binding="{Binding OccurredAt, StringFormat=dd/MM/yyyy HH:mm}" Width="140"/>

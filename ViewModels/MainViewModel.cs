@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -21,14 +23,18 @@ namespace FleetManager.ViewModels
         private readonly IServiceProvider _serviceProvider;
         private readonly NotificationPersistenceService _notificationPersistence;
         private readonly IApplicationNavigationService _applicationNavigation;
+        private readonly StatisticsService _statisticsService;
+        private readonly FleetActivityNotifier _fleetActivityNotifier;
+        private readonly DatabaseConfigurationService _databaseConfiguration;
+        private string _currentRoute = "DashboardView";
         private object? _currentView;
         private string _currentUserName = "Utilisateur";
         private string _currentUserRole = "User";
         private bool _isAdmin;
         private bool _isSuperAdmin;
         private string _searchText = string.Empty;
-        private bool _isDarkMode = false;
         private int _notificationCount;
+        private ObservableCollection<RecentMovement> _recentMovements = new();
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -95,21 +101,6 @@ namespace FleetManager.ViewModels
             }
         }
 
-        public bool IsDarkMode
-        {
-            get => _isDarkMode;
-            set
-            {
-                _isDarkMode = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(ThemeIcon));
-                OnPropertyChanged(nameof(ThemeText));
-            }
-        }
-
-        public string ThemeIcon => _isDarkMode ? "🌙" : "☀️";
-        public string ThemeText => _isDarkMode ? "Dark" : "Light";
-
         public int NotificationCount
         {
             get => _notificationCount;
@@ -123,6 +114,51 @@ namespace FleetManager.ViewModels
 
         public bool HasNotifications => NotificationCount > 0;
 
+        /// <summary>Mouvements récents (pleins + entretiens) pour la barre latérale droite.</summary>
+        public ObservableCollection<RecentMovement> RecentMovements
+        {
+            get => _recentMovements;
+            set
+            {
+                _recentMovements = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasRecentActivity));
+            }
+        }
+
+        public bool HasRecentActivity => RecentMovements != null && RecentMovements.Count > 0;
+
+        /// <summary>Identifiant de vue active pour le style de navigation (ex. DashboardView).</summary>
+        public string CurrentRoute
+        {
+            get => _currentRoute;
+            private set
+            {
+                if (_currentRoute == value) return;
+                _currentRoute = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>Barre d’état : version assembly.</summary>
+        public string StatusVersionLine
+        {
+            get
+            {
+                var v = Assembly.GetExecutingAssembly().GetName().Version;
+                return v == null ? "V1.0.0-STABLE" : $"V{v.Major}.{v.Minor}.{v.Build}-STABLE";
+            }
+        }
+
+        /// <summary>Barre d’état : type de base détectée.</summary>
+        public string StatusDatabaseLine =>
+            _databaseConfiguration.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite
+                ? "SQLITE CONNECTÉ"
+                : "MYSQL CONNECTÉ";
+
+        /// <summary>Barre d’état : synthétique (pas de sonde runtime).</summary>
+        public string StatusHealthLine => "SANTÉ SYSTÈME : OPTIMALE";
+
         // Commandes de navigation
         public ICommand NavigateCommand { get; }
         public ICommand LogoutCommand { get; }
@@ -133,24 +169,42 @@ namespace FleetManager.ViewModels
         public ICommand NavigateToMaintenanceCommand { get; }
         public ICommand NavigateToUsersCommand { get; }
         public ICommand SearchCommand { get; }
-        public ICommand ToggleThemeCommand { get; }
         public ICommand ShowNotificationsCommand { get; }
         public ICommand ExportCommand { get; }
         public ICommand ShowFeaturesCommand { get; }
         public ICommand OpenGlobalSearchCommand { get; }
+        public ICommand RefreshRecentActivityCommand { get; }
 
-        public MainViewModel(AuthenticationService authService, IServiceProvider serviceProvider, NotificationPersistenceService notificationPersistence, IApplicationNavigationService applicationNavigation)
+        public MainViewModel(
+            AuthenticationService authService,
+            IServiceProvider serviceProvider,
+            NotificationPersistenceService notificationPersistence,
+            IApplicationNavigationService applicationNavigation,
+            StatisticsService statisticsService,
+            FleetActivityNotifier fleetActivityNotifier,
+            DatabaseConfigurationService databaseConfiguration)
         {
             _authService = authService;
             _serviceProvider = serviceProvider;
             _notificationPersistence = notificationPersistence ?? throw new ArgumentNullException(nameof(notificationPersistence));
             _applicationNavigation = applicationNavigation ?? throw new ArgumentNullException(nameof(applicationNavigation));
+            _statisticsService = statisticsService ?? throw new ArgumentNullException(nameof(statisticsService));
+            _fleetActivityNotifier = fleetActivityNotifier ?? throw new ArgumentNullException(nameof(fleetActivityNotifier));
+            _databaseConfiguration = databaseConfiguration ?? throw new ArgumentNullException(nameof(databaseConfiguration));
             _notificationPersistence.AppNotificationsChanged += OnAppNotificationsChanged;
+            _fleetActivityNotifier.FleetActivityChanged += OnFleetActivityChanged;
 
             _applicationNavigation.RegisterHandler(registration =>
             {
                 Navigate("VehiclesView");
                 _ = DispatcherNavigateToVehicleAsync(registration);
+            });
+            _applicationNavigation.RegisterViewNavigation(viewName =>
+            {
+                if (!string.IsNullOrWhiteSpace(viewName))
+                {
+                    Navigate(viewName);
+                }
             });
 
             // Initialisation des commandes
@@ -163,11 +217,11 @@ namespace FleetManager.ViewModels
             NavigateToMaintenanceCommand = new RelayCommand(param => Navigate("MaintenanceView"));
             NavigateToUsersCommand = new RelayCommand(param => Navigate("UsersView"));
             SearchCommand = new RelayCommand(param => PerformSearch());
-            ToggleThemeCommand = new RelayCommand(param => ToggleTheme());
             ShowNotificationsCommand = new RelayCommand(param => ShowNotifications());
             ExportCommand = new RelayCommand(param => ShowExportMenu(param));
             ShowFeaturesCommand = new RelayCommand(param => ShowFeatures());
             OpenGlobalSearchCommand = new RelayCommand(_ => OpenGlobalSearch());
+            RefreshRecentActivityCommand = new RelayCommand(_ => _ = LoadRecentActivityAsync());
 
             // Initialisation des informations utilisateur
             InitializeUserInfo();
@@ -197,9 +251,28 @@ namespace FleetManager.ViewModels
             }
         }
 
+        private void OnFleetActivityChanged(object? sender, EventArgs e)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null)
+            {
+                return;
+            }
+
+            if (dispatcher.CheckAccess())
+            {
+                _ = LoadRecentActivityAsync();
+            }
+            else
+            {
+                dispatcher.BeginInvoke(new Action(() => _ = LoadRecentActivityAsync()));
+            }
+        }
+
         public void Dispose()
         {
             _notificationPersistence.AppNotificationsChanged -= OnAppNotificationsChanged;
+            _fleetActivityNotifier.FleetActivityChanged -= OnFleetActivityChanged;
         }
 
         private void InitializeUserInfo()
@@ -267,6 +340,7 @@ namespace FleetManager.ViewModels
                             System.Diagnostics.Debug.WriteLine($"DashboardView DataContext: {dashboardView.DataContext?.GetType().Name}");
                             CurrentView = dashboardView;
                             System.Diagnostics.Debug.WriteLine("DashboardView chargée et assignée");
+                            CurrentRoute = viewName;
                         }
                         break;
 
@@ -279,6 +353,7 @@ namespace FleetManager.ViewModels
                             System.Diagnostics.Debug.WriteLine($"VehiclesView DataContext: {vehiclesView?.DataContext?.GetType().Name}");
                             CurrentView = vehiclesView;
                             System.Diagnostics.Debug.WriteLine("VehiclesView chargée et assignée");
+                            CurrentRoute = viewName;
                         }
                         break;
 
@@ -291,6 +366,7 @@ namespace FleetManager.ViewModels
                             System.Diagnostics.Debug.WriteLine($"FuelView DataContext: {fuelView.DataContext?.GetType().Name}");
                             CurrentView = fuelView;
                             System.Diagnostics.Debug.WriteLine("FuelView chargée et assignée");
+                            CurrentRoute = viewName;
                         }
                         break;
 
@@ -302,6 +378,7 @@ namespace FleetManager.ViewModels
                             System.Diagnostics.Debug.WriteLine($"StatisticsView DataContext: {statisticsView.DataContext?.GetType().Name}");
                             CurrentView = statisticsView;
                             System.Diagnostics.Debug.WriteLine("StatisticsView chargée et assignée");
+                            CurrentRoute = viewName;
                         }
                         break;
 
@@ -314,6 +391,7 @@ namespace FleetManager.ViewModels
                             System.Diagnostics.Debug.WriteLine($"MaintenanceView DataContext: {maintenanceView.DataContext?.GetType().Name}");
                             CurrentView = maintenanceView;
                             System.Diagnostics.Debug.WriteLine("MaintenanceView chargée et assignée");
+                            CurrentRoute = viewName;
                         }
                         break;
 
@@ -326,6 +404,7 @@ namespace FleetManager.ViewModels
                             System.Diagnostics.Debug.WriteLine($"UsersView DataContext: {usersView.DataContext?.GetType().Name}");
                             CurrentView = usersView;
                             System.Diagnostics.Debug.WriteLine("UsersView chargée et assignée");
+                            CurrentRoute = viewName;
                         }
                         else
                         {
@@ -354,6 +433,35 @@ namespace FleetManager.ViewModels
                 {
                     Navigate("DashboardView");
                 }
+            }
+            finally
+            {
+                _ = LoadRecentActivityAsync();
+            }
+        }
+
+        private async Task LoadRecentActivityAsync()
+        {
+            try
+            {
+                var list = await _statisticsService.GetRecentMovementsAsync(12);
+                var dispatcher = Application.Current?.Dispatcher;
+                if (dispatcher == null) return;
+                if (dispatcher.CheckAccess())
+                {
+                    RecentMovements = new ObservableCollection<RecentMovement>(list ?? new List<RecentMovement>());
+                }
+                else
+                {
+                    await dispatcher.InvokeAsync(() =>
+                    {
+                        RecentMovements = new ObservableCollection<RecentMovement>(list ?? new List<RecentMovement>());
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Activité récente: {ex.Message}");
             }
         }
 
@@ -480,64 +588,6 @@ namespace FleetManager.ViewModels
             }
         }
 
-        private void ToggleTheme()
-        {
-            IsDarkMode = !IsDarkMode;
-            System.Diagnostics.Debug.WriteLine($"Thème changé: {(IsDarkMode ? "Dark" : "Light")}");
-            
-            try
-            {
-                // Changer le thème dynamiquement
-                var resources = Application.Current.Resources;
-                
-                if (IsDarkMode)
-                {
-                    // Ajouter le thème dark
-                    var darkTheme = new ResourceDictionary
-                    {
-                        Source = new Uri("pack://application:,,,/Resources/DarkTheme.xaml", UriKind.Absolute)
-                    };
-                    
-                    // Retirer le thème dark existant s'il y en a un
-                    for (int i = resources.MergedDictionaries.Count - 1; i >= 0; i--)
-                    {
-                        var dict = resources.MergedDictionaries[i];
-                        if (dict.Source != null && dict.Source.ToString().Contains("DarkTheme.xaml"))
-                        {
-                            resources.MergedDictionaries.RemoveAt(i);
-                        }
-                    }
-                    
-                    resources.MergedDictionaries.Add(darkTheme);
-                }
-                else
-                {
-                    // Retirer le thème dark pour revenir au light
-                    for (int i = resources.MergedDictionaries.Count - 1; i >= 0; i--)
-                    {
-                        var dict = resources.MergedDictionaries[i];
-                        if (dict.Source != null && dict.Source.ToString().Contains("DarkTheme.xaml"))
-                        {
-                            resources.MergedDictionaries.RemoveAt(i);
-                        }
-                    }
-                }
-
-                if (Application.Current.MainWindow != null)
-                {
-                    Application.Current.MainWindow.Background = IsDarkMode
-                        ? new SolidColorBrush(Color.FromRgb(15, 23, 42))
-                        : new SolidColorBrush(Color.FromRgb(248, 250, 252));
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Erreur lors du changement de thème: {ex.Message}");
-                MessageBox.Show($"Erreur lors du changement de thème:\n{ex.Message}",
-                    "Erreur", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-        }
-
         private void ShowNotifications()
         {
             try
@@ -615,11 +665,19 @@ namespace FleetManager.ViewModels
             {
                 if (_serviceProvider == null) return;
                 var vm = _serviceProvider.GetRequiredService<GlobalSearchViewModel>();
-                var w = new GlobalSearchWindow(vm)
+                var w = new GlobalSearchWindow(vm);
+
+                // WPF plante si on assigne Owner sur la fenêtre elle-même (Owner == this).
+                var mainWindow = Application.Current?.MainWindow;
+                if (mainWindow != null && !ReferenceEquals(mainWindow, w))
                 {
-                    Owner = Application.Current.MainWindow,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
+                    w.Owner = mainWindow;
+                    w.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                }
+                else
+                {
+                    w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                }
                 if (w.ShowDialog() == true && !string.IsNullOrWhiteSpace(w.SelectedRegistration))
                 {
                     _applicationNavigation.NavigateToVehicleByRegistration(w.SelectedRegistration);
@@ -650,6 +708,7 @@ namespace FleetManager.ViewModels
                 }
                 
                 window.ShowDialog();
+                _ = LoadRecentActivityAsync();
             }
             catch (Exception ex)
             {

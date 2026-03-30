@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,10 +10,10 @@ using Microsoft.Win32;
 using FleetManager.Helpers;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.WPF;
 using FleetManager.Models;
 using FleetManager.Services;
-using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 
 namespace FleetManager.ViewModels
@@ -66,6 +67,20 @@ namespace FleetManager.ViewModels
             new ColumnSeries<double> { Values = new double[] { }, Name = "Maintenance" }
         };
         private string[] _trendLabels = Array.Empty<string>();
+
+        // Maquette dashboard : donut, sparklines, graphique combiné
+        private IEnumerable<ISeries> _fleetMixPieSeries = Array.Empty<ISeries>();
+        private IEnumerable<ISeries> _sparkVehiclesSeries = Array.Empty<ISeries>();
+        private IEnumerable<ISeries> _sparkFuelSeries = Array.Empty<ISeries>();
+        private IEnumerable<ISeries> _sparkConsumptionSeries = Array.Empty<ISeries>();
+        private IEnumerable<ISeries> _sparkCostSeries = Array.Empty<ISeries>();
+        private IEnumerable<ISeries> _overviewComboSeries = Array.Empty<ISeries>();
+        private IEnumerable<Axis> _overviewXAxes = Array.Empty<Axis>();
+        private IEnumerable<Axis> _overviewYAxes = Array.Empty<Axis>();
+        private IEnumerable<Axis> _consumptionChartXAxes = Array.Empty<Axis>();
+        private IEnumerable<Axis> _consumptionChartYAxes = Array.Empty<Axis>();
+        private IEnumerable<Axis> _costChartXAxes = Array.Empty<Axis>();
+        private IEnumerable<Axis> _costChartYAxes = Array.Empty<Axis>();
 
         // Propriétés pour les statistiques annuelles
         private decimal _yearlyFuelTotal;
@@ -306,6 +321,87 @@ namespace FleetManager.ViewModels
             set => SetProperty(ref _trendLabels, value);
         }
 
+        /// <summary>Donut — répartition du parc par type de véhicule (effectifs).</summary>
+        public IEnumerable<ISeries> FleetMixPieSeries
+        {
+            get => _fleetMixPieSeries;
+            set => SetProperty(ref _fleetMixPieSeries, value);
+        }
+
+        public IEnumerable<ISeries> SparkVehiclesSeries
+        {
+            get => _sparkVehiclesSeries;
+            set => SetProperty(ref _sparkVehiclesSeries, value);
+        }
+
+        public IEnumerable<ISeries> SparkFuelSeries
+        {
+            get => _sparkFuelSeries;
+            set => SetProperty(ref _sparkFuelSeries, value);
+        }
+
+        public IEnumerable<ISeries> SparkConsumptionSeries
+        {
+            get => _sparkConsumptionSeries;
+            set => SetProperty(ref _sparkConsumptionSeries, value);
+        }
+
+        public IEnumerable<ISeries> SparkCostSeries
+        {
+            get => _sparkCostSeries;
+            set => SetProperty(ref _sparkCostSeries, value);
+        }
+
+        /// <summary>Colonnes (carburant) + courbe (total) — vue d’ensemble mensuelle.</summary>
+        public IEnumerable<ISeries> OverviewComboSeries
+        {
+            get => _overviewComboSeries;
+            set => SetProperty(ref _overviewComboSeries, value);
+        }
+
+        public IEnumerable<Axis> OverviewXAxes
+        {
+            get => _overviewXAxes;
+            set => SetProperty(ref _overviewXAxes, value);
+        }
+
+        public IEnumerable<Axis> OverviewYAxes
+        {
+            get => _overviewYAxes;
+            set => SetProperty(ref _overviewYAxes, value);
+        }
+
+        /// <summary>Axes masqués pour les mini-graphiques KPI (sparklines).</summary>
+        public IEnumerable<Axis> SparkXAxes => HiddenSparkAxes;
+
+        public IEnumerable<Axis> SparkYAxes => HiddenSparkAxes;
+
+        /// <summary>Axes période — tendance consommation (grille + typo Inter / taille 11).</summary>
+        public IEnumerable<Axis> ConsumptionChartXAxes
+        {
+            get => _consumptionChartXAxes;
+            set => SetProperty(ref _consumptionChartXAxes, value);
+        }
+
+        public IEnumerable<Axis> ConsumptionChartYAxes
+        {
+            get => _consumptionChartYAxes;
+            set => SetProperty(ref _consumptionChartYAxes, value);
+        }
+
+        /// <summary>Axes période — tendance coûts.</summary>
+        public IEnumerable<Axis> CostChartXAxes
+        {
+            get => _costChartXAxes;
+            set => SetProperty(ref _costChartXAxes, value);
+        }
+
+        public IEnumerable<Axis> CostChartYAxes
+        {
+            get => _costChartYAxes;
+            set => SetProperty(ref _costChartYAxes, value);
+        }
+
         // Propriétés pour les statistiques annuelles
         public decimal YearlyFuelTotal
         {
@@ -488,9 +584,9 @@ namespace FleetManager.ViewModels
                             {
                                 Values = consumptionValues,
                                 Name = "Consommation",
-                                Stroke = new SolidColorPaint(SKColors.DeepSkyBlue, 2),
+                                Stroke = new SolidColorPaint(PrimarySk, 2.5f),
                                 GeometrySize = 4,
-                                Fill = null,
+                                Fill = new SolidColorPaint(new SKColor(0, 72, 141, 28)),
                                 YToolTipLabelFormatter = point => 
                                 {
                                     var label = TrendLabels.ElementAtOrDefault((int)point.Index) ?? "N/A";
@@ -588,6 +684,14 @@ namespace FleetManager.ViewModels
                         YearlyOperatingCost = 0;
                         MonthlyAverageCost = 0;
                     }
+
+                    var costLabels = CostTrend != null && CostTrend.Any()
+                        ? CostTrend.Select(t => t.Date.ToString("dd/MM")).ToArray()
+                        : TrendLabels ?? Array.Empty<string>();
+                    ConsumptionChartXAxes = new[] { CreateFleetChartXAxis(TrendLabels ?? Array.Empty<string>()) };
+                    ConsumptionChartYAxes = new[] { CreateFleetChartYAxisConsumption() };
+                    CostChartXAxes = new[] { CreateFleetChartXAxis(costLabels) };
+                    CostChartYAxes = new[] { CreateFleetChartYAxisCurrency() };
                 }
                 catch (Exception ex)
                 {
@@ -612,7 +716,13 @@ namespace FleetManager.ViewModels
                     YearlyMaintenanceTotal = 0;
                     YearlyOperatingCost = 0;
                     MonthlyAverageCost = 0;
+                    ConsumptionChartXAxes = Array.Empty<Axis>();
+                    ConsumptionChartYAxes = Array.Empty<Axis>();
+                    CostChartXAxes = Array.Empty<Axis>();
+                    CostChartYAxes = Array.Empty<Axis>();
                 }
+
+                RefreshFleetCommandVisuals();
 
                 // Charger les mouvements récents séparément
                 try
@@ -720,6 +830,10 @@ namespace FleetManager.ViewModels
                 new ColumnSeries<double> { Values = new double[] { }, Name = "Carburant" },
                 new ColumnSeries<double> { Values = new double[] { }, Name = "Maintenance" }
             };
+            ConsumptionChartXAxes = Array.Empty<Axis>();
+            ConsumptionChartYAxes = Array.Empty<Axis>();
+            CostChartXAxes = Array.Empty<Axis>();
+            CostChartYAxes = Array.Empty<Axis>();
 
             LastUpdated = "Données non disponibles";
             ObjectivesSummary = string.Empty;
@@ -734,6 +848,235 @@ namespace FleetManager.ViewModels
             OnPropertyChanged(nameof(TotalMonthlyCost));
             OnPropertyChanged(nameof(FuelToMaintenanceRatio));
             OnPropertyChanged(nameof(HasAlerts));
+
+            ResetFleetCommandVisuals();
+        }
+
+        private static readonly SKColor PrimarySk = new SKColor(0, 72, 141);
+
+        private static readonly Axis[] HiddenSparkAxes =
+        {
+            new Axis { IsVisible = false }
+        };
+
+        private static readonly SKColor FleetAxisLabelColor = new SKColor(100, 116, 139);
+        private static readonly SKColor FleetGridLineColor = new SKColor(226, 232, 240, 160);
+
+        /// <summary>Axe X avec grille verticale discrète (DESIGN.md — pas de bordure dure, grille légère).</summary>
+        private static Axis CreateFleetChartXAxis(string[] labels)
+        {
+            return new Axis
+            {
+                Labels = labels,
+                LabelsPaint = new SolidColorPaint(FleetAxisLabelColor),
+                TextSize = 11,
+                SeparatorsPaint = new SolidColorPaint(FleetGridLineColor),
+                ShowSeparatorLines = true,
+                MinStep = 1
+            };
+        }
+
+        private static Axis CreateFleetChartYAxisConsumption()
+        {
+            var ci = CultureInfo.GetCultureInfo("fr-FR");
+            return new Axis
+            {
+                Labeler = v => $"{((double)v).ToString("F1", ci)}",
+                LabelsPaint = new SolidColorPaint(FleetAxisLabelColor),
+                TextSize = 11,
+                SeparatorsPaint = new SolidColorPaint(FleetGridLineColor),
+                ShowSeparatorLines = true
+            };
+        }
+
+        private static Axis CreateFleetChartYAxisCurrency()
+        {
+            var ci = CultureInfo.GetCultureInfo("fr-FR");
+            return new Axis
+            {
+                Labeler = v => ((double)v).ToString("N0", ci),
+                LabelsPaint = new SolidColorPaint(FleetAxisLabelColor),
+                TextSize = 11,
+                SeparatorsPaint = new SolidColorPaint(FleetGridLineColor),
+                ShowSeparatorLines = true
+            };
+        }
+
+        private void RefreshFleetCommandVisuals()
+        {
+            UpdateFleetMixPie();
+            UpdateSparklines();
+            UpdateOverviewCombo();
+        }
+
+        private void ResetFleetCommandVisuals()
+        {
+            FleetMixPieSeries = new ISeries[]
+            {
+                new PieSeries<double>
+                {
+                    Values = new[] { 1.0 },
+                    Name = "—",
+                    InnerRadius = 55,
+                    Fill = new SolidColorPaint(new SKColor(226, 232, 240))
+                }
+            };
+            SparkVehiclesSeries = BuildSparkline(Array.Empty<double>(), PrimarySk);
+            SparkFuelSeries = BuildSparkline(Array.Empty<double>(), PrimarySk);
+            SparkConsumptionSeries = BuildSparkline(Array.Empty<double>(), PrimarySk);
+            SparkCostSeries = BuildSparkline(Array.Empty<double>(), PrimarySk);
+            OverviewComboSeries = Array.Empty<ISeries>();
+            OverviewXAxes = new Axis[] { new Axis { Labels = Array.Empty<string>() } };
+            OverviewYAxes = new Axis[] { new Axis() };
+            ConsumptionChartXAxes = Array.Empty<Axis>();
+            ConsumptionChartYAxes = Array.Empty<Axis>();
+            CostChartXAxes = Array.Empty<Axis>();
+            CostChartYAxes = Array.Empty<Axis>();
+        }
+
+        private void UpdateFleetMixPie()
+        {
+            var stats = VehicleTypeStats?.Where(s => s.Count > 0).OrderByDescending(s => s.Count).ToList()
+                        ?? new List<VehicleTypeStatistics>();
+            var palette = new[]
+            {
+                new SKColor(0, 72, 141),
+                new SKColor(0, 95, 184),
+                new SKColor(56, 189, 248),
+                new SKColor(147, 197, 253),
+                new SKColor(186, 230, 253),
+            };
+            if (stats.Count == 0)
+            {
+                FleetMixPieSeries = new ISeries[]
+                {
+                    new PieSeries<double>
+                    {
+                        Values = new[] { 1.0 },
+                        Name = "Aucune donnée",
+                        InnerRadius = 60,
+                        Fill = new SolidColorPaint(new SKColor(226, 232, 240))
+                    }
+                };
+                return;
+            }
+
+            FleetMixPieSeries = stats.Select((t, i) => new PieSeries<double>
+            {
+                Values = new[] { (double)t.Count },
+                Name = string.IsNullOrWhiteSpace(t.VehicleType) ? "—" : t.VehicleType,
+                InnerRadius = 65,
+                Fill = new SolidColorPaint(palette[i % palette.Length]),
+            }).ToArray();
+        }
+
+        private void UpdateSparklines()
+        {
+            var con = ConsumptionTrend?.Select(t => (double)t.Value).ToArray() ?? Array.Empty<double>();
+            var cost = CostTrend?.Select(t => (double)t.Value).ToArray() ?? Array.Empty<double>();
+            SparkConsumptionSeries = BuildSparkline(con, PrimarySk);
+            SparkCostSeries = BuildSparkline(cost, new SKColor(217, 119, 6));
+
+            var fuelSpark = MonthlyTrends is { Count: > 0 }
+                ? MonthlyTrends.TakeLast(7).Select(m => (double)m.FuelCost).ToArray()
+                : cost;
+            SparkFuelSeries = BuildSparkline(fuelSpark, new SKColor(5, 120, 87));
+
+            var vSpark = Enumerable.Repeat((double)Math.Max(ActiveVehicles, 0), 7).ToArray();
+            SparkVehiclesSeries = BuildSparkline(vSpark, new SKColor(79, 70, 229));
+        }
+
+        private static IEnumerable<ISeries> BuildSparkline(IReadOnlyList<double> values, SKColor stroke)
+        {
+            var v = NormalizeSparkPoints(values, 7);
+            return new ISeries[]
+            {
+                new LineSeries<double>
+                {
+                    Values = v,
+                    Stroke = new SolidColorPaint(stroke, 2),
+                    Fill = null,
+                    GeometrySize = 0,
+                    LineSmoothness = 0.55
+                }
+            };
+        }
+
+        private static double[] NormalizeSparkPoints(IReadOnlyList<double> src, int count)
+        {
+            if (src == null || src.Count == 0)
+                return Enumerable.Repeat(0.0, count).ToArray();
+            if (src.Count >= count)
+            {
+                var skip = src.Count - count;
+                return src.Skip(skip).ToArray();
+            }
+
+            var pad = count - src.Count;
+            var first = src[0];
+            return Enumerable.Repeat(first, pad).Concat(src).ToArray();
+        }
+
+        private void UpdateOverviewCombo()
+        {
+            if (MonthlyTrends == null || !MonthlyTrends.Any())
+            {
+                OverviewComboSeries = Array.Empty<ISeries>();
+                OverviewXAxes = new Axis[] { new Axis { Labels = Array.Empty<string>() } };
+                OverviewYAxes = new Axis[] { new Axis() };
+                return;
+            }
+
+            var ci = CultureInfo.GetCultureInfo("fr-FR");
+            var monthLabels = MonthlyTrends.Select(m => new DateTime(m.Year, m.Month, 1).ToString("MMM yy", ci)).ToArray();
+            var fuelVals = MonthlyTrends.Select(m => (double)m.FuelCost).ToArray();
+            var totalVals = MonthlyTrends.Select(m => (double)(m.FuelCost + m.MaintenanceCost)).ToArray();
+            var fillPrimary = new SolidColorPaint(new SKColor(0, 72, 141, 40));
+
+            OverviewComboSeries = new ISeries[]
+            {
+                new ColumnSeries<double>
+                {
+                    Values = fuelVals,
+                    Name = "Carburant",
+                    Fill = new SolidColorPaint(new SKColor(214, 226, 248)),
+                    YToolTipLabelFormatter = p => $"Carburant : {p.Coordinate.PrimaryValue:C0}"
+                },
+                new LineSeries<double>
+                {
+                    Values = totalVals,
+                    Name = "Total charges",
+                    Stroke = new SolidColorPaint(PrimarySk, 3),
+                    Fill = fillPrimary,
+                    GeometrySize = 5,
+                    LineSmoothness = 0.35,
+                    YToolTipLabelFormatter = p => $"Total : {p.Coordinate.PrimaryValue:C0}"
+                }
+            };
+
+            OverviewXAxes = new Axis[]
+            {
+                new Axis
+                {
+                    Labels = monthLabels,
+                    LabelsPaint = new SolidColorPaint(FleetAxisLabelColor),
+                    TextSize = 11,
+                    SeparatorsPaint = new SolidColorPaint(FleetGridLineColor),
+                    ShowSeparatorLines = true,
+                    MinStep = 1
+                }
+            };
+            OverviewYAxes = new Axis[]
+            {
+                new Axis
+                {
+                    Labeler = v => ((double)v).ToString("N0", ci),
+                    LabelsPaint = new SolidColorPaint(FleetAxisLabelColor),
+                    TextSize = 11,
+                    SeparatorsPaint = new SolidColorPaint(FleetGridLineColor),
+                    ShowSeparatorLines = true
+                }
+            };
         }
 
         private async Task LoadObjectivesSummaryAsync()

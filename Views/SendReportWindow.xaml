@@ -26,7 +26,7 @@
         <!-- Titre -->
         <TextBlock Grid.Row="0" Text="📧 Envoi de Rapport par Email" 
                    FontSize="20" FontWeight="Bold" 
-                   Foreground="#1976D2" Margin="0,0,0,20"/>
+                   Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,20"/>
 
         <!-- Formulaire -->
         <Border Grid.Row="1" Style="{StaticResource ModernCard}">
@@ -123,21 +123,21 @@
                     </StackPanel>
 
                     <!-- État d'envoi -->
-                    <Border Background="#E3F2FD" 
+                    <Border Background="{StaticResource InfoLightBrush}" 
                             CornerRadius="5" 
                             Padding="10" 
                             Margin="0,15,0,0"
                             Visibility="{Binding StatusMessageVisibility}">
                         <TextBlock Text="{Binding StatusMessage}" 
                                    TextWrapping="Wrap" 
-                                   Foreground="#1565C0"/>
+                                   Foreground="{StaticResource PrimaryHoverBrush}"/>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
         </Border>
 
         <!-- Boutons -->
-        <Border Grid.Row="2" Background="White" Padding="15" Margin="-20,10,-20,-20">
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" Padding="15" Margin="-20,10,-20,-20">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="📧 Envoyer" Width="150" Height="40"
                         Command="{Binding SendCommand}"

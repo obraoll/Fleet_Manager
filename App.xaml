@@ -7,9 +7,10 @@
             <ResourceDictionary.MergedDictionaries>
                 <!-- Modern Theme System -->
                 <ResourceDictionary Source="Resources/ModernTheme.xaml"/>
-                
                 <!-- Styles globaux (legacy) -->
                 <ResourceDictionary Source="Resources/Styles.xaml"/>
+                <!-- FleetStream — dernier : palette et typo finales sur tout le projet -->
+                <ResourceDictionary Source="Resources/FleetStreamOverrides.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Convertisseurs -->

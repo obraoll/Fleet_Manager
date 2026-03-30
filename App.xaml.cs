@@ -100,9 +100,14 @@ namespace FleetManager
             // Service de persistance des notifications
             services.AddSingleton<NotificationPersistenceService>();
             services.AddSingleton<IApplicationNavigationService, ApplicationNavigationService>();
+            services.AddSingleton<FleetActivityNotifier>();
             services.AddTransient<ParcManagementService>();
             services.AddTransient<TcoService>();
             services.AddTransient<VehicleCsvImportService>();
+            services.AddTransient<FuelBulkCsvImportService>();
+            services.AddTransient<MaintenanceBulkCsvImportService>();
+            services.AddTransient<FleetDataResetService>();
+            services.AddTransient<FleetBundleImportService>();
             services.AddTransient<AuditLogService>();
             services.AddTransient<WebhookNotificationService>();
             services.AddTransient<BackupService>();

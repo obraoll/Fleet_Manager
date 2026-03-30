@@ -6,7 +6,7 @@
              xmlns:helpers="clr-namespace:FleetManager.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900"
-             Background="#F8FAFC">
+             Background="{StaticResource BackgroundBrush}">
 
     <UserControl.Resources>
         <helpers:VehicleImagePathConverter x:Key="VehicleImagePathConverter"/>
@@ -27,16 +27,16 @@
                               FontFamily="Inter, Segoe UI"
                               FontSize="28" 
                               FontWeight="Bold" 
-                              Foreground="#0F172A" 
+                              Foreground="{StaticResource TextPrimaryBrush}" 
                               Margin="0,0,0,6"/>
                     <TextBlock Text="Gérez les opérations de maintenance de votre flotte" 
                               FontSize="14" 
-                              Foreground="#64748B"/>
+                              Foreground="{StaticResource TextSubtleBrush}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Border Background="Transparent"
-                           BorderBrush="#E2E8F0"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
                            CornerRadius="8"
                            Padding="12,8"
@@ -45,21 +45,21 @@
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="#475569"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                FontSize="14"
                                Padding="0"
                                Content="🔄 Actualiser"
                                Command="{Binding RefreshCommand}"
                                Cursor="Hand"/>
                     </Border>
-                    <Border Background="#3B82F6"
+                    <Border Background="{StaticResource PrimaryBrush}"
                            CornerRadius="8"
                            Padding="12,8"
                            Height="40"
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="White"
+                               Foreground="{StaticResource TextOnPrimaryBrush}"
                                FontSize="14"
                                FontWeight="Medium"
                                Padding="0"
@@ -71,8 +71,8 @@
             </Grid>
 
             <!-- BARRE DE FILTRES -->
-            <Border Background="#FFFFFF" 
-                   BorderBrush="#E2E8F0" 
+            <Border Background="{StaticResource SurfaceBrush}" 
+                   BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                    BorderThickness="1" 
                    CornerRadius="12" 
                    Padding="16" 
@@ -82,7 +82,7 @@
                 </Border.Effect>
                 <WrapPanel Orientation="Horizontal">
                     <!-- Recherche -->
-                    <Border Background="#F8FAFC" 
+                    <Border Background="{StaticResource BackgroundBrush}" 
                            CornerRadius="8" 
                            Height="40" 
                            Width="400"
@@ -94,7 +94,7 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     FontSize="14"
-                                    Foreground="#475569"
+                                    Foreground="{StaticResource TextSecondaryBrush}"
                                     VerticalContentAlignment="Center"
                                     Width="300"/>
                         </StackPanel>
@@ -108,8 +108,8 @@
                                   Width="160"
                                   Height="36"
                                   FontSize="13"
-                                  Background="#FFFFFF"
-                                  BorderBrush="#E2E8F0"
+                                  Background="{StaticResource SurfaceBrush}"
+                                  BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                   BorderThickness="1"
                                   Padding="10,0"
                                   VerticalContentAlignment="Center"/>
@@ -122,15 +122,15 @@
                                   Width="180"
                                   Height="36"
                                   FontSize="13"
-                                  Background="#FFFFFF"
-                                  BorderBrush="#E2E8F0"
+                                  Background="{StaticResource SurfaceBrush}"
+                                  BorderBrush="{StaticResource FleetChromeBorderBrush}"
                                   BorderThickness="1"
                                   Padding="10,0"
                                   VerticalContentAlignment="Center"/>
                     </StackPanel>
                     
-                    <Border Background="#F8FAFC"
-                           BorderBrush="#E2E8F0"
+                    <Border Background="{StaticResource BackgroundBrush}"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
                            CornerRadius="8"
                            Padding="10,8"
@@ -139,7 +139,7 @@
                            Cursor="Hand">
                         <Button Background="Transparent"
                                BorderThickness="0"
-                               Foreground="#475569"
+                               Foreground="{StaticResource TextSecondaryBrush}"
                                FontSize="13"
                                Padding="0"
                                Content="↺ Réinitialiser"
@@ -153,8 +153,8 @@
             <ItemsControl ItemsSource="{Binding MaintenanceRecords}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#FFFFFF" 
-                               BorderBrush="#E2E8F0" 
+                        <Border Background="{StaticResource SurfaceBrush}" 
+                               BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                                BorderThickness="1" 
                                CornerRadius="12" 
                                Padding="16"
@@ -174,7 +174,7 @@
                                 <Border Grid.Column="0" 
                                         Width="80" 
                                         Height="80" 
-                                        Background="#F59E0B"
+                                        Background="{StaticResource WarningBrush}"
                                         CornerRadius="12" 
                                         Margin="0,0,20,0"
                                         ClipToBounds="True">
@@ -205,17 +205,17 @@
                                         <TextBlock Text="{Binding VehicleRegistration}" 
                                                    FontSize="20" 
                                                    FontWeight="Bold" 
-                                                   Foreground="#1E293B"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                                         
-                                        <Border Background="#EEF2FF" 
+                                        <Border Background="{StaticResource PrimaryLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="12,0,0,0">
                                             <TextBlock Text="{Binding MaintenanceRecord.MaintenanceDate, StringFormat=dd/MM/yyyy}" 
                                                        FontSize="13" 
                                                        FontWeight="SemiBold"
-                                                       Foreground="#6366F1"/>
+                                                       Foreground="{StaticResource PrimaryBrush}"/>
                                         </Border>
 
                                         <!-- Badge de statut -->
@@ -226,13 +226,13 @@
                                                     <Setter Property="Padding" Value="8,4"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="Pending">
-                                                            <Setter Property="Background" Value="#FEF3C7"/>
+                                                            <Setter Property="Background" Value="{StaticResource WarningLightBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="InProgress">
-                                                            <Setter Property="Background" Value="#DBEAFE"/>
+                                                            <Setter Property="Background" Value="{StaticResource InfoLightBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="Completed">
-                                                            <Setter Property="Background" Value="#D1FAE5"/>
+                                                            <Setter Property="Background" Value="{StaticResource SuccessLightBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -248,11 +248,11 @@
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="InProgress">
                                                                 <Setter Property="Text" Value="⚙️ En cours"/>
-                                                                <Setter Property="Foreground" Value="#2563EB"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="Completed">
                                                                 <Setter Property="Text" Value="✅ Terminée"/>
-                                                                <Setter Property="Foreground" Value="#059669"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -267,17 +267,17 @@
                                         <Run Text="{Binding MaintenanceRecord.MaintenanceType}" 
                                              FontSize="16" 
                                              FontWeight="SemiBold" 
-                                             Foreground="#475569"/>
+                                             Foreground="{StaticResource TextSecondaryBrush}"/>
                                         <Run Text="•" 
-                                             Foreground="#CBD5E1"/>
+                                             Foreground="{StaticResource TextSubtleBrush}"/>
                                         <Run Text="{Binding MaintenanceRecord.Description}" 
                                              FontSize="16" 
-                                             Foreground="#64748B"/>
+                                             Foreground="{StaticResource TextSubtleBrush}"/>
                                     </TextBlock>
 
                                     <!-- Détails de la maintenance -->
                                     <StackPanel Grid.Row="2" Orientation="Horizontal">
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="0,0,8,0">
@@ -285,34 +285,34 @@
                                                 <TextBlock Text="💰" FontSize="12" Margin="0,0,4,0"/>
                                                 <TextBlock FontSize="13" 
                                                            FontWeight="Bold"
-                                                           Foreground="#475569">
+                                                           Foreground="{StaticResource TextSecondaryBrush}">
                                                     <Run Text="{Binding MaintenanceRecord.Cost, StringFormat=N2}"/>
                                                     <Run Text="€"/>
                                                 </TextBlock>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="0,0,8,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="📏" FontSize="12" Margin="0,0,4,0"/>
-                                                <TextBlock FontSize="13" Foreground="#475569">
+                                                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}">
                                                     <Run Text="{Binding MaintenanceRecord.Mileage, StringFormat=N0}"/>
                                                     <Run Text="km"/>
                                                 </TextBlock>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="👤" FontSize="12" Margin="0,0,4,0"/>
                                                 <TextBlock Text="{Binding MaintenanceRecord.PerformedBy}" 
                                                            FontSize="13" 
-                                                           Foreground="#475569"/>
+                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>

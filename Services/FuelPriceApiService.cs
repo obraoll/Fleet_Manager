@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace FleetManager.Services
@@ -85,6 +86,35 @@ namespace FleetManager.Services
                     return (false, "Aucune donnée de prix trouvée dans la réponse API. Le JSON brut a été sauvegardé.", null);
                 }
 
+                // Fallback robuste: certains exports utilisent des clés snake_case
+                // ou des noms légèrement différents selon la source.
+                if (string.IsNullOrWhiteSpace(priceData.PrixValeur))
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(jsonContent);
+                        var source = doc.RootElement;
+                        if (source.ValueKind == JsonValueKind.Array && source.GetArrayLength() > 0)
+                        {
+                            source = source[0];
+                        }
+
+                        if (source.ValueKind == JsonValueKind.Object)
+                        {
+                            priceData.PrixValeur ??= GetJsonString(source, "prix_valeur", "prixValeur", "price", "price_value");
+                            priceData.PrixNom ??= GetJsonString(source, "prix_nom", "prixNom", "fuel_name");
+                            priceData.PrixMaj ??= GetJsonString(source, "prix_maj", "prixMaj", "maj", "updated_at");
+                            priceData.Adresse ??= GetJsonString(source, "adresse", "address");
+                            priceData.Ville ??= GetJsonString(source, "ville", "city");
+                            priceData.Cp ??= GetJsonString(source, "cp", "postcode", "zip");
+                        }
+                    }
+                    catch
+                    {
+                        // on conserve le résultat existant
+                    }
+                }
+
                 // Sauvegarder dans un fichier JSON
                 await SaveFuelPricesToJsonAsync(priceData);
 
@@ -163,6 +193,26 @@ namespace FleetManager.Services
         {
             _httpClient?.Dispose();
         }
+
+        private static string? GetJsonString(JsonElement obj, params string[] keys)
+        {
+            foreach (var key in keys)
+            {
+                if (obj.TryGetProperty(key, out var value))
+                {
+                    return value.ValueKind switch
+                    {
+                        JsonValueKind.String => value.GetString(),
+                        JsonValueKind.Number => value.GetRawText(),
+                        JsonValueKind.True => "true",
+                        JsonValueKind.False => "false",
+                        _ => null
+                    };
+                }
+            }
+
+            return null;
+        }
     }
 
     /// <summary>
@@ -170,23 +220,41 @@ namespace FleetManager.Services
     /// </summary>
     public class FuelPriceData
     {
+        [JsonPropertyName("id")]
         public string? Id { get; set; }
+        [JsonPropertyName("prix_nom")]
         public string? PrixNom { get; set; }
+        [JsonPropertyName("prix_id")]
         public string? PrixId { get; set; }
+        [JsonPropertyName("prix_valeur")]
         public string? PrixValeur { get; set; }
+        [JsonPropertyName("prix_maj")]
         public string? PrixMaj { get; set; }
+        [JsonPropertyName("com_arm_code")]
         public string? ComArmCode { get; set; }
+        [JsonPropertyName("com_arm_name")]
         public string? ComArmName { get; set; }
+        [JsonPropertyName("adresse")]
         public string? Adresse { get; set; }
+        [JsonPropertyName("cp")]
         public string? Cp { get; set; }
+        [JsonPropertyName("ville")]
         public string? Ville { get; set; }
+        [JsonPropertyName("horaires")]
         public string? Horaires { get; set; }
+        [JsonPropertyName("services")]
         public string? Services { get; set; }
+        [JsonPropertyName("gps_x")]
         public string? GpsX { get; set; }
+        [JsonPropertyName("gps_y")]
         public string? GpsY { get; set; }
+        [JsonPropertyName("gps_lat")]
         public string? GpsLat { get; set; }
+        [JsonPropertyName("gps_long")]
         public string? GpsLong { get; set; }
+        [JsonPropertyName("carburants_disponibles")]
         public string? CarburantsDisponibles { get; set; }
+        [JsonPropertyName("carburants_indisponibles")]
         public string? CarburantsIndisponibles { get; set; }
     }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.IO;
+using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -20,6 +21,7 @@ namespace FleetManager.ViewModels
         private readonly FuelPriceApiService _fuelPriceService;
         private readonly AuthenticationService _authService;
         private readonly IServiceProvider _serviceProvider;
+        private readonly FleetActivityNotifier _fleetActivityNotifier;
         private ObservableCollection<FuelRecord> _fuelRecords = new();
         private ObservableCollection<FuelRecord> _allFuelRecords = new(); // Tous les enregistrements (non filtrés)
         private ObservableCollection<Vehicle> _vehicles = new();
@@ -28,6 +30,7 @@ namespace FleetManager.ViewModels
         private string _searchText = string.Empty;
 
         private string _fuelPriceResult = "Cliquez sur \"Actualiser\" pour récupérer le prix du carburant.";
+        private string _fuelPriceHighlight = "Prix récupéré: —";
         private string _jsonFilePath = "";
 
         public FuelViewModel(
@@ -35,13 +38,15 @@ namespace FleetManager.ViewModels
             VehicleService vehicleService,
             FuelPriceApiService fuelPriceService,
             AuthenticationService authService,
-            IServiceProvider serviceProvider)
+            IServiceProvider serviceProvider,
+            FleetActivityNotifier fleetActivityNotifier)
         {
             _fuelService = fuelService;
             _vehicleService = vehicleService;
             _fuelPriceService = fuelPriceService;
             _authService = authService;
             _serviceProvider = serviceProvider;
+            _fleetActivityNotifier = fleetActivityNotifier;
             LoadDataCommand = new AsyncRelayCommand(LoadDataAsync);
             AddFuelRecordCommand = new AsyncRelayCommand(AddFuelRecordAsync);
             EditFuelRecordCommand = new AsyncRelayCommand(EditFuelRecordAsync);
@@ -108,6 +113,12 @@ namespace FleetManager.ViewModels
             set => SetProperty(ref _fuelPriceResult, value);
         }
 
+        public string FuelPriceHighlight
+        {
+            get => _fuelPriceHighlight;
+            set => SetProperty(ref _fuelPriceHighlight, value);
+        }
+
         public string JsonFilePath
         {
             get => _jsonFilePath;
@@ -135,6 +146,7 @@ namespace FleetManager.ViewModels
                 {
                     System.Diagnostics.Debug.WriteLine("Plein ajouté - Rechargement de la liste");
                     await LoadDataAsync(null);
+                    _fleetActivityNotifier.NotifyFleetActivityChanged();
                 }
             }
             catch (Exception ex)
@@ -251,16 +263,27 @@ namespace FleetManager.ViewModels
             try
             {
                 FuelPriceResult = "Récupération en cours...";
+                FuelPriceHighlight = "Prix récupéré: chargement...";
                 JsonFilePath = "";
 
                 var (success, message, data) = await _fuelPriceService.GetFuelPricesAsync();
 
                 if (success && data != null)
                 {
+                    var value = string.IsNullOrWhiteSpace(data.PrixValeur) ? "N/A" : data.PrixValeur;
+                    if (decimal.TryParse(
+                        value.Replace(",", "."),
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out var parsedPrice))
+                    {
+                        value = parsedPrice.ToString("F3", CultureInfo.GetCultureInfo("fr-FR"));
+                    }
+                    FuelPriceHighlight = $"Prix récupéré: {value} €/L";
                     FuelPriceResult =
                         $"✅ Succès\n\n" +
                         $"Type de carburant: {data.PrixNom ?? "N/A"}\n" +
-                        $"Prix: {data.PrixValeur ?? "N/A"} €/L\n" +
+                        $"Prix: {value} €/L\n" +
                         $"Station: {data.Adresse ?? "N/A"}\n" +
                         $"Ville: {data.Ville ?? "N/A"}\n" +
                         $"Code postal: {data.Cp ?? "N/A"}\n" +
@@ -272,11 +295,13 @@ namespace FleetManager.ViewModels
                 }
                 else
                 {
+                    FuelPriceHighlight = "Prix récupéré: indisponible";
                     FuelPriceResult = $"❌ Erreur: {message}";
                 }
             }
             catch (Exception ex)
             {
+                FuelPriceHighlight = "Prix récupéré: erreur";
                 FuelPriceResult = $"❌ Exception: {ex.Message}\n\nDétails: {ex.StackTrace}";
             }
         }
@@ -297,6 +322,7 @@ namespace FleetManager.ViewModels
                 if (success)
                 {
                     await LoadDataAsync(null);
+                    _fleetActivityNotifier.NotifyFleetActivityChanged();
                 }
                 else
                 {

@@ -15,7 +15,7 @@
             <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
             <Style TargetType="Button" x:Key="ActionButtonStyle">
-            <Setter Property="Background" Value="#2196F3"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -36,7 +36,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#1976D2"/>
+                    <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -51,7 +51,7 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête -->
-        <Border Grid.Row="0" Background="#9C27B0" Padding="20">
+        <Border Grid.Row="0" Background="{StaticResource SecondaryBrush}" Padding="20">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -62,25 +62,25 @@
                     <TextBlock Text="📅 Comparaison de Périodes" 
                                FontSize="24" 
                                FontWeight="Bold" 
-                               Foreground="White"/>
+                               Foreground="{StaticResource TextOnPrimaryBrush}"/>
                     <TextBlock Text="Analysez l'évolution de vos indicateurs entre différentes périodes" 
                                FontSize="13" 
-                               Foreground="#F3E5F5" 
+                               Foreground="{StaticResource PrimaryLightBrush}" 
                                Margin="0,5,0,0"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="📊 Comparer" 
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#4CAF50"
+                            Background="{StaticResource SuccessBrush}"
                             Command="{Binding CompareCommand}"/>
                     <Button Content="💾 Exporter" 
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#FF9800"
+                            Background="{StaticResource WarningBrush}"
                             Command="{Binding ExportCommand}"/>
                     <Button Content="✖ Fermer" 
                             Style="{StaticResource ActionButtonStyle}"
-                            Background="#F44336"
+                            Background="{StaticResource DangerBrush}"
                             Command="{Binding CloseCommand}"/>
                 </StackPanel>
             </Grid>
@@ -112,14 +112,14 @@
 
                             <!-- Période 1 -->
                             <Border Grid.Column="0" 
-                                    Background="#E3F2FD" 
+                                    Background="{StaticResource InfoLightBrush}" 
                                     CornerRadius="8" 
                                     Padding="15">
                                 <StackPanel>
                                     <TextBlock Text="Période 1" 
                                                FontSize="14" 
                                                FontWeight="Bold" 
-                                               Foreground="#1976D2"
+                                               Foreground="{StaticResource PrimaryBrush}"
                                                Margin="0,0,0,10"/>
 
                                     <Grid>
@@ -161,14 +161,14 @@
 
                             <!-- Période 2 -->
                             <Border Grid.Column="2" 
-                                    Background="#FFF3E0" 
+                                    Background="{StaticResource WarningLightBrush}" 
                                     CornerRadius="8" 
                                     Padding="15">
                                 <StackPanel>
                                     <TextBlock Text="Période 2" 
                                                FontSize="14" 
                                                FontWeight="Bold" 
-                                               Foreground="#F57C00"
+                                               Foreground="{StaticResource WarningBrush}"
                                                Margin="0,0,0,10"/>
 
                                     <Grid>
@@ -223,19 +223,19 @@
 
                             <!-- KPI 1 -->
                             <Border Grid.Column="0" 
-                                    Background="#E8F5E9" 
+                                    Background="{StaticResource SuccessLightBrush}" 
                                     CornerRadius="8" 
                                     Padding="15" 
                                     Margin="5">
                                 <StackPanel>
                                     <TextBlock Text="Coût Carburant" 
                                                FontSize="12" 
-                                               Foreground="#666"/>
+                                               Foreground="{StaticResource TextMutedBrush}"/>
                                     <TextBlock Text="{Binding FuelCostDifference, StringFormat=C}" 
                                                FontSize="22" 
                                                FontWeight="Bold"
-                                               Foreground="#4CAF50"/>
-                                    <TextBlock FontSize="11" Foreground="#666">
+                                               Foreground="{StaticResource SuccessBrush}"/>
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}">
                                         <Run Text="{Binding FuelCostPercentage, StringFormat=F1}"/>
                                         <Run Text="% de variation"/>
                                     </TextBlock>
@@ -244,19 +244,19 @@
 
                             <!-- KPI 2 -->
                             <Border Grid.Column="1" 
-                                    Background="#E3F2FD" 
+                                    Background="{StaticResource InfoLightBrush}" 
                                     CornerRadius="8" 
                                     Padding="15" 
                                     Margin="5">
                                 <StackPanel>
                                     <TextBlock Text="Maintenance" 
                                                FontSize="12" 
-                                               Foreground="#666"/>
+                                               Foreground="{StaticResource TextMutedBrush}"/>
                                     <TextBlock Text="{Binding MaintenanceCostDifference, StringFormat=C}" 
                                                FontSize="22" 
                                                FontWeight="Bold"
-                                               Foreground="#2196F3"/>
-                                    <TextBlock FontSize="11" Foreground="#666">
+                                               Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}">
                                         <Run Text="{Binding MaintenancePercentage, StringFormat=F1}"/>
                                         <Run Text="% de variation"/>
                                     </TextBlock>
@@ -265,19 +265,19 @@
 
                             <!-- KPI 3 -->
                             <Border Grid.Column="2" 
-                                    Background="#FFF3E0" 
+                                    Background="{StaticResource WarningLightBrush}" 
                                     CornerRadius="8" 
                                     Padding="15" 
                                     Margin="5">
                                 <StackPanel>
                                     <TextBlock Text="Kilométrage" 
                                                FontSize="12" 
-                                               Foreground="#666"/>
-                                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="#FF9800">
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="{StaticResource WarningBrush}">
                                         <Run Text="{Binding MileageDifference, StringFormat=N0}"/>
                                         <Run Text="km"/>
                                     </TextBlock>
-                                    <TextBlock FontSize="11" Foreground="#666">
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}">
                                         <Run Text="{Binding MileagePercentage, StringFormat=F1}"/>
                                         <Run Text="% de variation"/>
                                     </TextBlock>
@@ -286,19 +286,19 @@
 
                             <!-- KPI 4 -->
                             <Border Grid.Column="3" 
-                                    Background="#F3E5F5" 
+                                    Background="{StaticResource PrimaryLightBrush}" 
                                     CornerRadius="8" 
                                     Padding="15" 
                                     Margin="5">
                                 <StackPanel>
                                     <TextBlock Text="Consommation" 
                                                FontSize="12" 
-                                               Foreground="#666"/>
-                                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="#9C27B0">
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="{StaticResource SecondaryBrush}">
                                         <Run Text="{Binding ConsumptionDifference, StringFormat=F2}"/>
                                         <Run Text="L/100km"/>
                                     </TextBlock>
-                                    <TextBlock FontSize="11" Foreground="#666">
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}">
                                         <Run Text="{Binding ConsumptionPercentage, StringFormat=F1}"/>
                                         <Run Text="% de variation"/>
                                     </TextBlock>
@@ -328,7 +328,7 @@
                                  IsReadOnly="True"
                                  HeadersVisibility="Column"
                                  GridLinesVisibility="Horizontal"
-                                 AlternatingRowBackground="#F9F9F9"
+                                 AlternatingRowBackground="{StaticResource BackgroundBrush}"
                                  RowHeight="35"
                                  FontSize="13">
                             <DataGrid.Columns>
@@ -364,9 +364,9 @@
         </ScrollViewer>
 
         <!-- Pied de page -->
-        <Border Grid.Row="2" Background="#EEEEEE" Padding="15" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0">
+        <Border Grid.Row="2" Background="{StaticResource BorderLightBrush}" Padding="15" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,1,0,0">
             <StackPanel>
-                <TextBlock FontSize="12" Foreground="#666">
+                <TextBlock FontSize="12" Foreground="{StaticResource TextMutedBrush}">
                     <Run Text="Comparaison générée le"/>
                     <Run Text="{Binding ComparisonDate, StringFormat='dd/MM/yyyy à HH:mm'}" FontWeight="Bold"/>
                 </TextBlock>
@@ -375,12 +375,12 @@
 
         <!-- Overlay de chargement -->
         <Border Grid.Row="0" Grid.RowSpan="3"
-                Background="#80000000"
+                Background="{StaticResource FleetOverlayBrush}"
                 Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <ProgressBar IsIndeterminate="True" Width="200" Height="20" Margin="0,0,0,15"/>
                 <TextBlock Text="Comparaison en cours..." 
-                           Foreground="White" 
+                           Foreground="{StaticResource TextOnPrimaryBrush}" 
                            FontSize="16"/>
             </StackPanel>
         </Border>

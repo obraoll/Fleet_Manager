@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- FleetStream / Stitch — palette DESIGN.md (écrase ModernTheme après merge) -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#00488d"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#005fb8"/>
+    <SolidColorBrush x:Key="PrimaryLightBrush" Color="#d6e3ff"/>
+    <SolidColorBrush x:Key="PrimaryContainerBrush" Color="#005fb8"/>
+
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#f8f9fa"/>
+    <SolidColorBrush x:Key="BackgroundLightBrush" Color="#f3f4f5"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#ffffff"/>
+    <SolidColorBrush x:Key="SurfaceContainerLowBrush" Color="#f3f4f5"/>
+    <SolidColorBrush x:Key="SurfaceContainerHighBrush" Color="#e7e8e9"/>
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#191c1d"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#424752"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#727783"/>
+
+    <SolidColorBrush x:Key="BorderBrush" Color="#c2c6d4" Opacity="0.35"/>
+    <SolidColorBrush x:Key="BorderLightBrush" Color="#edeeef"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#edeeef"/>
+
+    <SolidColorBrush x:Key="SuccessBrush" Color="#047857"/>
+    <SolidColorBrush x:Key="SuccessLightBrush" Color="#d1fae5"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#b45309"/>
+    <SolidColorBrush x:Key="WarningLightBrush" Color="#fef3c7"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#ba1a1a"/>
+    <SolidColorBrush x:Key="DangerLightBrush" Color="#ffdad6"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="#00488d"/>
+    <SolidColorBrush x:Key="InfoLightBrush" Color="#d6e3ff"/>
+
+    <!-- Sidebar claire type maquette Stitch -->
+    <SolidColorBrush x:Key="SidebarBrush" Color="#f8fafc"/>
+    <SolidColorBrush x:Key="SidebarHoverBrush" Color="#e2e8f0"/>
+    <SolidColorBrush x:Key="TextOnSidebarBrush" Color="#191c1d"/>
+
+    <FontFamily x:Key="PrimaryFont">Inter, Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
+
+    <!-- Ombre type DESIGN.md (teinte bleue légère) -->
+    <DropShadowEffect x:Key="FleetShadowFloat" BlurRadius="20" ShadowDepth="4" Opacity="0.08" Color="#00488D"/>
+    <DropShadowEffect x:Key="ShadowSm" BlurRadius="8" ShadowDepth="1" Opacity="0.06" Color="#191c1d"/>
+
+    <!-- Dégradé bouton primaire FleetStream -->
+    <LinearGradientBrush x:Key="FleetPrimaryGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00488d" Offset="0"/>
+        <GradientStop Color="#005fb8" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Alias fréquents (remplace anciennes couleurs Tailwind / slate dans les vues) -->
+    <SolidColorBrush x:Key="TextSubtleBrush" Color="#64748b"/>
+    <SolidColorBrush x:Key="FleetTextCaptionBrush" Color="#94a3b8"/>
+    <SolidColorBrush x:Key="FleetChromeBorderBrush" Color="#e2e8f0"/>
+    <SolidColorBrush x:Key="FleetSlate900Brush" Color="#0f172a"/>
+    <SolidColorBrush x:Key="FleetBlueAccentBrush" Color="#00488d"/>
+    <SolidColorBrush x:Key="TextOnPrimaryBrush" Color="#ffffff"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#4a5f83"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#7b3200"/>
+    <SolidColorBrush x:Key="FleetOverlayBrush" Color="#80000000"/>
+    <SolidColorBrush x:Key="FleetHeaderGlassBrush" Color="#CCFFFFFF"/>
+
+    <!-- Rayons cartes FleetStream (12px) -->
+    <CornerRadius x:Key="FleetRadiusCard">12</CornerRadius>
+    <CornerRadius x:Key="FleetRadiusButton">12</CornerRadius>
+    <sys:Double x:Key="FleetFontTitle">28</sys:Double>
+
+    <!-- Boutons sans chrome système : évite le rectangle blanc au survol sur fond coloré (Button par défaut WPF). -->
+    <Style x:Key="FleetFlatButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FleetFlatPrimaryButton" TargetType="Button" BasedOn="{StaticResource FleetFlatButton}">
+        <Setter Property="Foreground" Value="{StaticResource TextOnPrimaryBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+</ResourceDictionary>

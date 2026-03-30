@@ -12,7 +12,7 @@
         AllowsTransparency="True"
         Background="Transparent">
 
-    <Border CornerRadius="8" Background="White" BorderBrush="#E5E7EB" BorderThickness="1">
+    <Border CornerRadius="12" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#000000" Direction="0" ShadowDepth="0" Opacity="0.12" BlurRadius="8"/>
         </Border.Effect>
@@ -27,21 +27,17 @@
                     Height="28"
                     Background="Transparent"
                     BorderThickness="0"
-                    Foreground="#9CA3AF"
+                    Foreground="{StaticResource TextMutedBrush}"
                     FontSize="16"
                     Cursor="Hand"
                     Click="CloseButton_Click"
                     Style="{StaticResource IconButton}"/>
 
             <!-- Contenu principal -->
-            <StackPanel VerticalAlignment="Center" Margin="32,50,32,32">
-                <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16">
-                    <TextBlock Text="{Binding SecurityNotice}" TextWrapping="Wrap" FontSize="12" Foreground="#92400E"/>
-                </Border>
-
+            <StackPanel VerticalAlignment="Center" Margin="32,36,32,28">
                 <!-- En-tête -->
-                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,32">
-                    <Border Width="48" Height="48" Background="#6366F1" CornerRadius="8" Margin="0,0,0,16">
+                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,24">
+                    <Border Width="48" Height="48" Background="{StaticResource PrimaryBrush}" CornerRadius="8" Margin="0,0,0,16">
                         <TextBlock Text="🚗" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Fleet Manager"
@@ -60,15 +56,15 @@
                                Style="{StaticResource FormLabel}"/>
                     
                     <Border x:Name="EmailBorder"
-                            BorderBrush="#E5E7EB" 
+                            BorderBrush="{StaticResource BorderLightBrush}" 
                             BorderThickness="1" 
                             CornerRadius="6"
-                            Background="White"
+                            Background="{StaticResource SurfaceBrush}"
                             Margin="0,0,0,16">
                         <TextBox x:Name="UsernameTextBox"
                                  Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{x:Null}"
-                                 Foreground="#111827"
+                                 Foreground="{StaticResource TextPrimaryBrush}"
                                  CaretBrush="#111827"
                                  SelectionBrush="#6366F1"
                                  SelectionOpacity="0.3"
@@ -88,15 +84,15 @@
                                Style="{StaticResource FormLabel}"/>
                     
                     <Border x:Name="PasswordBorder"
-                            BorderBrush="#E5E7EB" 
+                            BorderBrush="{StaticResource BorderLightBrush}" 
                             BorderThickness="1" 
                             CornerRadius="6"
-                            Background="White"
+                            Background="{StaticResource SurfaceBrush}"
                             Margin="0,0,0,12">
                         <PasswordBox x:Name="PasswordBox"
                                     PasswordChanged="PasswordBox_PasswordChanged"
                                     Style="{x:Null}"
-                                    Foreground="#111827"
+                                    Foreground="{StaticResource TextPrimaryBrush}"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     FontFamily="Segoe UI"
@@ -110,15 +106,15 @@
 
 
                     <!-- Message d'erreur -->
-                    <Border Background="#FEE2E2"
-                            BorderBrush="#FCA5A5"
+                    <Border Background="{StaticResource DangerLightBrush}"
+                            BorderBrush="{StaticResource DangerLightBrush}"
                             BorderThickness="1"
                             CornerRadius="6"
                             Padding="10,8"
                             Margin="0,0,0,16"
                             Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}">
                         <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="#DC2626"
+                                   Foreground="{StaticResource DangerBrush}"
                                    FontSize="12"
                                    TextWrapping="Wrap"/>
                     </Border>

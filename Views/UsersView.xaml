@@ -28,16 +28,16 @@
                            FontFamily="Inter, Segoe UI"
                            FontSize="28" 
                            FontWeight="Bold" 
-                           Foreground="#0F172A" 
+                           Foreground="{StaticResource TextPrimaryBrush}" 
                            Margin="0,0,0,6"/>
                 <TextBlock Text="Gérez les comptes utilisateurs de l'application"
                            FontSize="14" 
-                           Foreground="#64748B"/>
+                           Foreground="{StaticResource TextSubtleBrush}"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Border Background="Transparent"
-                       BorderBrush="#E2E8F0"
+                       BorderBrush="{StaticResource FleetChromeBorderBrush}"
                        BorderThickness="1"
                        CornerRadius="8"
                        Padding="12,8"
@@ -46,20 +46,20 @@
                        Cursor="Hand">
                     <Button Background="Transparent"
                            BorderThickness="0"
-                           Foreground="#475569"
+                           Foreground="{StaticResource TextSecondaryBrush}"
                            FontSize="14"
                            Padding="0"
                            Content="🔄 Actualiser"
                            Cursor="Hand"/>
                 </Border>
-                <Border Background="#3B82F6"
+                <Border Background="{StaticResource PrimaryBrush}"
                        CornerRadius="8"
                        Padding="12,8"
                        Height="40"
                        Cursor="Hand">
                     <Button Background="Transparent"
                            BorderThickness="0"
-                           Foreground="White"
+                           Foreground="{StaticResource TextOnPrimaryBrush}"
                            FontSize="14"
                            FontWeight="Medium"
                            Padding="0"
@@ -71,8 +71,8 @@
         </Grid>
 
             <!-- BARRE DE FILTRES -->
-            <Border Background="#FFFFFF" 
-                   BorderBrush="#E2E8F0" 
+            <Border Background="{StaticResource SurfaceBrush}" 
+                   BorderBrush="{StaticResource FleetChromeBorderBrush}" 
                    BorderThickness="1" 
                    CornerRadius="12" 
                    Padding="16" 
@@ -83,7 +83,7 @@
             
             <WrapPanel Orientation="Horizontal">
                 <!-- Recherche -->
-                <Border Background="#F8FAFC" 
+                <Border Background="{StaticResource BackgroundBrush}" 
                        CornerRadius="8" 
                        Height="40" 
                        Width="400"
@@ -95,7 +95,7 @@
                                 Background="Transparent"
                                 BorderThickness="0"
                                 FontSize="14"
-                                Foreground="#475569"
+                                Foreground="{StaticResource TextSecondaryBrush}"
                                 VerticalContentAlignment="Center"
                                 Width="300"/>
                     </StackPanel>
@@ -109,16 +109,16 @@
                               Width="160"
                               Height="36"
                               FontSize="13"
-                              Background="#FFFFFF"
-                              BorderBrush="#E2E8F0"
+                              Background="{StaticResource SurfaceBrush}"
+                              BorderBrush="{StaticResource FleetChromeBorderBrush}"
                               BorderThickness="1"
                               Padding="10,0"
                               VerticalContentAlignment="Center"/>
                 </StackPanel>
                 
                 <!-- Bouton Réinitialiser -->
-                <Border Background="#F8FAFC"
-                       BorderBrush="#E2E8F0"
+                <Border Background="{StaticResource BackgroundBrush}"
+                       BorderBrush="{StaticResource FleetChromeBorderBrush}"
                        BorderThickness="1"
                        CornerRadius="8"
                        Padding="10,8"
@@ -127,7 +127,7 @@
                        Cursor="Hand">
                     <Button Background="Transparent"
                            BorderThickness="0"
-                           Foreground="#475569"
+                           Foreground="{StaticResource TextSecondaryBrush}"
                            FontSize="13"
                            Padding="0"
                            Content="↺ Réinitialiser"
@@ -158,8 +158,8 @@
                                         ClipToBounds="True">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#6366F1" Offset="0"/>
-                                            <GradientStop Color="#8B5CF6" Offset="1"/>
+                                            <GradientStop Color="#00488D" Offset="0"/>
+                                            <GradientStop Color="#005FB8" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <Grid>
@@ -207,7 +207,7 @@
                                         <TextBlock Text="{Binding FullName}" 
                                                    FontSize="20" 
                                                    FontWeight="Bold" 
-                                                   Foreground="#1E293B"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
                                                    VerticalAlignment="Center"/>
                                         
                                         <!-- Badge de rôle -->
@@ -218,13 +218,13 @@
                                                     <Setter Property="Padding" Value="10,5"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Role}" Value="SuperAdmin">
-                                                            <Setter Property="Background" Value="#FEE2E2"/>
+                                                            <Setter Property="Background" Value="{StaticResource DangerLightBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Role}" Value="Admin">
-                                                            <Setter Property="Background" Value="#DBEAFE"/>
+                                                            <Setter Property="Background" Value="{StaticResource InfoLightBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Role}" Value="User">
-                                                            <Setter Property="Background" Value="#D1FAE5"/>
+                                                            <Setter Property="Background" Value="{StaticResource SuccessLightBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -236,13 +236,13 @@
                                                     <Style TargetType="TextBlock">
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Role}" Value="SuperAdmin">
-                                                                <Setter Property="Foreground" Value="#DC2626"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Role}" Value="Admin">
-                                                                <Setter Property="Foreground" Value="#2563EB"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Role}" Value="User">
-                                                                <Setter Property="Foreground" Value="#059669"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -251,16 +251,16 @@
                                         </Border>
 
                                         <!-- Badge de statut actif -->
-                                        <Border Background="#D1FAE5" 
+                                        <Border Background="{StaticResource SuccessLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="8,0,0,0">
                                             <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="6" Height="6" Fill="#059669" Margin="0,0,6,0"/>
+                                                <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessBrush}" Margin="0,0,6,0"/>
                                                 <TextBlock Text="Actif" 
                                                            FontSize="12" 
                                                            FontWeight="SemiBold"
-                                                           Foreground="#059669"/>
+                                                           Foreground="{StaticResource SuccessBrush}"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -270,12 +270,12 @@
                                                Text="{Binding Username}" 
                                                FontSize="16" 
                                                FontWeight="Medium"
-                                               Foreground="#64748B" 
+                                               Foreground="{StaticResource TextSubtleBrush}" 
                                                Margin="0,0,0,8"/>
 
                                     <!-- Détails de l'utilisateur -->
                                     <StackPanel Grid.Row="2" Orientation="Horizontal">
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4" 
                                                 Margin="0,0,8,0">
@@ -283,16 +283,16 @@
                                                 <TextBlock Text="📧" FontSize="12" Margin="0,0,4,0"/>
                                                 <TextBlock Text="{Binding Email}" 
                                                            FontSize="13" 
-                                                           Foreground="#475569"/>
+                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Background="#F1F5F9" 
+                                        <Border Background="{StaticResource BackgroundLightBrush}" 
                                                 CornerRadius="8" 
                                                 Padding="8,4">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="📅" FontSize="12" Margin="0,0,4,0"/>
-                                                <TextBlock FontSize="13" Foreground="#475569">
+                                                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}">
                                                     <Run Text="Créé le"/>
                                                     <Run Text="{Binding CreatedAt, StringFormat=dd/MM/yyyy}"/>
                                                 </TextBlock>
