@@ -11,6 +11,8 @@ Ce dossier contient tous les fichiers de design pour l'application Fleet Manager
 ```
 design/
 ├── README_DESIGN.md                    # Ce fichier - Guide principal
+├── OUTILS_LANGAGES_UI_UX.md           # Stack technique et outils (WPF, XAML, thèmes, maquettes HTML)
+├── DESIGN_RUNTIME.md                   # Rendu réel à l’écran (thèmes fusionnés, FleetStream)
 ├── DESIGN_SYSTEM_COMPLETE.md           # Système de design complet (couleurs, typographie, composants)
 ├── INTERACTIONS_ANIMATIONS.md          # Spécifications des interactions et animations
 ├── css/
