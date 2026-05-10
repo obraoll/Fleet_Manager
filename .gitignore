@@ -53,5 +53,9 @@ desktop.ini
 *.db-shm
 *.db-wal
 
+# Données locales / préférences UI (non versionnées)
+fleet_manager.db
+ui_preferences.json
+
 # Generated files
 *.generated.cs

@@ -1,0 +1,15 @@
+---
+description: Règle globale Fleet Manager basée sur SYSTEM_PROMPT
+alwaysApply: true
+---
+
+# Règle globale Fleet Manager
+
+Le fichier `SYSTEM_PROMPT.md` à la racine du projet est la source d'autorité des règles de comportement de l'agent.
+
+Consignes d'application obligatoires :
+- lire et appliquer `SYSTEM_PROMPT.md` en priorité à chaque interaction ;
+- suivre le pipeline décrit (analyse silencieuse, prompt optimisé affiché, réponse experte) ;
+- respecter le cadre Fleet Manager (stack, architecture MVVM, qualité, format de réponse) ;
+- pour un sujet spécialisé (UI, sécurité, BDD, export, API, débogage, MVVM, tests), consulter le fichier correspondant sous `.cursor/skills/` (voir `.cursor/skills/README.md`) ;
+- répondre en français sauf instruction explicite contraire.

@@ -1,16 +1,19 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.IO;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 using System.Windows.Input;
 using FleetManager.Helpers;
 using FleetManager.Models;
 using FleetManager.Services;
 using FleetManager.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 
 namespace FleetManager.ViewModels
 {
@@ -22,6 +25,7 @@ namespace FleetManager.ViewModels
         private readonly AuthenticationService _authService;
         private readonly IServiceProvider _serviceProvider;
         private readonly FleetActivityNotifier _fleetActivityNotifier;
+        private readonly FuelBulkCsvImportService _fuelCsvImport;
         private ObservableCollection<FuelRecord> _fuelRecords = new();
         private ObservableCollection<FuelRecord> _allFuelRecords = new(); // Tous les enregistrements (non filtrés)
         private ObservableCollection<Vehicle> _vehicles = new();
@@ -29,9 +33,12 @@ namespace FleetManager.ViewModels
         private FuelRecord? _selectedFuelRecord;
         private string _searchText = string.Empty;
 
-        private string _fuelPriceResult = "Cliquez sur \"Actualiser\" pour récupérer le prix du carburant.";
-        private string _fuelPriceHighlight = "Prix récupéré: —";
+        private string _fuelPriceResult = "Ouvrez la section « Prix de référence (API) » puis Actualiser, ou consultez l’aperçu des pleins ci-dessus.";
+        private string _fuelPriceHighlight = "Prix référence : —";
         private string _jsonFilePath = "";
+        private string _fuelPriceSummaryCompact = "Prix (API gouv) : non chargé";
+        private bool _fuelPriceBannerIsWarning = true;
+        private string _fuelListSummary = "Chargement…";
 
         public FuelViewModel(
             FuelService fuelService,
@@ -39,7 +46,8 @@ namespace FleetManager.ViewModels
             FuelPriceApiService fuelPriceService,
             AuthenticationService authService,
             IServiceProvider serviceProvider,
-            FleetActivityNotifier fleetActivityNotifier)
+            FleetActivityNotifier fleetActivityNotifier,
+            FuelBulkCsvImportService fuelCsvImport)
         {
             _fuelService = fuelService;
             _vehicleService = vehicleService;
@@ -47,12 +55,16 @@ namespace FleetManager.ViewModels
             _authService = authService;
             _serviceProvider = serviceProvider;
             _fleetActivityNotifier = fleetActivityNotifier;
+            _fuelCsvImport = fuelCsvImport;
             LoadDataCommand = new AsyncRelayCommand(LoadDataAsync);
             AddFuelRecordCommand = new AsyncRelayCommand(AddFuelRecordAsync);
             EditFuelRecordCommand = new AsyncRelayCommand(EditFuelRecordAsync);
             DeleteFuelRecordCommand = new AsyncRelayCommand(DeleteFuelRecordAsync);
-            ResetFiltersCommand = new RelayCommand(ResetFilters);
+            ResetFiltersCommand = new AsyncRelayCommand(ResetFiltersAsync);
             GetFuelPriceCommand = new AsyncRelayCommand(GetFuelPriceAsync);
+            ImportFuelCsvCommand = new AsyncRelayCommand(ImportFuelCsvAsync);
+
+            JsonFilePath = fuelPriceService.JsonFilePath;
 
             // Charger les données au démarrage
             _ = LoadDataAsync(null);
@@ -61,8 +73,15 @@ namespace FleetManager.ViewModels
         public ObservableCollection<FuelRecord> FuelRecords
         {
             get => _fuelRecords;
-            set => SetProperty(ref _fuelRecords, value);
+            set
+            {
+                if (SetProperty(ref _fuelRecords, value))
+                    OnPropertyChanged(nameof(HasFuelRecords));
+            }
         }
+
+        /// <summary>Liste filtrée non vide (aperçu des pleins).</summary>
+        public bool HasFuelRecords => _fuelRecords != null && _fuelRecords.Count > 0;
 
         public ObservableCollection<Vehicle> Vehicles
         {
@@ -104,8 +123,9 @@ namespace FleetManager.ViewModels
         public AsyncRelayCommand AddFuelRecordCommand { get; }
         public AsyncRelayCommand EditFuelRecordCommand { get; }
         public AsyncRelayCommand DeleteFuelRecordCommand { get; }
-        public ICommand ResetFiltersCommand { get; }
+        public AsyncRelayCommand ResetFiltersCommand { get; }
         public AsyncRelayCommand GetFuelPriceCommand { get; }
+        public AsyncRelayCommand ImportFuelCsvCommand { get; }
 
         public string FuelPriceResult
         {
@@ -123,6 +143,27 @@ namespace FleetManager.ViewModels
         {
             get => _jsonFilePath;
             set => SetProperty(ref _jsonFilePath, value);
+        }
+
+        /// <summary>Résumé une ligne pour l’en-tête repliable (API).</summary>
+        public string FuelPriceSummaryCompact
+        {
+            get => _fuelPriceSummaryCompact;
+            set => SetProperty(ref _fuelPriceSummaryCompact, value);
+        }
+
+        /// <summary>Vrai si le prix n’est pas fiable (bannière orange).</summary>
+        public bool FuelPriceBannerIsWarning
+        {
+            get => _fuelPriceBannerIsWarning;
+            set => SetProperty(ref _fuelPriceBannerIsWarning, value);
+        }
+
+        /// <summary>Résumé du nombre de pleins (base / affichés) pour diagnostiquer une liste vide.</summary>
+        public string FuelListSummary
+        {
+            get => _fuelListSummary;
+            set => SetProperty(ref _fuelListSummary, value);
         }
         private async Task AddFuelRecordAsync(object? parameter)
         {
@@ -201,14 +242,35 @@ namespace FleetManager.ViewModels
                 System.Diagnostics.Debug.WriteLine("Chargement des données carburant...");
 
                 var fuelRecords = await _fuelService.GetAllFuelRecordsAsync();
-                _allFuelRecords = new ObservableCollection<FuelRecord>(fuelRecords);
-                System.Diagnostics.Debug.WriteLine($"{fuelRecords.Count} enregistrements carburant chargés");
+                void ApplyData()
+                {
+                    _allFuelRecords = new ObservableCollection<FuelRecord>(fuelRecords);
+                    System.Diagnostics.Debug.WriteLine($"{fuelRecords.Count} enregistrements carburant chargés");
+                }
+
+                var app = Application.Current;
+                if (app?.Dispatcher != null && !app.Dispatcher.CheckAccess())
+                    app.Dispatcher.Invoke(ApplyData, DispatcherPriority.DataBind);
+                else
+                    ApplyData();
 
                 var vehicles = await _vehicleService.GetAllVehiclesAsync();
-                Vehicles = new ObservableCollection<Vehicle>(vehicles);
-                System.Diagnostics.Debug.WriteLine($"{vehicles.Count} véhicules chargés");
+                void ApplyVehicles()
+                {
+                    Vehicles = new ObservableCollection<Vehicle>(vehicles);
+                    System.Diagnostics.Debug.WriteLine($"{vehicles.Count} véhicules chargés");
+                }
+
+                if (app?.Dispatcher != null && !app.Dispatcher.CheckAccess())
+                    app.Dispatcher.Invoke(ApplyVehicles, DispatcherPriority.DataBind);
+                else
+                    ApplyVehicles();
 
                 await ApplyFiltersAsync();
+
+                var cached = await _fuelPriceService.ReadFuelPricesFromJsonAsync();
+                if (cached != null)
+                    ApplyFuelPriceDisplay(cached, apiMessage: null, fromLiveRequest: false);
             }
             catch (Exception ex)
             {
@@ -222,27 +284,25 @@ namespace FleetManager.ViewModels
         {
             try
             {
-                var filtered = _allFuelRecords.AsEnumerable();
+                IEnumerable<FuelRecord> filtered = _allFuelRecords;
 
-                // Filtre par véhicule
                 if (SelectedVehicle != null)
-                {
                     filtered = filtered.Where(f => f.VehicleId == SelectedVehicle.VehicleId);
-                }
 
-                // Filtre par recherche textuelle
-                if (!string.IsNullOrWhiteSpace(SearchText))
+                var q = (SearchText ?? string.Empty).Trim();
+                if (q.Length > 0)
                 {
-                    var searchLower = SearchText.ToLower();
+                    var search = q.ToLowerInvariant();
                     filtered = filtered.Where(f =>
-                        (f.Vehicle?.RegistrationNumber?.ToLower().Contains(searchLower) ?? false) ||
-                        (f.Vehicle?.Brand?.ToLower().Contains(searchLower) ?? false) ||
-                        (f.Vehicle?.Model?.ToLower().Contains(searchLower) ?? false) ||
-                        (f.Station?.ToLower().Contains(searchLower) ?? false) ||
-                        (f.FuelType?.ToLower().Contains(searchLower) ?? false));
+                        (f.Vehicle?.RegistrationNumber?.ToLowerInvariant().Contains(search) ?? false) ||
+                        (f.Vehicle?.Brand?.ToLowerInvariant().Contains(search) ?? false) ||
+                        (f.Vehicle?.Model?.ToLowerInvariant().Contains(search) ?? false) ||
+                        (f.Station?.ToLowerInvariant().Contains(search) ?? false) ||
+                        (f.FuelType?.ToLowerInvariant().Contains(search) ?? false));
                 }
 
                 FuelRecords = new ObservableCollection<FuelRecord>(filtered.OrderByDescending(f => f.RefuelDate).ToList());
+                UpdateFuelListSummary();
             }
             catch (Exception ex)
             {
@@ -252,10 +312,29 @@ namespace FleetManager.ViewModels
             return Task.CompletedTask;
         }
 
-        private void ResetFilters(object? parameter)
+        private void UpdateFuelListSummary()
         {
-            SearchText = string.Empty;
+            var total = _allFuelRecords?.Count ?? 0;
+            var visible = _fuelRecords?.Count ?? 0;
+            if (total == 0)
+            {
+                FuelListSummary =
+                    "0 plein en base — le fichier SQLite utilisé est à côté de l’exécutable (voir pied de fenêtre). " +
+                    "Si vos données sont ailleurs, copiez fleet_manager.db dans ce dossier ou importez à nouveau.";
+                return;
+            }
+
+            FuelListSummary = visible == total
+                ? $"{visible} plein(s)"
+                : $"{visible} plein(s) affiché(s) sur {total} (filtres actifs)";
+        }
+
+        /// <summary>Réinitialise filtres et recharge depuis la base (même logique que la vue Entretien).</summary>
+        private async Task ResetFiltersAsync(object? parameter)
+        {
             SelectedVehicle = null;
+            SearchText = string.Empty;
+            await LoadDataAsync(null);
         }
 
         private async Task GetFuelPriceAsync(object? parameter)
@@ -263,46 +342,106 @@ namespace FleetManager.ViewModels
             try
             {
                 FuelPriceResult = "Récupération en cours...";
-                FuelPriceHighlight = "Prix récupéré: chargement...";
+                FuelPriceHighlight = "Prix référence : chargement...";
                 JsonFilePath = "";
 
                 var (success, message, data) = await _fuelPriceService.GetFuelPricesAsync();
 
                 if (success && data != null)
                 {
-                    var value = string.IsNullOrWhiteSpace(data.PrixValeur) ? "N/A" : data.PrixValeur;
-                    if (decimal.TryParse(
-                        value.Replace(",", "."),
-                        NumberStyles.Any,
-                        CultureInfo.InvariantCulture,
-                        out var parsedPrice))
-                    {
-                        value = parsedPrice.ToString("F3", CultureInfo.GetCultureInfo("fr-FR"));
-                    }
-                    FuelPriceHighlight = $"Prix récupéré: {value} €/L";
-                    FuelPriceResult =
-                        $"✅ Succès\n\n" +
-                        $"Type de carburant: {data.PrixNom ?? "N/A"}\n" +
-                        $"Prix: {value} €/L\n" +
-                        $"Station: {data.Adresse ?? "N/A"}\n" +
-                        $"Ville: {data.Ville ?? "N/A"}\n" +
-                        $"Code postal: {data.Cp ?? "N/A"}\n" +
-                        $"Mise à jour: {data.PrixMaj ?? "N/A"}\n\n" +
-                        $"Message: {message}";
-
-                    var appDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                    JsonFilePath = Path.Combine(appDirectory, "fuel_prices.json");
+                    ApplyFuelPriceDisplay(data, message, fromLiveRequest: true);
+                    JsonFilePath = _fuelPriceService.JsonFilePath;
                 }
                 else
                 {
-                    FuelPriceHighlight = "Prix récupéré: indisponible";
-                    FuelPriceResult = $"❌ Erreur: {message}";
+                    FuelPriceBannerIsWarning = true;
+                    FuelPriceHighlight = "Prix référence : indisponible";
+                    FuelPriceSummaryCompact = "Prix (API gouv) : erreur";
+                    FuelPriceResult = $"❌ {message}";
                 }
             }
             catch (Exception ex)
             {
-                FuelPriceHighlight = "Prix récupéré: erreur";
+                FuelPriceBannerIsWarning = true;
+                FuelPriceHighlight = "Prix référence : erreur";
+                FuelPriceSummaryCompact = "Prix (API gouv) : erreur";
                 FuelPriceResult = $"❌ Exception: {ex.Message}\n\nDétails: {ex.StackTrace}";
+            }
+        }
+
+        private void ApplyFuelPriceDisplay(FuelPriceData data, string? apiMessage, bool fromLiveRequest)
+        {
+            var missing = FuelPriceData.IsPriceValueMissing(data.PrixValeur);
+            FuelPriceBannerIsWarning = missing;
+
+            var raw = data.PrixValeur?.Trim() ?? "";
+            var display = string.IsNullOrWhiteSpace(raw) ? "—" : raw;
+            if (decimal.TryParse(
+                    raw.Replace(",", "."),
+                    NumberStyles.Any,
+                    CultureInfo.InvariantCulture,
+                    out var parsedPrice))
+            {
+                display = parsedPrice.ToString("F3", CultureInfo.GetCultureInfo("fr-FR"));
+            }
+
+            FuelPriceHighlight = missing
+                ? "Prix référence : données incomplètes ou non numériques"
+                : $"Prix référence : {display} €/L ({data.PrixNom ?? "carburant"})";
+
+            var ville = string.IsNullOrWhiteSpace(data.Ville) ? "" : $" — {data.Ville}";
+            FuelPriceSummaryCompact = missing
+                ? "Prix (API gouv) : non disponible"
+                : $"Prix (API gouv) : ~{display} €/L{ville}";
+
+            var disponibles = data.CarburantsDisponiblesDisplay;
+            var statutLigne = missing
+                ? "⚠ Données partielles (le flux ne fournit pas de prix exploitable dans ce format)."
+                : "✓ Prix exploitable";
+
+            FuelPriceResult =
+                $"{statutLigne}\n\n" +
+                $"Carburant affiché: {data.PrixNom ?? "N/A"}\n" +
+                $"Prix: {display} €/L\n" +
+                $"Carburants disponibles (station): {disponibles}\n" +
+                $"Adresse: {data.Adresse ?? "N/A"}\n" +
+                $"Ville: {data.Ville ?? "N/A"}\n" +
+                $"Code postal: {data.Cp ?? "N/A"}\n" +
+                $"Mise à jour prix: {data.PrixMaj ?? "N/A"}\n" +
+                (apiMessage != null ? $"\n{apiMessage}" : "");
+
+            if (!fromLiveRequest && !missing)
+                FuelPriceResult = "Dernière valeur enregistrée localement (fichier JSON).\n\n" + FuelPriceResult;
+        }
+
+        private async Task ImportFuelCsvAsync(object? parameter)
+        {
+            try
+            {
+                var dlg = new OpenFileDialog
+                {
+                    Filter = "CSV pleins carburant (*.csv)|*.csv|Tous les fichiers (*.*)|*.*",
+                    Title = "Importer des pleins (CSV)"
+                };
+                if (dlg.ShowDialog() != true)
+                    return;
+
+                var (imported, skipped, msg) = await _fuelCsvImport.ImportAsync(dlg.FileName);
+                MessageBox.Show(
+                    msg,
+                    imported > 0 ? "Import carburant" : "Import carburant",
+                    MessageBoxButton.OK,
+                    imported > 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+
+                if (imported > 0)
+                {
+                    await LoadDataAsync(null);
+                    _fleetActivityNotifier.NotifyFleetActivityChanged();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Import impossible :\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

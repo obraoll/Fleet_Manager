@@ -7,7 +7,7 @@
              xmlns:helpers="clr-namespace:FleetManager.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="900" d:DesignWidth="1200"
-             Background="{StaticResource BackgroundLightBrush}">
+             Background="{StaticResource BackgroundBrush}">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
@@ -16,9 +16,10 @@
         <!-- Cartes type maquette : surface blanche, rayon 12–16px, ombre légère (DESIGN.md) -->
         <Style x:Key="FleetDashCard" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Padding" Value="22,20"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource FleetRadiusCard}"/>
+            <Setter Property="Padding" Value="20,18"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FleetChromeBorderBrush}"/>
             <Setter Property="Effect" Value="{StaticResource ShadowSm}"/>
         </Style>
 
@@ -27,6 +28,28 @@
             <Setter Property="CornerRadius" Value="20"/>
             <Setter Property="Padding" Value="10,6"/>
             <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- Chiffres KPI : police système + pas de troncature (évite rendu bizarre avec chart à droite). -->
+        <Style x:Key="FleetDashKpiValueText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="TextTrimming" Value="None"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="FleetDashKpiPillText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextTrimming" Value="None"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="FleetDashKpiTitleText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style x:Key="FleetDashDataGrid" TargetType="DataGrid">
@@ -96,19 +119,13 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0">
-                    <TextBlock Text="Dashboard"
-                               FontFamily="{StaticResource PrimaryFont}"
-                               FontSize="34"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               Margin="0,0,0,8"/>
+                    <TextBlock Text="Dashboard" Style="{StaticResource FleetPremiumPageTitle}" Margin="0,0,0,8"/>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Vue opérationnelle en temps réel — activité sur les 7 derniers jours"
-                                   FontSize="14"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
+                        <TextBlock Text="Vue opérationnelle — indicateurs et tendances"
+                                   Style="{StaticResource FleetPremiumPageSubtitle}"
                                    TextWrapping="Wrap"/>
-                        <TextBlock Text=" • " FontSize="14" Foreground="{StaticResource FleetTextCaptionBrush}" Margin="4,0,4,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding LastUpdated}" FontSize="14" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text=" • " Style="{StaticResource FleetPremiumPageSubtitle}" Margin="4,0,4,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding LastUpdated}" FontSize="13" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </StackPanel>
                 <WrapPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
@@ -124,23 +141,13 @@
                     <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="12,8" MinHeight="40" Margin="6,6,0,0" Cursor="Hand" Effect="{StaticResource ShadowSm}">
                         <Button Style="{StaticResource FleetFlatButton}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Padding="4,2" Content="⚙ Paramètres" Command="{Binding OpenSettingsCommand}"/>
                     </Border>
-                    <Border CornerRadius="12" Padding="12,8" MinHeight="40" Margin="6,6,0,0" Cursor="Hand">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#00488d" Offset="0"/>
-                                <GradientStop Color="#005fb8" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Button Style="{StaticResource FleetFlatPrimaryButton}" FontSize="13" Padding="4,2" Content="📈 Vue Statistiques" Command="{Binding NavigateToStatisticsCommand}"/>
+                    <Border CornerRadius="12" Padding="12,8" MinHeight="40" Margin="6,6,0,0" Cursor="Hand" Background="{StaticResource FleetPrimaryGradientBrush}"
+                            Visibility="{Binding ShowAdvancedUiShortcuts, Converter={StaticResource BoolToVisibility}}">
+                        <Button Style="{StaticResource FleetFlatPrimaryButton}" FontSize="13" Padding="4,2" Content="Vue Statistiques" Command="{Binding NavigateToStatisticsCommand}"/>
                     </Border>
-                    <Border CornerRadius="12" Padding="12,8" MinHeight="40" Margin="6,6,0,0" Cursor="Hand">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#00488d" Offset="0"/>
-                                <GradientStop Color="#005fb8" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Button Style="{StaticResource FleetFlatPrimaryButton}" FontSize="13" Padding="4,2" Content="📊 Détail stats" Command="{Binding ViewDetailedStatisticsCommand}"/>
+                    <Border CornerRadius="12" Padding="12,8" MinHeight="40" Margin="6,6,0,0" Cursor="Hand" Background="{StaticResource FleetPrimaryGradientBrush}"
+                            Visibility="{Binding ShowAdvancedUiShortcuts, Converter={StaticResource BoolToVisibility}}">
+                        <Button Style="{StaticResource FleetFlatPrimaryButton}" FontSize="13" Padding="4,2" Content="Détail statistiques" Command="{Binding ViewDetailedStatisticsCommand}"/>
                     </Border>
                 </WrapPanel>
             </Grid>
@@ -178,125 +185,149 @@
                 </StackPanel>
             </Border>
 
-            <!-- KPI — 4 cartes + sparklines -->
+            <!-- KPI — 4 cartes (sans mini-graphiques : évite artefacts LiveCharts dans une bande étroite) -->
             <Grid Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*" MinWidth="132"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*" MinWidth="132"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*" MinWidth="132"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*" MinWidth="132"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource FleetDashCard}">
+                <Border Grid.Column="0" ClipToBounds="True" MinWidth="128" CornerRadius="{StaticResource FleetRadiusCard}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" Effect="{StaticResource ShadowSm}">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="44" Height="44" Background="{StaticResource PrimaryLightBrush}" CornerRadius="12">
-                                    <TextBlock Text="🚗" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Véhicules" FontSize="12" Foreground="{StaticResource TextSubtleBrush}"/>
-                                    <TextBlock Text="{Binding TotalVehicles}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                </StackPanel>
-                            </StackPanel>
-                            <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left">
-                                <TextBlock FontSize="12" Foreground="{StaticResource PrimaryBrush}" FontWeight="Medium">
-                                    <Run Text="{Binding ActiveVehicles}"/><Run Text=" actifs"/>
-                                </TextBlock>
-                            </Border>
-                        </StackPanel>
-                        <lvc:CartesianChart Grid.Column="1" Series="{Binding SparkVehiclesSeries}" XAxes="{Binding SparkXAxes}" YAxes="{Binding SparkYAxes}"
-                                            Width="108" Height="52" TooltipPosition="Hidden" LegendPosition="Hidden"/>
-                    </Grid>
-                </Border>
-
-                <Border Grid.Column="2" Style="{StaticResource FleetDashCard}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="44" Height="44" Background="{StaticResource SuccessLightBrush}" CornerRadius="12">
-                                    <TextBlock Text="⛽" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Pleins" FontSize="12" Foreground="{StaticResource TextSubtleBrush}"/>
-                                    <TextBlock Text="{Binding TotalFuelRecords}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                </StackPanel>
-                            </StackPanel>
-                            <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left">
-                                <TextBlock FontSize="12" Foreground="{StaticResource SuccessBrush}" FontWeight="Medium">
-                                    <Run Text="{Binding MonthlyFuelCost, StringFormat={}{0:C0}}"/><Run Text="/mois"/>
-                                </TextBlock>
-                            </Border>
-                        </StackPanel>
-                        <lvc:CartesianChart Grid.Column="1" Series="{Binding SparkFuelSeries}" XAxes="{Binding SparkXAxes}" YAxes="{Binding SparkYAxes}"
-                                            Width="108" Height="52" TooltipPosition="Hidden" LegendPosition="Hidden"/>
-                    </Grid>
-                </Border>
-
-                <Border Grid.Column="4" Style="{StaticResource FleetDashCard}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="44" Height="44" Background="{StaticResource WarningLightBrush}" CornerRadius="12">
-                                    <TextBlock Text="📊" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Consommation" FontSize="12" Foreground="{StaticResource TextSubtleBrush}"/>
-                                    <TextBlock FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
-                                        <Run Text="{Binding AverageFuelConsumption, StringFormat={}{0:F1}}"/><Run Text=" " FontSize="14"/><Run Text="L/100km" FontSize="14"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="3"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="{StaticResource FleetKpiAccentPrimaryBrush}"/>
+                        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" Padding="20,18">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="44" Height="44" Background="{StaticResource PrimaryLightBrush}" CornerRadius="12" VerticalAlignment="Top">
+                                        <TextBlock Text="V" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,4,0">
+                                        <TextBlock Text="Véhicules" Style="{StaticResource FleetDashKpiTitleText}"/>
+                                        <TextBlock Style="{StaticResource FleetDashKpiValueText}" Text="{Binding TotalVehicles}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left" Margin="0,0,4,0">
+                                    <TextBlock Style="{StaticResource FleetDashKpiPillText}" Foreground="{StaticResource PrimaryBrush}" FontWeight="Medium">
+                                        <Run Text="{Binding ActiveVehicles}"/><Run Text=" actifs"/>
                                     </TextBlock>
-                                </StackPanel>
+                                </Border>
                             </StackPanel>
-                            <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left">
-                                <TextBlock Text="Moyenne flotte" FontSize="12" Foreground="{StaticResource WarningBrush}" FontWeight="Medium"/>
-                            </Border>
-                        </StackPanel>
-                        <lvc:CartesianChart Grid.Column="1" Series="{Binding SparkConsumptionSeries}" XAxes="{Binding SparkXAxes}" YAxes="{Binding SparkYAxes}"
-                                            Width="108" Height="52" TooltipPosition="Hidden" LegendPosition="Hidden"/>
+                        </Border>
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="6" Style="{StaticResource FleetDashCard}">
+                <Border Grid.Column="2" ClipToBounds="True" MinWidth="128" CornerRadius="{StaticResource FleetRadiusCard}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" Effect="{StaticResource ShadowSm}">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Border Width="44" Height="44" Background="{StaticResource DangerLightBrush}" CornerRadius="12">
-                                    <TextBlock Text="💳" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Coût total" FontSize="12" Foreground="{StaticResource TextSubtleBrush}"/>
-                                    <TextBlock FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
-                                        <Run Text="{Binding TotalFuelCost, StringFormat={}{0:N0}}"/><Run Text=" €" FontSize="16"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="3"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="{StaticResource FleetKpiAccentSuccessBrush}"/>
+                        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" Padding="20,18">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="44" Height="44" Background="{StaticResource SuccessLightBrush}" CornerRadius="12" VerticalAlignment="Top">
+                                        <TextBlock Text="P" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,4,0">
+                                        <TextBlock Text="Pleins" Style="{StaticResource FleetDashKpiTitleText}"/>
+                                        <TextBlock Style="{StaticResource FleetDashKpiValueText}" Text="{Binding TotalFuelRecords}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left" Margin="0,0,4,0">
+                                    <TextBlock Style="{StaticResource FleetDashKpiPillText}" Foreground="{StaticResource SuccessBrush}" FontWeight="Medium">
+                                        <Run Text="{Binding MonthlyFuelCost, StringFormat={}{0:N0}}"/><Run Text=" €"/><Run Text="/mois"/>
                                     </TextBlock>
-                                </StackPanel>
+                                </Border>
                             </StackPanel>
-                            <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left">
-                                <TextBlock FontSize="12" Foreground="{StaticResource DangerBrush}" FontWeight="Medium">
-                                    <Run Text="{Binding TotalMaintenanceCost, StringFormat={}{0:N0}}"/><Run Text=" € maintenance"/>
-                                </TextBlock>
-                            </Border>
-                        </StackPanel>
-                        <lvc:CartesianChart Grid.Column="1" Series="{Binding SparkCostSeries}" XAxes="{Binding SparkXAxes}" YAxes="{Binding SparkYAxes}"
-                                            Width="108" Height="52" TooltipPosition="Hidden" LegendPosition="Hidden"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="4" ClipToBounds="True" MinWidth="128" CornerRadius="{StaticResource FleetRadiusCard}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" Effect="{StaticResource ShadowSm}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="3"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="{StaticResource FleetKpiAccentWarningBrush}"/>
+                        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" Padding="20,18">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="44" Height="44" Background="{StaticResource WarningLightBrush}" CornerRadius="12" VerticalAlignment="Top">
+                                        <TextBlock Text="C" FontSize="18" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,4,0">
+                                        <TextBlock Text="Consommation" Style="{StaticResource FleetDashKpiTitleText}"/>
+                                        <TextBlock Style="{StaticResource FleetDashKpiValueText}" Margin="0,4,0,0">
+                                            <Run Text="{Binding AverageFuelConsumption, StringFormat={}{0:F1}}"/><Run Text=" " FontSize="14"/><Run Text="L/100km" FontSize="14"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left" Margin="0,0,4,0">
+                                    <TextBlock Text="Moyenne flotte" Style="{StaticResource FleetDashKpiPillText}" Foreground="{StaticResource WarningBrush}" FontWeight="Medium"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="6" ClipToBounds="True" MinWidth="128" CornerRadius="{StaticResource FleetRadiusCard}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" Effect="{StaticResource ShadowSm}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="3"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="{StaticResource FleetKpiAccentDangerBrush}"/>
+                        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" Padding="20,18">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Width="44" Height="44" Background="{StaticResource DangerLightBrush}" CornerRadius="12" VerticalAlignment="Top">
+                                        <TextBlock Text="€" FontSize="18" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,4,0">
+                                        <TextBlock Text="Coût total" Style="{StaticResource FleetDashKpiTitleText}"/>
+                                        <TextBlock Style="{StaticResource FleetDashKpiValueText}" Margin="0,4,0,0">
+                                            <Run Text="{Binding TotalFuelCost, StringFormat={}{0:N0}}"/><Run Text=" €" FontSize="16"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Style="{StaticResource FleetDashPill}" HorizontalAlignment="Left" Margin="0,0,4,0">
+                                    <TextBlock Style="{StaticResource FleetDashKpiPillText}" Foreground="{StaticResource DangerBrush}" FontWeight="Medium">
+                                        <Run Text="{Binding TotalMaintenanceCost, StringFormat={}{0:N0}}"/><Run Text=" € maintenance"/>
+                                    </TextBlock>
+                                </Border>
+                            </StackPanel>
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>
@@ -304,17 +335,17 @@
             <!-- Donut + vue d’ensemble mensuelle -->
             <Grid Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.05*"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="1.55*"/>
+                    <ColumnDefinition Width="1.15*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1.35*"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource FleetDashCard}" Padding="18">
+                <Border Grid.Column="0" Style="{StaticResource FleetDashCard}" Padding="18,18,18,16">
                     <StackPanel>
                         <TextBlock Text="Répartition du parc" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                        <TextBlock Text="Par type de véhicule (effectifs)" FontSize="12" Foreground="{StaticResource TextSubtleBrush}" Margin="0,0,0,12"/>
-                        <Grid Height="280">
-                            <lvc:PieChart Series="{Binding FleetMixPieSeries}" LegendPosition="Right" TooltipPosition="Top"/>
+                        <TextBlock Text="Par type de véhicule (effectifs)" FontSize="12" Foreground="{StaticResource TextSubtleBrush}" Margin="0,0,0,10"/>
+                        <Grid Height="300" ClipToBounds="True">
+                            <lvc:PieChart Series="{Binding FleetMixPieSeries}" LegendPosition="Bottom" TooltipPosition="Top" Margin="0,0,0,4"/>
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <TextBlock Text="{Binding TotalVehicles}" FontSize="34" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" HorizontalAlignment="Center"/>
                                 <TextBlock Text="véhicules" FontSize="11" Foreground="{StaticResource FleetTextCaptionBrush}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
@@ -323,7 +354,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Style="{StaticResource FleetDashCard}">
+                <Border Grid.Column="2" Style="{StaticResource FleetDashCard}" Padding="20,20,20,18">
                     <StackPanel>
                         <Grid Margin="0,0,0,12">
                             <TextBlock Text="Vue d’ensemble des charges" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -426,19 +457,13 @@
                     <Border Background="{StaticResource SurfaceContainerHighBrush}" CornerRadius="10" Padding="10,8" Height="36" VerticalAlignment="Center" Margin="0,0,8,8" Cursor="Hand">
                         <Button Style="{StaticResource FleetFlatButton}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Padding="2,0" Content="↺ Réinitialiser" Command="{Binding ResetDashboardFilterCommand}"/>
                     </Border>
-                    <Border CornerRadius="10" Padding="12,8" Height="36" VerticalAlignment="Center" Margin="0,0,0,8" Cursor="Hand">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#00488d" Offset="0"/>
-                                <GradientStop Color="#005fb8" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
+                    <Border CornerRadius="10" Padding="12,8" Height="36" VerticalAlignment="Center" Margin="0,0,0,8" Cursor="Hand" Background="{StaticResource FleetPrimaryGradientBrush}">
                         <Button Style="{StaticResource FleetFlatPrimaryButton}" FontSize="13" Padding="2,0" Content="Appliquer les dates" Command="{Binding ApplyDashboardFilterCommand}"/>
                     </Border>
                 </WrapPanel>
             </Border>
 
-            <Border Style="{StaticResource FleetDashCard}" Padding="0" CornerRadius="16" ClipToBounds="True">
+            <Border Style="{StaticResource FleetDashCard}" Padding="0" ClipToBounds="True">
                 <DataGrid ItemsSource="{Binding Vehicles}"
                           Style="{StaticResource FleetDashDataGrid}"
                           RowStyle="{StaticResource FleetDashRow}"

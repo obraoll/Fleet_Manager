@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -26,6 +28,7 @@ namespace FleetManager.ViewModels
         private readonly StatisticsService _statisticsService;
         private readonly FleetActivityNotifier _fleetActivityNotifier;
         private readonly DatabaseConfigurationService _databaseConfiguration;
+        private readonly UiPreferencesService _uiPreferences;
         private string _currentRoute = "DashboardView";
         private object? _currentView;
         private string _currentUserName = "Utilisateur";
@@ -34,6 +37,8 @@ namespace FleetManager.ViewModels
         private bool _isSuperAdmin;
         private string _searchText = string.Empty;
         private int _notificationCount;
+        private int _fuelNavBadgeCount;
+        private int _maintenanceNavBadgeCount;
         private ObservableCollection<RecentMovement> _recentMovements = new();
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -90,6 +95,21 @@ namespace FleetManager.ViewModels
 
         public bool IsAdminOrSuperAdmin => _isAdmin || _isSuperAdmin;
 
+        /// <summary>Interface complète (stats, export barre, audit, catalogue fonctionnalités). Sinon mode essentiel.</summary>
+        public bool AdvancedUiMode
+        {
+            get => _uiPreferences.AdvancedUiMode;
+            set
+            {
+                if (_uiPreferences.AdvancedUiMode == value)
+                    return;
+                _uiPreferences.AdvancedUiMode = value;
+                OnPropertyChanged();
+                if (!value && _currentRoute == "StatisticsView")
+                    Navigate("DashboardView");
+            }
+        }
+
         public string SearchText
         {
             get => _searchText;
@@ -128,6 +148,75 @@ namespace FleetManager.ViewModels
 
         public bool HasRecentActivity => RecentMovements != null && RecentMovements.Count > 0;
 
+        public int FuelNavBadgeCount
+        {
+            get => _fuelNavBadgeCount;
+            private set
+            {
+                if (_fuelNavBadgeCount == value) return;
+                _fuelNavBadgeCount = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public int MaintenanceNavBadgeCount
+        {
+            get => _maintenanceNavBadgeCount;
+            private set
+            {
+                if (_maintenanceNavBadgeCount == value) return;
+                _maintenanceNavBadgeCount = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>Titre de la zone centrale (barre supérieure).</summary>
+        public string CurrentPageTitle => _currentRoute switch
+        {
+            "DashboardView" => "Dashboard",
+            "VehiclesView" => "Véhicules",
+            "FuelView" => "Carburant",
+            "MaintenanceView" => "Entretien",
+            "StatisticsView" => "Statistiques",
+            "UsersView" => "Utilisateurs",
+            _ => "Fleet Manager"
+        };
+
+        /// <summary>Sous-titre contextuel (date + baseline).</summary>
+        public string ShellSubtitle
+        {
+            get
+            {
+                try
+                {
+                    var ci = CultureInfo.GetCultureInfo("fr-FR");
+                    return $"{DateTime.Now.ToString("d MMMM yyyy", ci)} · Parc actif";
+                }
+                catch
+                {
+                    return "Parc actif";
+                }
+            }
+        }
+
+        /// <summary>Initiales utilisateur pour avatar texte.</summary>
+        public string UserInitials { get; private set; } = "?";
+
+        /// <summary>Ligne compacte SQLite / fichier (pied de sidebar).</summary>
+        public string DatabaseStatusShortLine
+        {
+            get
+            {
+                if (_databaseConfiguration.CurrentDatabaseType == DatabaseConfigurationService.DatabaseType.SQLite)
+                {
+                    var p = _databaseConfiguration.DatabasePath;
+                    var name = string.IsNullOrWhiteSpace(p) ? "fleet_manager.db" : Path.GetFileName(p);
+                    return $"SQLite · {name}";
+                }
+                return "MySQL";
+            }
+        }
+
         /// <summary>Identifiant de vue active pour le style de navigation (ex. DashboardView).</summary>
         public string CurrentRoute
         {
@@ -137,6 +226,7 @@ namespace FleetManager.ViewModels
                 if (_currentRoute == value) return;
                 _currentRoute = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(CurrentPageTitle));
             }
         }
 
@@ -174,6 +264,8 @@ namespace FleetManager.ViewModels
         public ICommand ShowFeaturesCommand { get; }
         public ICommand OpenGlobalSearchCommand { get; }
         public ICommand RefreshRecentActivityCommand { get; }
+        public ICommand OpenAuditLogCommand { get; }
+        public ICommand QuickBackupCommand { get; }
 
         public MainViewModel(
             AuthenticationService authService,
@@ -182,7 +274,8 @@ namespace FleetManager.ViewModels
             IApplicationNavigationService applicationNavigation,
             StatisticsService statisticsService,
             FleetActivityNotifier fleetActivityNotifier,
-            DatabaseConfigurationService databaseConfiguration)
+            DatabaseConfigurationService databaseConfiguration,
+            UiPreferencesService uiPreferences)
         {
             _authService = authService;
             _serviceProvider = serviceProvider;
@@ -191,6 +284,7 @@ namespace FleetManager.ViewModels
             _statisticsService = statisticsService ?? throw new ArgumentNullException(nameof(statisticsService));
             _fleetActivityNotifier = fleetActivityNotifier ?? throw new ArgumentNullException(nameof(fleetActivityNotifier));
             _databaseConfiguration = databaseConfiguration ?? throw new ArgumentNullException(nameof(databaseConfiguration));
+            _uiPreferences = uiPreferences ?? throw new ArgumentNullException(nameof(uiPreferences));
             _notificationPersistence.AppNotificationsChanged += OnAppNotificationsChanged;
             _fleetActivityNotifier.FleetActivityChanged += OnFleetActivityChanged;
 
@@ -222,6 +316,8 @@ namespace FleetManager.ViewModels
             ShowFeaturesCommand = new RelayCommand(param => ShowFeatures());
             OpenGlobalSearchCommand = new RelayCommand(_ => OpenGlobalSearch());
             RefreshRecentActivityCommand = new RelayCommand(_ => _ = LoadRecentActivityAsync());
+            OpenAuditLogCommand = new RelayCommand(_ => OpenAuditLogFromShell());
+            QuickBackupCommand = new AsyncRelayCommand(_ => QuickBackupAsync());
 
             // Initialisation des informations utilisateur
             InitializeUserInfo();
@@ -231,6 +327,7 @@ namespace FleetManager.ViewModels
 
             // Charger le badge notifications au démarrage
             _ = RefreshNotificationBadgeAsync();
+            _ = RefreshNavBadgesAsync();
         }
 
         private void OnAppNotificationsChanged()
@@ -259,14 +356,16 @@ namespace FleetManager.ViewModels
                 return;
             }
 
-            if (dispatcher.CheckAccess())
+            void RefreshAll()
             {
                 _ = LoadRecentActivityAsync();
+                _ = RefreshNavBadgesAsync();
             }
+
+            if (dispatcher.CheckAccess())
+                RefreshAll();
             else
-            {
-                dispatcher.BeginInvoke(new Action(() => _ = LoadRecentActivityAsync()));
-            }
+                dispatcher.BeginInvoke(new Action(RefreshAll));
         }
 
         public void Dispose()
@@ -287,6 +386,7 @@ namespace FleetManager.ViewModels
                     IsAdmin = currentUser.Role == "Admin" || currentUser.Role == "SuperAdmin";
                     IsSuperAdmin = currentUser.Role == "SuperAdmin";
                     OnPropertyChanged(nameof(IsAdminOrSuperAdmin));
+                    RecomputeUserInitials();
 
                     System.Diagnostics.Debug.WriteLine($"Utilisateur connecté: {CurrentUserName} ({CurrentUserRole}) - Admin: {IsAdmin} - SuperAdmin: {IsSuperAdmin}");
                 }
@@ -297,6 +397,7 @@ namespace FleetManager.ViewModels
                     CurrentUserRole = "Non connecté";
                     IsAdmin = false;
                     IsSuperAdmin = false;
+                    RecomputeUserInitials();
                 }
             }
             catch (Exception ex)
@@ -371,6 +472,11 @@ namespace FleetManager.ViewModels
                         break;
 
                     case "StatisticsView":
+                        if (!_uiPreferences.AdvancedUiMode)
+                        {
+                            Navigate("DashboardView");
+                            return;
+                        }
                         if (_serviceProvider != null)
                         {
                             var statisticsViewModel = _serviceProvider.GetRequiredService<StatisticsViewModel>();
@@ -437,6 +543,79 @@ namespace FleetManager.ViewModels
             finally
             {
                 _ = LoadRecentActivityAsync();
+                _ = RefreshNavBadgesAsync();
+            }
+        }
+
+        private void RecomputeUserInitials()
+        {
+            var n = (CurrentUserName ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(n))
+            {
+                UserInitials = "?";
+                OnPropertyChanged(nameof(UserInitials));
+                return;
+            }
+
+            var parts = n.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+                UserInitials = (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpperInvariant();
+            else
+                UserInitials = n.Length >= 2 ? n.Substring(0, 2).ToUpperInvariant() : n.ToUpperInvariant();
+            OnPropertyChanged(nameof(UserInitials));
+        }
+
+        private void OpenAuditLogFromShell()
+        {
+            try
+            {
+                if (_serviceProvider == null) return;
+                var vm = _serviceProvider.GetRequiredService<AuditLogViewModel>();
+                var w = new AuditLogWindow(vm);
+                DialogOwnerHelper.SetDialogOwner(w);
+                w.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Journal d'audit", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task QuickBackupAsync()
+        {
+            try
+            {
+                if (_serviceProvider == null) return;
+                var desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                var folder = Path.Combine(desktop, "FleetManagerBackup");
+                var backup = _serviceProvider.GetRequiredService<BackupService>();
+                var (okDb, msgDb) = await backup.BackupSqliteToFolderAsync(folder);
+                var (okCsv, msgCsv) = await backup.ExportVehiclesCsvToFolderAsync(folder);
+                MessageBox.Show(
+                    okDb || okCsv ? $"{msgDb}\n{msgCsv}" : "Échec sauvegarde.",
+                    "Sauvegarde",
+                    MessageBoxButton.OK,
+                    okDb || okCsv ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur sauvegarde:\n{ex.Message}", "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task RefreshNavBadgesAsync()
+        {
+            try
+            {
+                if (_serviceProvider == null) return;
+                var stats = _serviceProvider.GetRequiredService<StatisticsService>();
+                var (fuel, maint) = await stats.GetNavBadgeCountsAsync();
+                FuelNavBadgeCount = fuel;
+                MaintenanceNavBadgeCount = maint;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Badges nav: {ex.Message}");
             }
         }
 

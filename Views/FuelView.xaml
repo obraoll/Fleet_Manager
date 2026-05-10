@@ -6,7 +6,9 @@
              xmlns:helpers="clr-namespace:FleetManager.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900"
-             Background="{StaticResource BackgroundBrush}">
+             Background="{StaticResource BackgroundBrush}"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
@@ -75,7 +77,7 @@
                                         MaxHeight="200"
                                         MinWidth="{TemplateBinding ActualWidth}">
                                     <Border.Effect>
-                                        <DropShadowEffect Color="#1E293B" Opacity="0.1" BlurRadius="20"/>
+                                        <StaticResource ResourceKey="FleetDropShadowPopup"/>
                                     </Border.Effect>
                                     <ScrollViewer>
                                         <StackPanel IsItemsHost="True"/>
@@ -90,8 +92,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24">
-            <!-- EN-TÊTE Dashboard Style -->
+        <StackPanel Margin="24,20,24,32">
             <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -99,111 +100,64 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Carburant" 
-                              FontFamily="Inter, Segoe UI"
-                              FontSize="28" 
-                              FontWeight="Bold" 
-                              Foreground="{StaticResource TextPrimaryBrush}" 
-                              Margin="0,0,0,6"/>
-                    <TextBlock Text="Suivez les pleins de carburant de votre flotte" 
-                              FontSize="14" 
-                              Foreground="{StaticResource TextSubtleBrush}"/>
+                    <TextBlock Text="Carburant" Style="{StaticResource FleetPremiumPageTitle}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Suivez les pleins de carburant de votre flotte" Style="{StaticResource FleetPremiumPageSubtitle}"/>
+                    <TextBlock Text="{Binding FuelListSummary}"
+                               FontSize="13"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Margin="0,6,0,0"
+                               TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Border Background="Transparent"
+                    <Border Background="{StaticResource SurfaceBrush}"
                            BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
-                           CornerRadius="8"
-                           Padding="12,8"
+                           CornerRadius="12"
+                           Padding="0"
                            Height="40"
-                           Margin="0,0,12,0"
+                           Margin="0,0,10,0"
                            Cursor="Hand">
-                        <Button Background="Transparent"
-                               BorderThickness="0"
+                        <Button Style="{StaticResource FleetFlatButton}"
                                Foreground="{StaticResource TextSecondaryBrush}"
-                               FontSize="14"
-                               Padding="0"
-                               Content="🔄 Actualiser"
+                               FontSize="13" FontWeight="SemiBold"
+                               Padding="14,0"
+                               Content="Actualiser"
                                Command="{Binding LoadDataCommand}"
                                Cursor="Hand"/>
                     </Border>
-                    <Border Background="{StaticResource PrimaryBrush}"
-                           CornerRadius="8"
-                           Padding="12,8"
+                    <Border Background="{StaticResource SurfaceBrush}"
+                           BorderBrush="{StaticResource FleetChromeBorderBrush}"
+                           BorderThickness="1"
+                           CornerRadius="12"
+                           Padding="0"
+                           Height="40"
+                           Margin="0,0,10,0"
+                           Cursor="Hand">
+                        <Button Style="{StaticResource FleetFlatButton}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               FontSize="13" FontWeight="SemiBold"
+                               Padding="14,0"
+                               Content="Importer CSV"
+                               Command="{Binding ImportFuelCsvCommand}"
+                               ToolTip="Fichier .csv avec séparateur ; — colonnes : Immatriculation, Date du plein, Kilométrage, Litres, Prix au litre, Type carburant, Plein complet, Station, Mode paiement, Notes. Les immatriculations doivent exister dans Véhicules."
+                               Cursor="Hand"/>
+                    </Border>
+                    <Border Background="{StaticResource FleetPrimaryGradientBrush}"
+                           CornerRadius="12"
+                           Padding="0"
                            Height="40"
                            Cursor="Hand">
-                        <Button Background="Transparent"
-                               BorderThickness="0"
-                               Foreground="{StaticResource TextOnPrimaryBrush}"
-                               FontSize="14"
-                               FontWeight="Medium"
-                               Padding="0"
-                               Content="⛽ Nouveau Plein"
+                        <Button Style="{StaticResource FleetFlatPrimaryButton}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Padding="14,0"
+                               Content="Nouveau plein"
                                Command="{Binding AddFuelRecordCommand}"
                                Cursor="Hand"/>
                     </Border>
                 </StackPanel>
             </Grid>
-
-            <!-- PRIX DU CARBURANT (API) -->
-            <Border Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource FleetChromeBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="16"
-                    Margin="0,0,0,20">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Prix carburant (API)"
-                                       FontSize="16"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource TextPrimaryBrush}"
-                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="Récupération du prix via l'API publique et sauvegarde locale."
-                                       FontSize="12"
-                                       Foreground="{StaticResource TextSubtleBrush}"
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
-                        <Border Grid.Column="1"
-                                Background="{StaticResource BackgroundBrush}"
-                                BorderBrush="{StaticResource FleetChromeBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Height="40"
-                                Padding="10,0"
-                                Margin="12,0,0,0">
-                            <Button Background="Transparent"
-                                    BorderThickness="0"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
-                                    FontSize="13"
-                                    FontWeight="Medium"
-                                    Padding="0"
-                                    Content="🔄 Actualiser"
-                                    Command="{Binding GetFuelPriceCommand}"
-                                    Cursor="Hand"/>
-                        </Border>
-                    </Grid>
-
-                    <TextBlock Text="Résultat:" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <Border Background="{StaticResource SuccessLightBrush}" BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,8">
-                        <TextBlock Text="{Binding FuelPriceHighlight}" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" FontSize="14"/>
-                    </Border>
-                    <Border Background="{StaticResource BackgroundBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" MinHeight="60">
-                        <ScrollViewer>
-                            <TextBlock Text="{Binding FuelPriceResult}" TextWrapping="Wrap"/>
-                        </ScrollViewer>
-                    </Border>
-
-                    <TextBlock Text="Fichier JSON:" FontWeight="Bold" Margin="0,10,0,6"/>
-                    <TextBlock Text="{Binding JsonFilePath}" Foreground="{StaticResource PrimaryBrush}" TextWrapping="Wrap"/>
-                </StackPanel>
-            </Border>
 
             <!-- BARRE DE FILTRES -->
             <Border Background="{StaticResource SurfaceBrush}" 
@@ -213,7 +167,7 @@
                    Padding="16" 
                    Margin="0,0,0,20">
                 <Border.Effect>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
+                    <StaticResource ResourceKey="FleetDropShadowCard"/>
                 </Border.Effect>
                 <WrapPanel Orientation="Horizontal">
                     <!-- Recherche -->
@@ -272,8 +226,42 @@
                 </WrapPanel>
             </Border>
 
-            <!-- LISTE DES PLEINS DE CARBURANT -->
-            <ItemsControl ItemsSource="{Binding FuelRecords}">
+            <!-- APERÇU DES PLEINS -->
+            <TextBlock Text="Aperçu des pleins"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimaryBrush}"
+                       Margin="0,0,0,10"/>
+
+            <Border MinHeight="120"
+                    Background="{StaticResource SurfaceContainerLowBrush}"
+                    BorderBrush="{StaticResource FleetChromeBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasFuelRecords}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="Aucun plein ne correspond aux filtres (ou aucun plein n’est encore enregistré). Utilisez « Nouveau plein » pour ajouter un relevé."
+                           TextWrapping="Wrap"
+                           FontSize="14"
+                           Foreground="{StaticResource TextSubtleBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"/>
+            </Border>
+
+            <!-- LISTE DES PLEINS DE CARBURANT (MinHeight pour éviter une zone « blanche » sans hauteur quand la liste est vide) -->
+            <Border MinHeight="100">
+                <ItemsControl ItemsSource="{Binding FuelRecords}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Background="{StaticResource SurfaceBrush}" 
@@ -284,7 +272,7 @@
                                Margin="0,0,0,12"
                                Cursor="Hand">
                             <Border.Effect>
-                                <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
+                                <StaticResource ResourceKey="FleetDropShadowCard"/>
                             </Border.Effect>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -325,7 +313,7 @@
 
                                     <!-- Véhicule et Date -->
                                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                        <TextBlock Text="{Binding Vehicle.RegistrationNumber}" 
+                                        <TextBlock Text="{Binding Vehicle.RegistrationNumber, FallbackValue='—', TargetNullValue='—'}" 
                                                    FontSize="20" 
                                                    FontWeight="Bold" 
                                                    Foreground="{StaticResource TextPrimaryBrush}"
@@ -444,8 +432,106 @@
                             </Grid>
                         </Border>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- Prix API : repliable pour ne pas masquer l’aperçu des pleins -->
+            <Expander Margin="0,8,0,0"
+                      IsExpanded="False"
+                      Background="Transparent">
+                <Expander.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Prix de référence (API gouv) — "
+                                   Foreground="{StaticResource TextSubtleBrush}"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding FuelPriceSummaryCompact}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Expander.Header>
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16"
+                        Margin="0,8,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Instantané v2 (un point de vente). Les prix sont dans gazole_prix, e10_prix, etc."
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSubtleBrush}"
+                                       TextWrapping="Wrap"/>
+                            <Border Grid.Column="1"
+                                    Background="{StaticResource BackgroundBrush}"
+                                    BorderBrush="{StaticResource FleetChromeBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Height="36"
+                                    Padding="10,0"
+                                    Margin="12,0,0,0">
+                                <Button Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="{StaticResource TextSecondaryBrush}"
+                                        FontSize="13"
+                                        FontWeight="Medium"
+                                        Padding="0"
+                                        Content="Actualiser l’API"
+                                        Command="{Binding GetFuelPriceCommand}"
+                                        Cursor="Hand"/>
+                            </Border>
+                        </Grid>
+
+                        <Border Padding="10,6" Margin="0,0,0,8" CornerRadius="8" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource SuccessLightBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FuelPriceBannerIsWarning}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource WarningLightBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Text="{Binding FuelPriceHighlight}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FuelPriceBannerIsWarning}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+
+                        <Border Background="{StaticResource BackgroundBrush}"
+                                BorderBrush="{StaticResource FleetChromeBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12"
+                                MaxHeight="160">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding FuelPriceResult}" TextWrapping="Wrap" FontSize="13"/>
+                            </ScrollViewer>
+                        </Border>
+
+                        <TextBlock Text="Fichier local" FontWeight="SemiBold" Margin="0,12,0,4" FontSize="12"/>
+                        <TextBlock Text="{Binding JsonFilePath}" Foreground="{StaticResource PrimaryBrush}" TextWrapping="Wrap" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+            </Expander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

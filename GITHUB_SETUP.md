@@ -1,6 +1,7 @@
 # Instructions pour publier sur GitHub
+,n  vggnk,;l24
 
-## ✅ Ce qui a été fait
+## ✅vg Ce qui a été fait
 
 1. ✅ Dépôt Git initialisé
 2. ✅ Fichier `.gitignore` configuré (ignore `appsettings.json` et fichiers sensibles)

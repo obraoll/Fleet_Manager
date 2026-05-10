@@ -15,6 +15,7 @@ design/
 ├── DESIGN_RUNTIME.md                   # Rendu réel à l’écran (thèmes fusionnés, FleetStream)
 ├── DESIGN_SYSTEM_COMPLETE.md           # Système de design complet (couleurs, typographie, composants)
 ├── INTERACTIONS_ANIMATIONS.md          # Spécifications des interactions et animations
+├── references/                         # Maquettes de référence (ex. dashboard premium HTML)
 ├── css/
 │   └── style.css                      # Feuille de style CSS globale (mise à jour avec nouvelle palette)
 ├── login.html                          # Maquette écran de connexion

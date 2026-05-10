@@ -22,6 +22,11 @@
     <NoWarn>$(NoWarn);CS8618;CS8604;CS8603;CS8602;CS8601;CS8600;CS8892</NoWarn>
   </PropertyGroup>
 
+  <!-- Debug : UseAppHost=false → pas de copie apphost → FleetManager.exe à chaque build ; dotnet run exécute le .dll (moins de MSB3021 sur l’exe). Release : exe autonome. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Entity Framework Core pour MySQL -->
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc3.3" />
@@ -63,6 +68,10 @@
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Fonts\Sen-Variable.ttf" />
   </ItemGroup>
 
   <ItemGroup>

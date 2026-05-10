@@ -484,11 +484,8 @@ namespace FleetManager.ViewModels
             try
             {
                 var vm = App.ServiceProvider.GetRequiredService<AuditLogViewModel>();
-                var w = new AuditLogWindow(vm)
-                {
-                    Owner = Application.Current.MainWindow,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
+                var w = new AuditLogWindow(vm);
+                FleetManager.Helpers.DialogOwnerHelper.SetDialogOwner(w);
                 w.ShowDialog();
             }
             catch (Exception ex)

@@ -1,8 +1,6 @@
 <Window x:Class="FleetManager.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="clr-namespace:FleetManager.Views"
-        xmlns:viewmodels="clr-namespace:FleetManager.ViewModels"
         xmlns:helpers="clr-namespace:FleetManager.Helpers"
         Title="Fleet Manager"
         Height="900"
@@ -20,46 +18,8 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <helpers:RelativeTimeConverter x:Key="RelativeTimeConverter"/>
         <helpers:InvertedBoolToVisibilityConverter x:Key="InvertedBoolVis"/>
-
-        <!-- Bouton nav latéral FleetStream -->
-        <Style x:Key="FleetNavButton" TargetType="Button">
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Margin" Value="12,3,12,3"/>
-            <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="NavBd"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="12"
-                                Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="0" ShadowDepth="0" Opacity="0"/>
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}"
-                                              TextElement.FontWeight="{TemplateBinding FontWeight}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <!-- Survol léger sans rectangle blanc ni écraser la couleur d’item actif -->
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="NavBd" Property="Opacity" Value="0.92"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="NavBd" Property="Opacity" Value="0.85"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <helpers:CountToVisibilityConverter x:Key="CountToVisibility"/>
+        <helpers:StringEqualsToVisibilityConverter x:Key="StringEqualsToVisibility"/>
     </Window.Resources>
 
     <Grid>
@@ -72,11 +32,12 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="256"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="268" MinWidth="240" MaxWidth="320"/>
             </Grid.ColumnDefinitions>
 
-        <!-- ===== Sidebar FleetStream ===== -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+        <!-- Sidebar SaaS premium -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -84,289 +45,375 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Margin="16,20,16,8">
-                    <StackPanel Orientation="Horizontal" Margin="4,0,0,16">
-                        <Border Width="40" Height="40" CornerRadius="12">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#00488d" Offset="0"/>
-                                    <GradientStop Color="#005fb8" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock Text="🚀" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Grid.Row="0" Margin="16,18,16,10">
+                    <StackPanel Orientation="Horizontal" Margin="2,0,0,14">
+                        <Border Style="{StaticResource FleetLogoMarkBorder}">
+                            <TextBlock Text="FM" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextOnPrimaryBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="FleetStream" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
-                            <TextBlock Text="PRÉCISION AVIATEUR" FontSize="9" FontWeight="Bold" Foreground="{StaticResource FleetTextCaptionBrush}"/>
+                            <TextBlock Text="Fleet Manager" FontSize="17" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                            <TextBlock Text="{Binding StatusVersionLine}" FontSize="10" Foreground="{StaticResource FleetTextCaptionBrush}"/>
                         </StackPanel>
                     </StackPanel>
-                    <TextBlock Text="MENU" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource FleetTextCaptionBrush}" Margin="12,0,0,8"/>
                 </StackPanel>
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <Button Command="{Binding NavigateToDashboardCommand}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource FleetNavButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentRoute}" Value="DashboardView">
-                                            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
-                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📊" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                        <TextBlock Text="PRINCIPAL" Style="{StaticResource FleetPremiumNavSectionLabel}"/>
 
-                        <Button Command="{Binding NavigateToVehiclesCommand}"
-                                Style="{StaticResource FleetNavButton}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🚙" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                        <DockPanel LastChildFill="True" Margin="0,0,0,0">
+                            <Border DockPanel.Dock="Left" Width="3" CornerRadius="1" Background="{StaticResource PrimaryBrush}"
+                                    Margin="12,6,0,6" VerticalAlignment="Stretch"
+                                    Visibility="{Binding CurrentRoute, Converter={StaticResource StringEqualsToVisibility}, ConverterParameter=DashboardView}"/>
+                            <Button Command="{Binding NavigateToDashboardCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentRoute}" Value="DashboardView">
+                                                <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </DockPanel>
+
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Left" Width="3" CornerRadius="1" Background="{StaticResource PrimaryBrush}"
+                                    Margin="12,6,0,6" VerticalAlignment="Stretch"
+                                    Visibility="{Binding CurrentRoute, Converter={StaticResource StringEqualsToVisibility}, ConverterParameter=VehiclesView}"/>
+                            <Button Command="{Binding NavigateToVehiclesCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentRoute}" Value="VehiclesView">
+                                                <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
                                 <TextBlock Text="Véhicules" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            </Button>
+                        </DockPanel>
 
-                        <Button Command="{Binding NavigateToFuelCommand}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource FleetNavButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentRoute}" Value="FuelView">
-                                            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
-                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⛽" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Carburant" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Left" Width="3" CornerRadius="1" Background="{StaticResource PrimaryBrush}"
+                                    Margin="12,6,0,6" VerticalAlignment="Stretch"
+                                    Visibility="{Binding CurrentRoute, Converter={StaticResource StringEqualsToVisibility}, ConverterParameter=FuelView}"/>
+                            <Button Command="{Binding NavigateToFuelCommand}"
+                                    ToolTip="Le chiffre orange = nombre d’alertes « consommation élevée » (comme sur le tableau de bord).">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentRoute}" Value="FuelView">
+                                                <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Carburant" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                    <Border Grid.Column="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border" BasedOn="{StaticResource FleetPremiumNavBadge}">
+                                                <Setter Property="Background" Value="{StaticResource FleetNavBadgeWarnBgBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding FuelNavBadgeCount}" Value="0">
+                                                        <Setter Property="Background" Value="{StaticResource SurfaceContainerHighBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock FontSize="10" FontWeight="SemiBold" Text="{Binding FuelNavBadgeCount}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource FleetNavBadgeWarnFgBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding FuelNavBadgeCount}" Value="0">
+                                                            <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </DockPanel>
 
-                        <Button Command="{Binding NavigateToMaintenanceCommand}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource FleetNavButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentRoute}" Value="MaintenanceView">
-                                            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
-                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🔧" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Maintenance" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Left" Width="3" CornerRadius="1" Background="{StaticResource PrimaryBrush}"
+                                    Margin="12,6,0,6" VerticalAlignment="Stretch"
+                                    Visibility="{Binding CurrentRoute, Converter={StaticResource StringEqualsToVisibility}, ConverterParameter=MaintenanceView}"/>
+                            <Button Command="{Binding NavigateToMaintenanceCommand}"
+                                    ToolTip="Le chiffre = nombre de véhicules avec entretien à prévoir sous 30 jours (échéance).">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentRoute}" Value="MaintenanceView">
+                                                <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Entretien" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                    <Border Grid.Column="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border" BasedOn="{StaticResource FleetPremiumNavBadge}">
+                                                <Setter Property="Background" Value="{StaticResource FleetNavBadgeDangerBgBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding MaintenanceNavBadgeCount}" Value="0">
+                                                        <Setter Property="Background" Value="{StaticResource SurfaceContainerHighBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock FontSize="10" FontWeight="SemiBold" Text="{Binding MaintenanceNavBadgeCount}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource FleetNavBadgeDangerFgBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding MaintenanceNavBadgeCount}" Value="0">
+                                                            <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </DockPanel>
 
-                        <Button Command="{Binding NavigateToStatisticsCommand}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource FleetNavButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentRoute}" Value="StatisticsView">
-                                            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
-                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📈" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                        <DockPanel LastChildFill="True"
+                                   Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}">
+                            <Border DockPanel.Dock="Left" Width="3" CornerRadius="1" Background="{StaticResource PrimaryBrush}"
+                                    Margin="12,6,0,6" VerticalAlignment="Stretch"
+                                    Visibility="{Binding CurrentRoute, Converter={StaticResource StringEqualsToVisibility}, ConverterParameter=StatisticsView}"/>
+                            <Button Command="{Binding NavigateToStatisticsCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentRoute}" Value="StatisticsView">
+                                                <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
                                 <TextBlock Text="Statistiques" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            </Button>
+                        </DockPanel>
 
-                        <Button Command="{Binding NavigateToUsersCommand}"
-                                Visibility="{Binding IsAdminOrSuperAdmin, Converter={StaticResource BoolToVisibility}}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource FleetNavButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentRoute}" Value="UsersView">
-                                            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
-                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
-                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="👥" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="ADMINISTRATION" Style="{StaticResource FleetPremiumNavSectionLabel}"
+                                   Visibility="{Binding IsAdminOrSuperAdmin, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Left" Width="3" CornerRadius="1" Background="{StaticResource PrimaryBrush}"
+                                    Margin="12,6,0,6" VerticalAlignment="Stretch"
+                                    Visibility="{Binding CurrentRoute, Converter={StaticResource StringEqualsToVisibility}, ConverterParameter=UsersView}"/>
+                            <Button Command="{Binding NavigateToUsersCommand}"
+                                    Visibility="{Binding IsAdminOrSuperAdmin, Converter={StaticResource BoolToVisibility}}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentRoute}" Value="UsersView">
+                                                <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
                                 <TextBlock Text="Utilisateurs" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            </Button>
+                        </DockPanel>
+
+                        <DockPanel LastChildFill="True"
+                                   Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}">
+                            <Button Command="{Binding ShowFeaturesCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}"/>
+                                </Button.Style>
+                                <TextBlock Text="Fonctionnalités" VerticalAlignment="Center"/>
+                            </Button>
+                        </DockPanel>
+
+                        <TextBlock Text="OUTILS" Style="{StaticResource FleetPremiumNavSectionLabel}"
+                                   Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <DockPanel LastChildFill="True"
+                                   Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}">
+                            <Button Command="{Binding OpenAuditLogCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}"/>
+                                </Button.Style>
+                                <TextBlock Text="Journal d'audit" VerticalAlignment="Center"/>
+                            </Button>
+                        </DockPanel>
+
+                        <DockPanel LastChildFill="True"
+                                   Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}">
+                            <Button Command="{Binding QuickBackupCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource FleetPremiumNavButton}"/>
+                                </Button.Style>
+                                <TextBlock Text="Sauvegarde" VerticalAlignment="Center"/>
+                            </Button>
+                        </DockPanel>
                     </StackPanel>
                 </ScrollViewer>
 
-                <StackPanel Grid.Row="2" Margin="12,8,12,16">
-                    <Button Content="+ Outils intégrés"
-                            Command="{Binding ShowFeaturesCommand}"
-                            Height="48"
-                            Margin="0,0,0,12"
-                            Foreground="{StaticResource TextOnPrimaryBrush}"
-                            FontWeight="SemiBold"
-                            FontSize="14"
-                            BorderThickness="0"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="12" Padding="16,0">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#00488d" Offset="0"/>
-                                            <GradientStop Color="#005fb8" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-
-                    <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="14">
-                        <StackPanel>
-                            <TextBlock Text="SESSION" FontSize="9" FontWeight="Bold" Foreground="{StaticResource FleetTextCaptionBrush}" Margin="0,0,0,6"/>
-                            <TextBlock Text="{Binding CurrentUserName}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="14"/>
-                            <TextBlock Text="{Binding CurrentUserRole}" Foreground="{StaticResource TextSubtleBrush}" FontSize="12" Margin="0,2,0,10"/>
-                            <Button Content="Déconnexion"
-                                    Command="{Binding LogoutCommand}"
-                                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
-                                    Height="36"
-                                    Foreground="{StaticResource TextOnPrimaryBrush}"
-                                    FontWeight="Medium"
-                                    BorderThickness="0"
-                                    Cursor="Hand"
-                                    FocusVisualStyle="{x:Null}">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{StaticResource DangerBrush}" CornerRadius="10">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+                <Border Grid.Row="2" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,1,0,0" Padding="16,14,16,16" Margin="0,4,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding DatabaseStatusShortLine}" FontSize="11" Foreground="{StaticResource TextSubtleBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                    </Border>
-                </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource PrimaryLightBrush}">
+                                <TextBlock Text="{Binding UserInitials}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CurrentUserName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding CurrentUserRole}" FontSize="11" Foreground="{StaticResource TextSubtleBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <CheckBox Margin="0,10,0,0"
+                                  IsChecked="{Binding AdvancedUiMode, Mode=TwoWay}"
+                                  Foreground="{StaticResource TextSecondaryBrush}"
+                                  FontSize="12"
+                                  Content="Interface avancée"
+                                  ToolTip="Affiche statistiques détaillées, export rapide, journal d’audit, sauvegarde et catalogue des fonctionnalités."/>
+                        <Button Content="Déconnexion"
+                                Command="{Binding LogoutCommand}"
+                                CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                                Margin="0,12,0,0" Height="36"
+                                Foreground="{StaticResource TextOnPrimaryBrush}" FontWeight="Medium"
+                                BorderThickness="0" Cursor="Hand" FocusVisualStyle="{x:Null}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{StaticResource DangerBrush}" CornerRadius="10" Padding="12,0">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 
-        <!-- ===== Zone centrale ===== -->
+        <!-- Zone centrale -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="64"/>
+                <RowDefinition Height="56"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="{StaticResource FleetHeaderGlassBrush}">
-                <Border.BorderBrush>
-                    <SolidColorBrush Color="#e2e8f0" Opacity="0.6"/>
-                </Border.BorderBrush>
-                <Border.BorderThickness>0,0,0,1</Border.BorderThickness>
-                <Grid Margin="20,0,24,0">
+            <Border Grid.Row="0" Background="{StaticResource FleetHeaderGlassBrush}"
+                    BorderBrush="{StaticResource FleetTopBarBorderBrush}" BorderThickness="0,0,0,1">
+                <Grid Margin="20,0,24,0" VerticalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Stretch" MinHeight="44" MinWidth="320" Margin="0,0,16,0"
-                            Background="{StaticResource SurfaceBrush}" CornerRadius="12" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1">
-                        <Grid MinHeight="42">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="🔍" FontSize="15" Foreground="{StaticResource FleetTextCaptionBrush}" VerticalAlignment="Center" Margin="14,0,8,0" IsHitTestVisible="False"/>
-                            <Grid Grid.Column="1" VerticalAlignment="Stretch">
-                                <TextBlock Text="Rechercher véhicules, immatriculations, alertes…"
-                                           FontSize="13" Foreground="{StaticResource FleetTextCaptionBrush}" VerticalAlignment="Center" IsHitTestVisible="False"
-                                           TextTrimming="CharacterEllipsis"
-                                           Visibility="{Binding SearchText, Converter={StaticResource StringToVisibility}, ConverterParameter=Inverse}"/>
-                                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         Padding="0,11,4,11"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         FontSize="13"
-                                         VerticalContentAlignment="Center"
-                                         Foreground="{StaticResource TextPrimaryBrush}"/>
-                            </Grid>
-                            <Border Grid.Column="2" Height="36" VerticalAlignment="Center" Margin="0,0,14,0" CornerRadius="10" Background="Transparent">
-                                <Button Style="{StaticResource FleetFlatButton}"
-                                        Command="{Binding OpenGlobalSearchCommand}"
-                                        Content="🔎 Recherche"
-                                        Padding="10,0"
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="{StaticResource FleetTextCaptionBrush}"/>
-                            </Border>
-                        </Grid>
-                    </Border>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource FleetFlatButton}" Width="40" Height="40" Cursor="Hand"
-                                Command="{Binding ShowNotificationsCommand}" ToolTip="Notifications">
-                            <Grid>
-                                <TextBlock Text="🔔" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Ellipse Width="7" Height="7" Fill="{StaticResource DangerBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0"
-                                         Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}"/>
-                            </Grid>
-                        </Button>
-                        <Rectangle Width="1" Height="24" Fill="{StaticResource FleetChromeBorderBrush}" Margin="4,0,16,0"/>
-
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                            <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource PrimaryLightBrush}">
-                                <TextBlock Text="👤" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding CurrentUserName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{Binding CurrentUserRole}" FontSize="10" Foreground="{StaticResource TextSubtleBrush}" FontWeight="SemiBold"/>
-                            </StackPanel>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Orientation="Horizontal">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CurrentPageTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{Binding ShellSubtitle}" FontSize="12" Foreground="{StaticResource FleetTextCaptionBrush}" Margin="0,2,0,0"/>
                         </StackPanel>
+                        <Rectangle Width="1" Height="22" Fill="{StaticResource FleetChromeBorderBrush}" Margin="16,0,16,0" VerticalAlignment="Center"/>
+                        <Border VerticalAlignment="Center" Height="38" Background="{StaticResource SurfaceBrush}" CornerRadius="10"
+                                BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" SnapsToDevicePixels="True">
+                            <Button Style="{StaticResource FleetFlatButton}"
+                                    Command="{Binding OpenGlobalSearchCommand}"
+                                    Content="Recherche (Ctrl+K)"
+                                    ToolTip="Recherche avancée"
+                                    Padding="12,0,14,0" FontSize="12" FontWeight="SemiBold"
+                                    Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Stretch"
+                                    VerticalContentAlignment="Center" Cursor="Hand"
+                                    AutomationProperties.Name="Recherche avancée"/>
+                        </Border>
+                    </StackPanel>
 
-                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="0" Margin="0,0,8,0">
-                            <Button Content="Fonctionnalités"
-                                    Command="{Binding ShowFeaturesCommand}"
-                                    Padding="16,10" Cursor="Hand" FontSize="13" FontWeight="SemiBold"
-                                    Foreground="{StaticResource PrimaryBrush}"
-                                    Style="{StaticResource FleetFlatButton}"
-                                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Border Width="40" Height="40" CornerRadius="10" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1"
+                                Background="{StaticResource DangerLightBrush}" SnapsToDevicePixels="True">
+                            <Button Style="{StaticResource FleetFlatButton}" Command="{Binding ShowNotificationsCommand}"
+                                    ToolTip="Notifications" AutomationProperties.Name="Notifications" Padding="0" Cursor="Hand">
+                                <Grid Width="40" Height="40">
+                                    <TextBlock Text="🔔" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border CornerRadius="8" Padding="3,1" MinWidth="16" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
+                                            Background="{StaticResource DangerBrush}"
+                                            Visibility="{Binding NotificationCount, Converter={StaticResource CountToVisibility}}">
+                                        <TextBlock Text="{Binding NotificationCount}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextOnPrimaryBrush}" HorizontalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </Border>
+                        <Rectangle Width="1" Height="24" Fill="{StaticResource FleetChromeBorderBrush}" Margin="12,0,14,0" VerticalAlignment="Center"/>
+
+                        <Border x:Name="ExportMenuAnchor" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Height="38" Margin="0,0,8,0" SnapsToDevicePixels="True"
+                                Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}">
+                            <Button Content="Exporter" Style="{StaticResource FleetFlatButton}" Padding="12,0" Cursor="Hand" FontSize="12" FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextPrimaryBrush}" Command="{Binding ExportCommand}"
+                                    CommandParameter="{Binding ElementName=ExportMenuAnchor}" VerticalAlignment="Stretch" VerticalContentAlignment="Center"/>
                         </Border>
 
-                        <Border Background="{StaticResource PrimaryBrush}" CornerRadius="10" Padding="0" Height="40" x:Name="ExportButtonBorder">
-                            <Button Content="Export ▾"
-                                    Style="{StaticResource FleetFlatPrimaryButton}"
-                                    Padding="16,0"
-                                    FontSize="13"
-                                    Cursor="Hand"
-                                    Command="{Binding ExportCommand}"
-                                    CommandParameter="{Binding ElementName=ExportButtonBorder}"
-                                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Height="38" Margin="0,0,8,0" SnapsToDevicePixels="True"
+                                Visibility="{Binding AdvancedUiMode, Converter={StaticResource BoolToVisibility}}">
+                            <Button Content="Fonctionnalités" Command="{Binding ShowFeaturesCommand}" Style="{StaticResource FleetFlatButton}"
+                                    Padding="12,0" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" Cursor="Hand"
+                                    VerticalAlignment="Stretch" VerticalContentAlignment="Center"/>
+                        </Border>
+
+                        <Border Background="{StaticResource FleetPrimaryGradientBrush}" CornerRadius="10" Height="38" SnapsToDevicePixels="True">
+                            <Button Content="+ Véhicule" Command="{Binding NavigateToVehiclesCommand}" Style="{StaticResource FleetFlatPrimaryButton}"
+                                    Padding="14,0" FontSize="12" FontWeight="SemiBold" Cursor="Hand"
+                                    ToolTip="Ouvrir la liste des véhicules" VerticalAlignment="Stretch" VerticalContentAlignment="Center"/>
                         </Border>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <Border Grid.Row="1" Background="{StaticResource BackgroundBrush}">
-                <ContentControl Content="{Binding CurrentView}" Margin="0"/>
+                <ContentControl Content="{Binding CurrentView}"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"/>
             </Border>
         </Grid>
 
-        <!-- ===== Activité récente ===== -->
-        <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}">
-            <Border.BorderBrush>
-                <SolidColorBrush Color="#e2e8f0" Opacity="0.5"/>
-            </Border.BorderBrush>
-            <Border.BorderThickness>1,0,0,0</Border.BorderThickness>
+        <!-- Panneau activité -->
+        <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource FleetPanelEdgeBrush}" BorderThickness="1,0,0,0">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
                 <StackPanel>
                     <Grid Margin="0,0,0,12">
@@ -374,9 +421,10 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Activité récente" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Content="🔄" ToolTip="Actualiser" Command="{Binding RefreshRecentActivityCommand}"
-                                Style="{StaticResource FleetFlatButton}" Padding="8" Cursor="Hand" FontSize="14"/>
+                        <TextBlock Grid.Column="0" Text="Activité récente" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="Actualiser" ToolTip="Actualiser" Command="{Binding RefreshRecentActivityCommand}"
+                                Style="{StaticResource FleetFlatButton}" Padding="8,4" Cursor="Hand" FontSize="12"
+                                AutomationProperties.Name="Actualiser l'activité récente"/>
                     </Grid>
                     <TextBlock Text="Derniers pleins et entretiens enregistrés." FontSize="12" Foreground="{StaticResource TextSubtleBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
@@ -397,7 +445,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16">
+                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Text" Value="⛽"/>
@@ -434,7 +482,6 @@
         </Border>
         </Grid>
 
-        <!-- ===== Barre d'état (version / base / santé) ===== -->
         <Border Grid.Row="1" Background="{StaticResource BorderLightBrush}" Padding="16,8" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="{Binding StatusVersionLine}" FontSize="11" Foreground="{StaticResource TextSubtleBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>

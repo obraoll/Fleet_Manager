@@ -37,7 +37,7 @@
     <!-- TYPOGRAPHIE CAREMPIRE -->
     <!-- ======================================================================================== -->
     
-    <FontFamily x:Key="PrimaryFont">Inter, Segoe UI, -apple-system, sans-serif</FontFamily>
+    <FontFamily x:Key="PrimaryFont">pack://application:,,,/FleetManager;component/Resources/Fonts/Sen-Variable.ttf#Sen, Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
     
     <!-- Tailles de Police (exactes du design) -->
     <system:Double x:Key="FontSizeXs" xmlns:system="clr-namespace:System;assembly=mscorlib">10</system:Double>

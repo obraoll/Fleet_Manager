@@ -67,7 +67,7 @@ Ces fichiers servent de **maquettes ou références** (HTML/CSS), pas de pile de
 | `DESIGN_SYSTEM_COMPLETE.md` | Système de design détaillé (inspirations, tokens, composants) |
 | `INTERACTIONS_ANIMATIONS.md` | Interactions et animations |
 | `README_DESIGN.md` | Vue d’ensemble du dossier `design/` |
-
+AAaa
 ---
-
+ 
 *Dernière mise à jour : alignée sur la stack WPF / .NET 8 et les ressources du dépôt.*

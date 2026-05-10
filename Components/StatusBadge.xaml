@@ -7,7 +7,7 @@
              d:DesignHeight="26" d:DesignWidth="100">
     <Border x:Name="BadgeBorder"
             Background="{Binding Background, RelativeSource={RelativeSource AncestorType=UserControl}}"
-            CornerRadius="4"
+            CornerRadius="12"
             Padding="8,4"
             HorizontalAlignment="Left">
         <TextBlock x:Name="BadgeText"

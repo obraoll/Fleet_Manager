@@ -74,16 +74,18 @@ namespace FleetManager.Services
             }
             catch (Exception ex)
             {
-                return (false, $"Erreur: {ex.Message}");
+                var detail = ex.InnerException?.Message;
+                return (false, string.IsNullOrEmpty(detail) ? $"Erreur: {ex.Message}" : $"Erreur: {ex.Message} ({detail})");
             }
         }
 
         private async Task CalculateConsumptionAsync(FuelRecord fuelRecord)
         {
-            var lastRecord = await _context.FuelRecords
+            // SQLite : pas de ORDER BY sur decimal côté serveur — filtrer en SQL, trier en mémoire
+            var prior = await _context.FuelRecords
                 .Where(f => f.VehicleId == fuelRecord.VehicleId && f.Mileage < fuelRecord.Mileage)
-                .OrderByDescending(f => f.Mileage)
-                .FirstOrDefaultAsync();
+                .ToListAsync();
+            var lastRecord = prior.OrderByDescending(f => f.Mileage).FirstOrDefault();
 
             if (lastRecord != null && fuelRecord.IsFullTank)
             {
@@ -91,7 +93,11 @@ namespace FleetManager.Services
                 if (distance > 0)
                 {
                     // DistanceSinceLastRefuel removed from model
-                    fuelRecord.CalculatedConsumption = (fuelRecord.LitersRefueled / distance) * 100;
+                    var raw = (fuelRecord.LitersRefueled / distance) * 100;
+                    // Colonne decimal(5,2) : éviter dépassement si écart de km très faible
+                    if (raw < 0) raw = 0;
+                    else if (raw > 999.99m) raw = 999.99m;
+                    fuelRecord.CalculatedConsumption = Math.Round(raw, 2, MidpointRounding.AwayFromZero);
                 }
             }
         }
@@ -133,7 +139,8 @@ namespace FleetManager.Services
             }
             catch (Exception ex)
             {
-                return (false, $"Erreur: {ex.Message}");
+                var detail = ex.InnerException?.Message;
+                return (false, string.IsNullOrEmpty(detail) ? $"Erreur: {ex.Message}" : $"Erreur: {ex.Message} ({detail})");
             }
         }
 

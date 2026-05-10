@@ -1,0 +1,496 @@
+Immatriculation;Date du plein;Kilométrage;Litres;Prix au litre;Type carburant;Plein complet;Station;Mode paiement;Notes
+EDGE-001-AA;03/06/2025 00:00;1815,00;43,01;1,504;Essence;Oui;BP;Virement;Plein test auto 1
+EDGE-001-AA;29/06/2025 00:00;3010,00;44,74;1,557;Diesel;Oui;Carrefour;Virement;Plein test auto 2
+EDGE-001-AA;25/07/2025 00:00;4518,00;48,33;1,835;Essence;Non;Carrefour;Virement;Plein test auto 3
+EDGE-001-AA;20/08/2025 00:00;6158,00;34,06;1,827;Essence;Oui;Esso;Essence;Plein test auto 4
+EDGE-002-AA;04/06/2025 00:00;869633,00;46,06;1,558;Essence;Oui;Leclerc;Carte pro;Plein test auto 1
+EDGE-002-AA;30/06/2025 00:00;871177,00;30,08;1,518;Diesel;Oui;Carrefour;Carte pro;Plein test auto 2
+EDGE-002-AA;26/07/2025 00:00;872240,00;39,00;1,526;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-002-AA;21/08/2025 00:00;874281,00;29,75;1,502;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-002-AA;16/09/2025 00:00;876103,00;56,05;1,719;Essence;Oui;Esso;Virement;Plein test auto 5
+EDGE-003-AA;05/06/2025 00:00;110388,00;46,71;1,898;Diesel;Oui;Esso;Virement;Plein test auto 1
+EDGE-003-AA;01/07/2025 00:00;111706,00;46,61;1,682;Essence;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-003-AA;27/07/2025 00:00;113839,00;56,95;1,605;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-003-AA;22/08/2025 00:00;115407,00;54,11;1,525;Essence;Oui;Total;Virement;Plein test auto 4
+EDGE-003-AA;17/09/2025 00:00;117202,00;46,47;1,911;Essence;Oui;Total;Essence;Plein test auto 5
+EDGE-003-AA;13/10/2025 00:00;118423,00;44,97;1,458;Essence;Oui;Shell;Essence;Plein test auto 6
+EDGE-004-AA;06/06/2025 00:00;39792,00;41,30;1,661;Diesel;Oui;Carrefour;Carte pro;Plein test auto 1
+EDGE-004-AA;02/07/2025 00:00;41797,00;36,65;1,824;Essence;Oui;Leclerc;Virement;Plein test auto 2
+EDGE-004-AA;28/07/2025 00:00;43386,00;49,07;1,853;Essence;Non;Esso;Virement;Plein test auto 3
+EDGE-004-AA;23/08/2025 00:00;45230,00;46,17;1,911;Essence;Oui;Shell;Essence;Plein test auto 4
+EDGE-005-AA;07/06/2025 00:00;212234,00;37,63;1,729;Essence;Oui;Carrefour;Essence;Plein test auto 1
+EDGE-005-AA;03/07/2025 00:00;213347,00;47,15;1,809;Essence;Oui;Shell;Essence;Plein test auto 2
+EDGE-005-AA;29/07/2025 00:00;215025,00;36,34;1,703;Diesel;Non;Leclerc;Virement;Plein test auto 3
+EDGE-005-AA;24/08/2025 00:00;216990,00;39,30;1,869;Diesel;Oui;Total;Essence;Plein test auto 4
+EDGE-005-AA;19/09/2025 00:00;218192,00;42,01;1,502;Diesel;Oui;Total;Essence;Plein test auto 5
+EDGE-006-AA;08/06/2025 00:00;21802,00;50,74;1,569;Diesel;Oui;Leclerc;Carte pro;Plein test auto 1
+EDGE-006-AA;04/07/2025 00:00;23913,00;33,02;1,574;Essence;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-006-AA;30/07/2025 00:00;25887,00;32,45;1,592;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-006-AA;25/08/2025 00:00;27680,00;46,07;1,732;Diesel;Oui;BP;Virement;Plein test auto 4
+EDGE-006-AA;20/09/2025 00:00;29094,00;53,19;1,771;Essence;Oui;Shell;Virement;Plein test auto 5
+EDGE-006-AA;16/10/2025 00:00;30386,00;50,68;1,536;Diesel;Oui;Shell;Essence;Plein test auto 6
+EDGE-007-AA;09/06/2025 00:00;92045,00;51,57;1,756;Diesel;Oui;BP;Essence;Plein test auto 1
+EDGE-007-AA;05/07/2025 00:00;93878,00;54,43;1,876;Diesel;Oui;Carrefour;Carte pro;Plein test auto 2
+EDGE-007-AA;31/07/2025 00:00;95249,00;49,09;1,795;Essence;Non;Carrefour;Essence;Plein test auto 3
+EDGE-007-AA;26/08/2025 00:00;97161,00;39,69;1,693;Essence;Oui;Leclerc;Carte pro;Plein test auto 4
+EDGE-008-AA;10/06/2025 00:00;192579,00;51,60;1,629;Diesel;Oui;Total;Carte pro;Plein test auto 1
+EDGE-008-AA;06/07/2025 00:00;194189,00;38,97;1,536;Essence;Oui;BP;Virement;Plein test auto 2
+EDGE-008-AA;01/08/2025 00:00;195940,00;29,18;1,771;Diesel;Non;Carrefour;Essence;Plein test auto 3
+EDGE-008-AA;27/08/2025 00:00;197968,00;57,51;1,764;Diesel;Oui;BP;Carte pro;Plein test auto 4
+EDGE-008-AA;22/09/2025 00:00;199020,00;43,32;1,566;Diesel;Oui;Shell;Virement;Plein test auto 5
+EDGE-009-AA;11/06/2025 00:00;57043,00;35,88;1,685;Diesel;Oui;BP;Virement;Plein test auto 1
+EDGE-009-AA;07/07/2025 00:00;59086,00;47,96;1,795;Essence;Oui;Carrefour;Carte pro;Plein test auto 2
+EDGE-009-AA;02/08/2025 00:00;61180,00;55,51;1,898;Essence;Non;Leclerc;Carte pro;Plein test auto 3
+EDGE-009-AA;28/08/2025 00:00;62192,00;33,08;1,481;Essence;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-009-AA;23/09/2025 00:00;63997,00;52,58;1,512;Diesel;Oui;Esso;Essence;Plein test auto 5
+EDGE-009-AA;19/10/2025 00:00;65618,00;39,26;1,589;Essence;Oui;Total;Essence;Plein test auto 6
+EDGE-010-AA;03/06/2025 00:00;40112,00;51,69;1,888;Diesel;Oui;Esso;Essence;Plein test auto 1
+EDGE-010-AA;29/06/2025 00:00;42049,00;51,40;1,790;Essence;Oui;Shell;Essence;Plein test auto 2
+EDGE-010-AA;25/07/2025 00:00;43285,00;57,90;1,614;Essence;Non;BP;Essence;Plein test auto 3
+EDGE-010-AA;20/08/2025 00:00;45198,00;48,75;1,490;Diesel;Oui;Leclerc;Essence;Plein test auto 4
+EDGE-011-AA;04/06/2025 00:00;143576,00;32,36;1,909;Diesel;Oui;Esso;Virement;Plein test auto 1
+EDGE-011-AA;30/06/2025 00:00;145609,00;30,15;1,518;Essence;Oui;Total;Virement;Plein test auto 2
+EDGE-011-AA;26/07/2025 00:00;147047,00;45,90;1,632;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-011-AA;21/08/2025 00:00;148999,00;55,72;1,669;Diesel;Oui;Carrefour;Essence;Plein test auto 4
+EDGE-011-AA;16/09/2025 00:00;151137,00;30,65;1,679;Diesel;Oui;Carrefour;Carte pro;Plein test auto 5
+EDGE-012-AA;05/06/2025 00:00;76019,00;36,31;1,916;Essence;Oui;Esso;Essence;Plein test auto 1
+EDGE-012-AA;01/07/2025 00:00;77590,00;54,73;1,594;Essence;Oui;BP;Essence;Plein test auto 2
+EDGE-012-AA;27/07/2025 00:00;78850,00;30,10;1,727;Diesel;Non;BP;Virement;Plein test auto 3
+EDGE-012-AA;22/08/2025 00:00;80341,00;43,69;1,607;Essence;Oui;Shell;Virement;Plein test auto 4
+EDGE-012-AA;17/09/2025 00:00;81830,00;51,57;1,810;Diesel;Oui;Leclerc;Essence;Plein test auto 5
+EDGE-012-AA;13/10/2025 00:00;83474,00;38,03;1,471;Diesel;Oui;Esso;Virement;Plein test auto 6
+EDGE-013-AA;06/06/2025 00:00;143456,00;56,57;1,454;Diesel;Oui;Carrefour;Carte pro;Plein test auto 1
+EDGE-013-AA;02/07/2025 00:00;145262,00;52,22;1,678;Essence;Oui;Carrefour;Essence;Plein test auto 2
+EDGE-013-AA;28/07/2025 00:00;147280,00;51,39;1,520;Essence;Non;Esso;Carte pro;Plein test auto 3
+EDGE-013-AA;23/08/2025 00:00;148288,00;38,51;1,649;Diesel;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-014-AA;07/06/2025 00:00;113233,00;47,56;1,836;Diesel;Oui;Esso;Essence;Plein test auto 1
+EDGE-014-AA;03/07/2025 00:00;115310,00;41,26;1,796;Essence;Oui;Shell;Virement;Plein test auto 2
+EDGE-014-AA;29/07/2025 00:00;116114,00;45,04;1,547;Essence;Non;Carrefour;Essence;Plein test auto 3
+EDGE-014-AA;24/08/2025 00:00;117188,00;52,80;1,601;Essence;Oui;Shell;Virement;Plein test auto 4
+EDGE-014-AA;19/09/2025 00:00;118753,00;38,00;1,629;Diesel;Oui;BP;Essence;Plein test auto 5
+EDGE-015-AA;08/06/2025 00:00;129414,00;43,69;1,532;Essence;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-015-AA;04/07/2025 00:00;130548,00;40,85;1,677;Diesel;Oui;Esso;Virement;Plein test auto 2
+EDGE-015-AA;30/07/2025 00:00;131395,00;33,08;1,610;Diesel;Non;Total;Essence;Plein test auto 3
+EDGE-015-AA;25/08/2025 00:00;132867,00;49,04;1,769;Diesel;Oui;Leclerc;Carte pro;Plein test auto 4
+EDGE-015-AA;20/09/2025 00:00;134725,00;54,37;1,574;Diesel;Oui;Leclerc;Carte pro;Plein test auto 5
+EDGE-015-AA;16/10/2025 00:00;136732,00;31,29;1,703;Diesel;Oui;BP;Essence;Plein test auto 6
+EDGE-016-AA;09/06/2025 00:00;75561,00;39,46;1,823;Diesel;Oui;BP;Essence;Plein test auto 1
+EDGE-016-AA;05/07/2025 00:00;77133,00;54,55;1,692;Essence;Oui;BP;Carte pro;Plein test auto 2
+EDGE-016-AA;31/07/2025 00:00;79178,00;40,12;1,683;Essence;Non;Shell;Essence;Plein test auto 3
+EDGE-016-AA;26/08/2025 00:00;80443,00;37,28;1,565;Diesel;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-017-AA;10/06/2025 00:00;77208,00;43,12;1,451;Diesel;Oui;Leclerc;Essence;Plein test auto 1
+EDGE-017-AA;06/07/2025 00:00;78269,00;50,32;1,514;Diesel;Oui;Total;Carte pro;Plein test auto 2
+EDGE-017-AA;01/08/2025 00:00;80015,00;52,66;1,724;Diesel;Non;Esso;Essence;Plein test auto 3
+EDGE-017-AA;27/08/2025 00:00;81435,00;38,52;1,534;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-017-AA;22/09/2025 00:00;82977,00;34,43;1,655;Diesel;Oui;Leclerc;Essence;Plein test auto 5
+EDGE-018-AA;11/06/2025 00:00;204307,00;57,58;1,592;Essence;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-018-AA;07/07/2025 00:00;205398,00;57,54;1,883;Essence;Oui;BP;Essence;Plein test auto 2
+EDGE-018-AA;02/08/2025 00:00;206689,00;28,76;1,771;Diesel;Non;Leclerc;Carte pro;Plein test auto 3
+EDGE-018-AA;28/08/2025 00:00;207727,00;53,50;1,709;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-018-AA;23/09/2025 00:00;209536,00;44,23;1,859;Essence;Oui;Carrefour;Essence;Plein test auto 5
+EDGE-018-AA;19/10/2025 00:00;211431,00;33,35;1,592;Diesel;Oui;Total;Virement;Plein test auto 6
+EDGE-019-AA;12/06/2025 00:00;230848,00;45,47;1,712;Diesel;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-019-AA;08/07/2025 00:00;232762,00;47,53;1,693;Essence;Oui;Carrefour;Essence;Plein test auto 2
+EDGE-019-AA;03/08/2025 00:00;233985,00;40,12;1,900;Essence;Non;Shell;Essence;Plein test auto 3
+EDGE-019-AA;29/08/2025 00:00;234913,00;47,19;1,724;Essence;Oui;Shell;Virement;Plein test auto 4
+EDGE-020-AA;04/06/2025 00:00;36437,00;43,03;1,715;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-020-AA;30/06/2025 00:00;37840,00;39,02;1,749;Diesel;Oui;Total;Carte pro;Plein test auto 2
+EDGE-020-AA;26/07/2025 00:00;39799,00;45,67;1,706;Diesel;Non;Carrefour;Virement;Plein test auto 3
+EDGE-020-AA;21/08/2025 00:00;41352,00;40,81;1,481;Essence;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-020-AA;16/09/2025 00:00;43324,00;43,32;1,817;Diesel;Oui;BP;Essence;Plein test auto 5
+EDGE-021-AA;05/06/2025 00:00;176864,00;54,65;1,704;Essence;Oui;Shell;Virement;Plein test auto 1
+EDGE-021-AA;01/07/2025 00:00;177686,00;35,11;1,731;Diesel;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-021-AA;27/07/2025 00:00;179454,00;42,77;1,559;Essence;Non;BP;Virement;Plein test auto 3
+EDGE-021-AA;22/08/2025 00:00;181310,00;39,25;1,755;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-021-AA;17/09/2025 00:00;182872,00;34,85;1,757;Diesel;Oui;BP;Virement;Plein test auto 5
+EDGE-021-AA;13/10/2025 00:00;184151,00;47,87;1,705;Essence;Oui;Carrefour;Carte pro;Plein test auto 6
+EDGE-022-AA;06/06/2025 00:00;263033,00;35,43;1,526;Essence;Oui;Total;Carte pro;Plein test auto 1
+EDGE-022-AA;02/07/2025 00:00;264094,00;29,18;1,839;Diesel;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-022-AA;28/07/2025 00:00;265861,00;48,54;1,830;Diesel;Non;Esso;Carte pro;Plein test auto 3
+EDGE-022-AA;23/08/2025 00:00;267287,00;43,40;1,805;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-023-AA;07/06/2025 00:00;49750,00;38,98;1,512;Diesel;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-023-AA;03/07/2025 00:00;51116,00;32,43;1,597;Essence;Oui;Shell;Carte pro;Plein test auto 2
+EDGE-023-AA;29/07/2025 00:00;52656,00;31,56;1,485;Essence;Non;Esso;Virement;Plein test auto 3
+EDGE-023-AA;24/08/2025 00:00;54595,00;42,05;1,611;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-023-AA;19/09/2025 00:00;55482,00;35,61;1,643;Essence;Oui;Esso;Essence;Plein test auto 5
+EDGE-024-AA;08/06/2025 00:00;4338,00;28,26;1,766;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-024-AA;04/07/2025 00:00;6167,00;47,09;1,687;Essence;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-024-AA;30/07/2025 00:00;8092,00;52,86;1,591;Essence;Non;BP;Essence;Plein test auto 3
+EDGE-024-AA;25/08/2025 00:00;9521,00;39,82;1,882;Essence;Oui;Total;Essence;Plein test auto 4
+EDGE-024-AA;20/09/2025 00:00;11147,00;40,14;1,717;Diesel;Oui;BP;Essence;Plein test auto 5
+EDGE-024-AA;16/10/2025 00:00;13223,00;28,31;1,499;Diesel;Oui;Total;Essence;Plein test auto 6
+EDGE-025-AA;09/06/2025 00:00;197338,00;57,70;1,793;Essence;Oui;Esso;Carte pro;Plein test auto 1
+EDGE-025-AA;05/07/2025 00:00;198270,00;47,84;1,642;Essence;Oui;BP;Virement;Plein test auto 2
+EDGE-025-AA;31/07/2025 00:00;199721,00;49,92;1,733;Essence;Non;Total;Virement;Plein test auto 3
+EDGE-025-AA;26/08/2025 00:00;201186,00;30,40;1,463;Diesel;Oui;Shell;Essence;Plein test auto 4
+EDGE-026-AA;10/06/2025 00:00;155325,00;51,77;1,872;Diesel;Oui;Shell;Essence;Plein test auto 1
+EDGE-026-AA;06/07/2025 00:00;156782,00;53,03;1,769;Essence;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-026-AA;01/08/2025 00:00;158492,00;54,30;1,709;Diesel;Non;BP;Essence;Plein test auto 3
+EDGE-026-AA;27/08/2025 00:00;160543,00;52,69;1,893;Diesel;Oui;Total;Essence;Plein test auto 4
+EDGE-026-AA;22/09/2025 00:00;162533,00;52,97;1,619;Essence;Oui;BP;Virement;Plein test auto 5
+EDGE-027-AA;11/06/2025 00:00;29264,00;28,02;1,721;Diesel;Oui;BP;Virement;Plein test auto 1
+EDGE-027-AA;07/07/2025 00:00;30503,00;41,55;1,898;Diesel;Oui;BP;Carte pro;Plein test auto 2
+EDGE-027-AA;02/08/2025 00:00;32512,00;29,59;1,819;Essence;Non;Shell;Virement;Plein test auto 3
+EDGE-027-AA;28/08/2025 00:00;34172,00;52,89;1,681;Essence;Oui;Leclerc;Carte pro;Plein test auto 4
+EDGE-027-AA;23/09/2025 00:00;35803,00;49,84;1,551;Diesel;Oui;Carrefour;Virement;Plein test auto 5
+EDGE-027-AA;19/10/2025 00:00;37456,00;32,80;1,881;Essence;Oui;BP;Essence;Plein test auto 6
+EDGE-028-AA;12/06/2025 00:00;21667,00;54,31;1,721;Diesel;Oui;Esso;Essence;Plein test auto 1
+EDGE-028-AA;08/07/2025 00:00;23064,00;29,37;1,803;Essence;Oui;Leclerc;Virement;Plein test auto 2
+EDGE-028-AA;03/08/2025 00:00;24560,00;32,71;1,710;Diesel;Non;Esso;Carte pro;Plein test auto 3
+EDGE-028-AA;29/08/2025 00:00;25774,00;56,43;1,451;Essence;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-029-AA;13/06/2025 00:00;215537,00;28,86;1,699;Essence;Oui;Shell;Essence;Plein test auto 1
+EDGE-029-AA;09/07/2025 00:00;217332,00;49,06;1,731;Essence;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-029-AA;04/08/2025 00:00;219275,00;30,91;1,692;Diesel;Non;Esso;Essence;Plein test auto 3
+EDGE-029-AA;30/08/2025 00:00;220195,00;35,29;1,528;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-029-AA;25/09/2025 00:00;222021,00;54,35;1,670;Essence;Oui;BP;Virement;Plein test auto 5
+EDGE-030-AA;05/06/2025 00:00;81329,00;33,96;1,458;Diesel;Oui;BP;Carte pro;Plein test auto 1
+EDGE-030-AA;01/07/2025 00:00;83469,00;32,71;1,856;Essence;Oui;Carrefour;Essence;Plein test auto 2
+EDGE-030-AA;27/07/2025 00:00;85431,00;53,50;1,916;Diesel;Non;Leclerc;Essence;Plein test auto 3
+EDGE-030-AA;22/08/2025 00:00;87443,00;55,64;1,734;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-030-AA;17/09/2025 00:00;89232,00;37,90;1,875;Diesel;Oui;Shell;Carte pro;Plein test auto 5
+EDGE-030-AA;13/10/2025 00:00;90950,00;36,27;1,519;Essence;Oui;Leclerc;Virement;Plein test auto 6
+EDGE-031-AA;06/06/2025 00:00;267331,00;43,95;1,618;Essence;Oui;BP;Essence;Plein test auto 1
+EDGE-031-AA;02/07/2025 00:00;268955,00;51,90;1,623;Essence;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-031-AA;28/07/2025 00:00;270581,00;31,94;1,610;Essence;Non;Esso;Essence;Plein test auto 3
+EDGE-031-AA;23/08/2025 00:00;272187,00;54,10;1,612;Essence;Oui;BP;Carte pro;Plein test auto 4
+EDGE-032-AA;07/06/2025 00:00;192007,00;48,44;1,500;Essence;Oui;Carrefour;Carte pro;Plein test auto 1
+EDGE-032-AA;03/07/2025 00:00;194147,00;30,84;1,580;Essence;Oui;Total;Carte pro;Plein test auto 2
+EDGE-032-AA;29/07/2025 00:00;195640,00;40,44;1,476;Essence;Non;BP;Carte pro;Plein test auto 3
+EDGE-032-AA;24/08/2025 00:00;196537,00;36,65;1,792;Diesel;Oui;Total;Carte pro;Plein test auto 4
+EDGE-032-AA;19/09/2025 00:00;197934,00;45,44;1,593;Diesel;Oui;BP;Virement;Plein test auto 5
+EDGE-033-AA;08/06/2025 00:00;144206,00;48,27;1,863;Essence;Oui;Shell;Carte pro;Plein test auto 1
+EDGE-033-AA;04/07/2025 00:00;145796,00;45,93;1,539;Essence;Oui;Total;Virement;Plein test auto 2
+EDGE-033-AA;30/07/2025 00:00;147026,00;31,98;1,625;Diesel;Non;BP;Carte pro;Plein test auto 3
+EDGE-033-AA;25/08/2025 00:00;147881,00;41,21;1,491;Essence;Oui;BP;Virement;Plein test auto 4
+EDGE-033-AA;20/09/2025 00:00;150018,00;35,95;1,766;Diesel;Oui;Leclerc;Carte pro;Plein test auto 5
+EDGE-033-AA;16/10/2025 00:00;151782,00;42,91;1,839;Diesel;Oui;Shell;Essence;Plein test auto 6
+EDGE-034-AA;09/06/2025 00:00;86483,00;41,04;1,620;Essence;Oui;Shell;Carte pro;Plein test auto 1
+EDGE-034-AA;05/07/2025 00:00;87707,00;44,34;1,539;Diesel;Oui;Leclerc;Virement;Plein test auto 2
+EDGE-034-AA;31/07/2025 00:00;89182,00;38,35;1,860;Essence;Non;Carrefour;Virement;Plein test auto 3
+EDGE-034-AA;26/08/2025 00:00;90065,00;50,63;1,479;Essence;Oui;Carrefour;Carte pro;Plein test auto 4
+EDGE-035-AA;10/06/2025 00:00;11411,00;51,51;1,688;Diesel;Oui;Carrefour;Essence;Plein test auto 1
+EDGE-035-AA;06/07/2025 00:00;12968,00;48,95;1,507;Essence;Oui;Esso;Virement;Plein test auto 2
+EDGE-035-AA;01/08/2025 00:00;14816,00;57,84;1,763;Diesel;Non;Total;Carte pro;Plein test auto 3
+EDGE-035-AA;27/08/2025 00:00;16602,00;29,39;1,568;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-035-AA;22/09/2025 00:00;18417,00;57,46;1,640;Essence;Oui;Esso;Virement;Plein test auto 5
+EDGE-036-AA;11/06/2025 00:00;157846,00;30,30;1,874;Diesel;Oui;Carrefour;Essence;Plein test auto 1
+EDGE-036-AA;07/07/2025 00:00;159349,00;37,03;1,690;Diesel;Oui;Shell;Essence;Plein test auto 2
+EDGE-036-AA;02/08/2025 00:00;160453,00;45,93;1,507;Diesel;Non;Total;Virement;Plein test auto 3
+EDGE-036-AA;28/08/2025 00:00;162118,00;53,89;1,826;Essence;Oui;Total;Carte pro;Plein test auto 4
+EDGE-036-AA;23/09/2025 00:00;164009,00;30,62;1,914;Diesel;Oui;Total;Essence;Plein test auto 5
+EDGE-036-AA;19/10/2025 00:00;166142,00;35,35;1,726;Essence;Oui;Shell;Virement;Plein test auto 6
+EDGE-037-AA;12/06/2025 00:00;265982,00;54,00;1,729;Diesel;Oui;Shell;Virement;Plein test auto 1
+EDGE-037-AA;08/07/2025 00:00;267350,00;37,67;1,730;Essence;Oui;Shell;Virement;Plein test auto 2
+EDGE-037-AA;03/08/2025 00:00;268677,00;45,08;1,497;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-037-AA;29/08/2025 00:00;269514,00;39,49;1,641;Diesel;Oui;BP;Virement;Plein test auto 4
+EDGE-038-AA;13/06/2025 00:00;54118,00;32,43;1,718;Essence;Oui;Leclerc;Carte pro;Plein test auto 1
+EDGE-038-AA;09/07/2025 00:00;55587,00;47,14;1,813;Essence;Oui;Total;Virement;Plein test auto 2
+EDGE-038-AA;04/08/2025 00:00;57556,00;29,68;1,603;Essence;Non;BP;Virement;Plein test auto 3
+EDGE-038-AA;30/08/2025 00:00;59454,00;54,56;1,783;Essence;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-038-AA;25/09/2025 00:00;60556,00;49,71;1,790;Diesel;Oui;Total;Carte pro;Plein test auto 5
+EDGE-039-AA;14/06/2025 00:00;133347,00;45,65;1,796;Essence;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-039-AA;10/07/2025 00:00;135012,00;52,42;1,468;Essence;Oui;Carrefour;Carte pro;Plein test auto 2
+EDGE-039-AA;05/08/2025 00:00;136811,00;31,11;1,734;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-039-AA;31/08/2025 00:00;138670,00;32,24;1,829;Diesel;Oui;Leclerc;Carte pro;Plein test auto 4
+EDGE-039-AA;26/09/2025 00:00;140859,00;54,32;1,613;Essence;Oui;Leclerc;Carte pro;Plein test auto 5
+EDGE-039-AA;22/10/2025 00:00;142723,00;31,13;1,551;Essence;Oui;Shell;Virement;Plein test auto 6
+EDGE-040-AA;06/06/2025 00:00;114263,00;39,22;1,597;Essence;Oui;Leclerc;Essence;Plein test auto 1
+EDGE-040-AA;02/07/2025 00:00;115562,00;55,38;1,622;Essence;Oui;BP;Carte pro;Plein test auto 2
+EDGE-040-AA;28/07/2025 00:00;116449,00;30,51;1,854;Diesel;Non;Esso;Carte pro;Plein test auto 3
+EDGE-040-AA;23/08/2025 00:00;118272,00;34,80;1,835;Diesel;Oui;BP;Virement;Plein test auto 4
+EDGE-041-AA;07/06/2025 00:00;100733,00;55,59;1,846;Diesel;Oui;Esso;Carte pro;Plein test auto 1
+EDGE-041-AA;03/07/2025 00:00;101640,00;50,87;1,810;Diesel;Oui;Esso;Virement;Plein test auto 2
+EDGE-041-AA;29/07/2025 00:00;103122,00;54,86;1,804;Essence;Non;Carrefour;Essence;Plein test auto 3
+EDGE-041-AA;24/08/2025 00:00;104497,00;48,88;1,539;Diesel;Oui;Shell;Essence;Plein test auto 4
+EDGE-041-AA;19/09/2025 00:00;105507,00;31,05;1,680;Essence;Oui;Carrefour;Essence;Plein test auto 5
+EDGE-042-AA;08/06/2025 00:00;255947,00;43,80;1,800;Essence;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-042-AA;04/07/2025 00:00;257967,00;47,43;1,814;Diesel;Oui;Esso;Essence;Plein test auto 2
+EDGE-042-AA;30/07/2025 00:00;259231,00;55,69;1,795;Diesel;Non;Esso;Virement;Plein test auto 3
+EDGE-042-AA;25/08/2025 00:00;260125,00;33,79;1,629;Diesel;Oui;Total;Virement;Plein test auto 4
+EDGE-042-AA;20/09/2025 00:00;261402,00;40,55;1,578;Diesel;Oui;Total;Essence;Plein test auto 5
+EDGE-042-AA;16/10/2025 00:00;262493,00;41,57;1,610;Essence;Oui;BP;Virement;Plein test auto 6
+EDGE-043-AA;09/06/2025 00:00;148123,00;55,75;1,728;Diesel;Oui;Leclerc;Carte pro;Plein test auto 1
+EDGE-043-AA;05/07/2025 00:00;150153,00;38,68;1,520;Essence;Oui;Carrefour;Virement;Plein test auto 2
+EDGE-043-AA;31/07/2025 00:00;151134,00;55,64;1,579;Essence;Non;Leclerc;Essence;Plein test auto 3
+EDGE-043-AA;26/08/2025 00:00;152613,00;28,90;1,772;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-044-AA;10/06/2025 00:00;224675,00;56,47;1,760;Essence;Oui;Esso;Essence;Plein test auto 1
+EDGE-044-AA;06/07/2025 00:00;226346,00;36,99;1,841;Essence;Oui;Total;Essence;Plein test auto 2
+EDGE-044-AA;01/08/2025 00:00;227722,00;45,78;1,905;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-044-AA;27/08/2025 00:00;228702,00;49,87;1,830;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-044-AA;22/09/2025 00:00;230835,00;34,00;1,754;Diesel;Oui;Shell;Virement;Plein test auto 5
+EDGE-045-AA;11/06/2025 00:00;153751,00;34,81;1,666;Essence;Oui;Esso;Virement;Plein test auto 1
+EDGE-045-AA;07/07/2025 00:00;155423,00;40,82;1,507;Essence;Oui;Shell;Essence;Plein test auto 2
+EDGE-045-AA;02/08/2025 00:00;157523,00;42,38;1,794;Essence;Non;Total;Essence;Plein test auto 3
+EDGE-045-AA;28/08/2025 00:00;158853,00;30,69;1,470;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-045-AA;23/09/2025 00:00;160464,00;43,43;1,570;Essence;Oui;Leclerc;Carte pro;Plein test auto 5
+EDGE-045-AA;19/10/2025 00:00;162107,00;47,89;1,881;Diesel;Oui;Carrefour;Essence;Plein test auto 6
+EDGE-046-AA;12/06/2025 00:00;43484,00;48,99;1,475;Diesel;Oui;Total;Virement;Plein test auto 1
+EDGE-046-AA;08/07/2025 00:00;44604,00;53,76;1,905;Essence;Oui;Total;Virement;Plein test auto 2
+EDGE-046-AA;03/08/2025 00:00;45439,00;31,19;1,824;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-046-AA;29/08/2025 00:00;46350,00;41,26;1,615;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-047-AA;13/06/2025 00:00;194271,00;52,82;1,672;Essence;Oui;Total;Virement;Plein test auto 1
+EDGE-047-AA;09/07/2025 00:00;196437,00;50,66;1,906;Diesel;Oui;Total;Carte pro;Plein test auto 2
+EDGE-047-AA;04/08/2025 00:00;197751,00;43,72;1,709;Essence;Non;Shell;Essence;Plein test auto 3
+EDGE-047-AA;30/08/2025 00:00;199296,00;55,41;1,663;Essence;Oui;Total;Virement;Plein test auto 4
+EDGE-047-AA;25/09/2025 00:00;201270,00;42,96;1,826;Diesel;Oui;Total;Virement;Plein test auto 5
+EDGE-048-AA;14/06/2025 00:00;176003,00;47,20;1,787;Diesel;Oui;Esso;Carte pro;Plein test auto 1
+EDGE-048-AA;10/07/2025 00:00;177017,00;44,31;1,854;Diesel;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-048-AA;05/08/2025 00:00;178964,00;44,74;1,501;Diesel;Non;Leclerc;Virement;Plein test auto 3
+EDGE-048-AA;31/08/2025 00:00;180857,00;42,47;1,883;Essence;Oui;BP;Virement;Plein test auto 4
+EDGE-048-AA;26/09/2025 00:00;182396,00;29,04;1,493;Essence;Oui;Shell;Essence;Plein test auto 5
+EDGE-048-AA;22/10/2025 00:00;183837,00;51,51;1,750;Diesel;Oui;BP;Carte pro;Plein test auto 6
+EDGE-049-AA;15/06/2025 00:00;12852,00;31,98;1,472;Diesel;Oui;Total;Virement;Plein test auto 1
+EDGE-049-AA;11/07/2025 00:00;14516,00;56,26;1,458;Essence;Oui;Esso;Essence;Plein test auto 2
+EDGE-049-AA;06/08/2025 00:00;16403,00;38,77;1,679;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-049-AA;01/09/2025 00:00;18072,00;33,36;1,753;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-050-AA;07/06/2025 00:00;13069,00;38,42;1,780;Diesel;Oui;Shell;Essence;Plein test auto 1
+EDGE-050-AA;03/07/2025 00:00;14197,00;46,77;1,524;Diesel;Oui;BP;Virement;Plein test auto 2
+EDGE-050-AA;29/07/2025 00:00;16171,00;55,28;1,771;Essence;Non;Total;Essence;Plein test auto 3
+EDGE-050-AA;24/08/2025 00:00;17432,00;51,95;1,577;Diesel;Oui;Carrefour;Essence;Plein test auto 4
+EDGE-050-AA;19/09/2025 00:00;18381,00;46,95;1,745;Essence;Oui;Esso;Carte pro;Plein test auto 5
+EDGE-051-AA;08/06/2025 00:00;263916,00;53,82;1,894;Diesel;Oui;Shell;Virement;Plein test auto 1
+EDGE-051-AA;04/07/2025 00:00;264851,00;33,72;1,892;Essence;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-051-AA;30/07/2025 00:00;266381,00;46,56;1,467;Diesel;Non;Leclerc;Carte pro;Plein test auto 3
+EDGE-051-AA;25/08/2025 00:00;267990,00;44,91;1,906;Diesel;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-051-AA;20/09/2025 00:00;268946,00;36,25;1,887;Essence;Oui;Carrefour;Virement;Plein test auto 5
+EDGE-051-AA;16/10/2025 00:00;269839,00;45,09;1,792;Diesel;Oui;Total;Carte pro;Plein test auto 6
+EDGE-052-AA;09/06/2025 00:00;154637,00;36,43;1,547;Essence;Oui;BP;Essence;Plein test auto 1
+EDGE-052-AA;05/07/2025 00:00;155638,00;38,42;1,920;Essence;Oui;BP;Virement;Plein test auto 2
+EDGE-052-AA;31/07/2025 00:00;157161,00;39,14;1,525;Diesel;Non;Leclerc;Essence;Plein test auto 3
+EDGE-052-AA;26/08/2025 00:00;159217,00;57,58;1,873;Essence;Oui;Total;Essence;Plein test auto 4
+EDGE-053-AA;10/06/2025 00:00;106339,00;31,66;1,797;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-053-AA;06/07/2025 00:00;108281,00;45,02;1,763;Diesel;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-053-AA;01/08/2025 00:00;110286,00;50,13;1,787;Diesel;Non;Shell;Essence;Plein test auto 3
+EDGE-053-AA;27/08/2025 00:00;111337,00;31,40;1,591;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-053-AA;22/09/2025 00:00;112388,00;49,93;1,609;Diesel;Oui;Leclerc;Essence;Plein test auto 5
+EDGE-054-AA;11/06/2025 00:00;16396,00;30,10;1,864;Essence;Oui;Leclerc;Carte pro;Plein test auto 1
+EDGE-054-AA;07/07/2025 00:00;17728,00;34,34;1,658;Diesel;Oui;Total;Essence;Plein test auto 2
+EDGE-054-AA;02/08/2025 00:00;19355,00;48,15;1,757;Essence;Non;Shell;Essence;Plein test auto 3
+EDGE-054-AA;28/08/2025 00:00;21543,00;36,96;1,663;Diesel;Oui;BP;Carte pro;Plein test auto 4
+EDGE-054-AA;23/09/2025 00:00;23428,00;54,36;1,588;Essence;Oui;Carrefour;Essence;Plein test auto 5
+EDGE-054-AA;19/10/2025 00:00;25572,00;48,86;1,464;Essence;Oui;Leclerc;Virement;Plein test auto 6
+EDGE-055-AA;12/06/2025 00:00;267636,00;45,75;1,567;Diesel;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-055-AA;08/07/2025 00:00;269612,00;48,65;1,521;Essence;Oui;Shell;Virement;Plein test auto 2
+EDGE-055-AA;03/08/2025 00:00;271129,00;40,88;1,734;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-055-AA;29/08/2025 00:00;272487,00;47,00;1,537;Diesel;Oui;BP;Carte pro;Plein test auto 4
+EDGE-056-AA;13/06/2025 00:00;256157,00;36,73;1,625;Essence;Oui;Total;Essence;Plein test auto 1
+EDGE-056-AA;09/07/2025 00:00;257220,00;30,75;1,690;Diesel;Oui;Leclerc;Virement;Plein test auto 2
+EDGE-056-AA;04/08/2025 00:00;258322,00;53,05;1,906;Diesel;Non;BP;Essence;Plein test auto 3
+EDGE-056-AA;30/08/2025 00:00;259924,00;42,44;1,669;Essence;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-056-AA;25/09/2025 00:00;261850,00;41,58;1,638;Essence;Oui;Esso;Carte pro;Plein test auto 5
+EDGE-057-AA;14/06/2025 00:00;254285,00;53,87;1,810;Diesel;Oui;BP;Virement;Plein test auto 1
+EDGE-057-AA;10/07/2025 00:00;256409,00;38,20;1,526;Essence;Oui;Shell;Essence;Plein test auto 2
+EDGE-057-AA;05/08/2025 00:00;258574,00;57,17;1,844;Diesel;Non;Shell;Carte pro;Plein test auto 3
+EDGE-057-AA;31/08/2025 00:00;259771,00;40,61;1,724;Diesel;Oui;Leclerc;Carte pro;Plein test auto 4
+EDGE-057-AA;26/09/2025 00:00;261759,00;30,36;1,461;Essence;Oui;BP;Essence;Plein test auto 5
+EDGE-057-AA;22/10/2025 00:00;263636,00;34,77;1,650;Diesel;Oui;BP;Carte pro;Plein test auto 6
+EDGE-058-AA;15/06/2025 00:00;78897,00;46,18;1,604;Diesel;Oui;Total;Virement;Plein test auto 1
+EDGE-058-AA;11/07/2025 00:00;80674,00;33,15;1,479;Diesel;Oui;Shell;Essence;Plein test auto 2
+EDGE-058-AA;06/08/2025 00:00;81795,00;50,07;1,495;Diesel;Non;Leclerc;Essence;Plein test auto 3
+EDGE-058-AA;01/09/2025 00:00;83744,00;56,23;1,597;Essence;Oui;Total;Virement;Plein test auto 4
+EDGE-059-AA;16/06/2025 00:00;101131,00;48,30;1,876;Diesel;Oui;Esso;Essence;Plein test auto 1
+EDGE-059-AA;12/07/2025 00:00;103068,00;57,08;1,604;Essence;Oui;BP;Carte pro;Plein test auto 2
+EDGE-059-AA;07/08/2025 00:00;104164,00;31,93;1,581;Diesel;Non;Shell;Virement;Plein test auto 3
+EDGE-059-AA;02/09/2025 00:00;104994,00;32,77;1,765;Diesel;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-059-AA;28/09/2025 00:00;106847,00;53,94;1,628;Essence;Oui;Shell;Essence;Plein test auto 5
+EDGE-060-AA;08/06/2025 00:00;167257,00;49,47;1,707;Diesel;Oui;BP;Essence;Plein test auto 1
+EDGE-060-AA;04/07/2025 00:00;169233,00;42,47;1,876;Diesel;Oui;Shell;Virement;Plein test auto 2
+EDGE-060-AA;30/07/2025 00:00;170669,00;45,43;1,594;Essence;Non;BP;Essence;Plein test auto 3
+EDGE-060-AA;25/08/2025 00:00;171665,00;42,75;1,779;Essence;Oui;BP;Virement;Plein test auto 4
+EDGE-060-AA;20/09/2025 00:00;173550,00;31,51;1,883;Diesel;Oui;Carrefour;Essence;Plein test auto 5
+EDGE-060-AA;16/10/2025 00:00;174369,00;30,77;1,918;Diesel;Oui;Carrefour;Carte pro;Plein test auto 6
+EDGE-061-AA;09/06/2025 00:00;61835,00;47,73;1,622;Diesel;Oui;Esso;Virement;Plein test auto 1
+EDGE-061-AA;05/07/2025 00:00;63788,00;51,29;1,664;Essence;Oui;Shell;Virement;Plein test auto 2
+EDGE-061-AA;31/07/2025 00:00;65559,00;46,96;1,783;Essence;Non;Esso;Virement;Plein test auto 3
+EDGE-061-AA;26/08/2025 00:00;66861,00;38,21;1,710;Essence;Oui;Total;Carte pro;Plein test auto 4
+EDGE-062-AA;10/06/2025 00:00;99646,00;42,53;1,618;Diesel;Oui;BP;Essence;Plein test auto 1
+EDGE-062-AA;06/07/2025 00:00;100950,00;40,36;1,875;Essence;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-062-AA;01/08/2025 00:00;102797,00;34,98;1,776;Essence;Non;Shell;Essence;Plein test auto 3
+EDGE-062-AA;27/08/2025 00:00;104054,00;50,54;1,458;Essence;Oui;Total;Virement;Plein test auto 4
+EDGE-062-AA;22/09/2025 00:00;106116,00;30,44;1,587;Diesel;Oui;Carrefour;Carte pro;Plein test auto 5
+EDGE-063-AA;11/06/2025 00:00;201207,00;54,32;1,755;Essence;Oui;BP;Essence;Plein test auto 1
+EDGE-063-AA;07/07/2025 00:00;202573,00;53,96;1,889;Diesel;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-063-AA;02/08/2025 00:00;204383,00;39,62;1,578;Diesel;Non;Leclerc;Virement;Plein test auto 3
+EDGE-063-AA;28/08/2025 00:00;206201,00;54,00;1,844;Diesel;Oui;Shell;Essence;Plein test auto 4
+EDGE-063-AA;23/09/2025 00:00;207538,00;35,22;1,648;Essence;Oui;BP;Virement;Plein test auto 5
+EDGE-063-AA;19/10/2025 00:00;209443,00;47,87;1,895;Essence;Oui;Esso;Carte pro;Plein test auto 6
+EDGE-064-AA;12/06/2025 00:00;159264,00;54,34;1,846;Essence;Oui;Shell;Essence;Plein test auto 1
+EDGE-064-AA;08/07/2025 00:00;160882,00;47,48;1,721;Essence;Oui;Carrefour;Carte pro;Plein test auto 2
+EDGE-064-AA;03/08/2025 00:00;162588,00;54,90;1,562;Essence;Non;Esso;Essence;Plein test auto 3
+EDGE-064-AA;29/08/2025 00:00;164010,00;31,76;1,785;Essence;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-065-AA;13/06/2025 00:00;213521,00;51,28;1,700;Essence;Oui;Shell;Virement;Plein test auto 1
+EDGE-065-AA;09/07/2025 00:00;214845,00;35,55;1,821;Essence;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-065-AA;04/08/2025 00:00;216000,00;53,34;1,867;Essence;Non;Shell;Virement;Plein test auto 3
+EDGE-065-AA;30/08/2025 00:00;217095,00;29,65;1,872;Essence;Oui;BP;Virement;Plein test auto 4
+EDGE-065-AA;25/09/2025 00:00;218812,00;49,93;1,451;Diesel;Oui;Esso;Carte pro;Plein test auto 5
+EDGE-066-AA;14/06/2025 00:00;69380,00;37,72;1,726;Essence;Oui;Carrefour;Virement;Plein test auto 1
+EDGE-066-AA;10/07/2025 00:00;70318,00;43,48;1,498;Essence;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-066-AA;05/08/2025 00:00;71410,00;49,61;1,741;Essence;Non;Esso;Carte pro;Plein test auto 3
+EDGE-066-AA;31/08/2025 00:00;72971,00;46,12;1,453;Essence;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-066-AA;26/09/2025 00:00;74091,00;40,32;1,898;Diesel;Oui;Total;Carte pro;Plein test auto 5
+EDGE-066-AA;22/10/2025 00:00;75238,00;29,64;1,850;Essence;Oui;Total;Essence;Plein test auto 6
+EDGE-067-AA;15/06/2025 00:00;80600,00;48,97;1,570;Essence;Oui;Carrefour;Virement;Plein test auto 1
+EDGE-067-AA;11/07/2025 00:00;82417,00;32,78;1,561;Diesel;Oui;Carrefour;Virement;Plein test auto 2
+EDGE-067-AA;06/08/2025 00:00;83615,00;31,76;1,803;Diesel;Non;BP;Carte pro;Plein test auto 3
+EDGE-067-AA;01/09/2025 00:00;85379,00;35,39;1,540;Essence;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-068-AA;16/06/2025 00:00;240473,00;54,56;1,772;Diesel;Oui;Shell;Carte pro;Plein test auto 1
+EDGE-068-AA;12/07/2025 00:00;241379,00;48,29;1,916;Diesel;Oui;Carrefour;Essence;Plein test auto 2
+EDGE-068-AA;07/08/2025 00:00;242870,00;30,92;1,733;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-068-AA;02/09/2025 00:00;243843,00;55,04;1,912;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-068-AA;28/09/2025 00:00;244663,00;41,79;1,563;Diesel;Oui;Carrefour;Essence;Plein test auto 5
+EDGE-069-AA;17/06/2025 00:00;57368,00;40,26;1,570;Diesel;Oui;Esso;Carte pro;Plein test auto 1
+EDGE-069-AA;13/07/2025 00:00;59006,00;33,84;1,847;Diesel;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-069-AA;08/08/2025 00:00;59819,00;29,24;1,706;Diesel;Non;Shell;Essence;Plein test auto 3
+EDGE-069-AA;03/09/2025 00:00;61989,00;29,79;1,819;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-069-AA;29/09/2025 00:00;64008,00;50,51;1,642;Diesel;Oui;Esso;Carte pro;Plein test auto 5
+EDGE-069-AA;25/10/2025 00:00;65234,00;36,58;1,756;Diesel;Oui;Esso;Virement;Plein test auto 6
+EDGE-070-AA;09/06/2025 00:00;43949,00;57,86;1,884;Essence;Oui;BP;Carte pro;Plein test auto 1
+EDGE-070-AA;05/07/2025 00:00;45996,00;41,26;1,462;Diesel;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-070-AA;31/07/2025 00:00;47539,00;44,42;1,804;Essence;Non;BP;Essence;Plein test auto 3
+EDGE-070-AA;26/08/2025 00:00;49092,00;42,23;1,833;Essence;Oui;Esso;Essence;Plein test auto 4
+EDGE-071-AA;10/06/2025 00:00;133185,00;35,42;1,478;Essence;Oui;Shell;Essence;Plein test auto 1
+EDGE-071-AA;06/07/2025 00:00;135230,00;54,85;1,650;Diesel;Oui;Esso;Essence;Plein test auto 2
+EDGE-071-AA;01/08/2025 00:00;136741,00;41,03;1,761;Essence;Non;Esso;Essence;Plein test auto 3
+EDGE-071-AA;27/08/2025 00:00;138349,00;39,02;1,477;Essence;Oui;Shell;Virement;Plein test auto 4
+EDGE-071-AA;22/09/2025 00:00;139535,00;57,69;1,690;Diesel;Oui;BP;Carte pro;Plein test auto 5
+EDGE-072-AA;11/06/2025 00:00;40336,00;28,50;1,578;Essence;Oui;Total;Carte pro;Plein test auto 1
+EDGE-072-AA;07/07/2025 00:00;41559,00;47,58;1,781;Essence;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-072-AA;02/08/2025 00:00;43529,00;41,75;1,734;Diesel;Non;Leclerc;Essence;Plein test auto 3
+EDGE-072-AA;28/08/2025 00:00;45148,00;35,39;1,620;Diesel;Oui;Total;Virement;Plein test auto 4
+EDGE-072-AA;23/09/2025 00:00;46451,00;39,55;1,581;Diesel;Oui;Carrefour;Carte pro;Plein test auto 5
+EDGE-072-AA;19/10/2025 00:00;47472,00;44,01;1,633;Essence;Oui;Esso;Virement;Plein test auto 6
+EDGE-073-AA;12/06/2025 00:00;52912,00;45,93;1,573;Diesel;Oui;Leclerc;Essence;Plein test auto 1
+EDGE-073-AA;08/07/2025 00:00;53785,00;56,35;1,793;Diesel;Oui;BP;Virement;Plein test auto 2
+EDGE-073-AA;03/08/2025 00:00;55158,00;38,42;1,830;Diesel;Non;Total;Carte pro;Plein test auto 3
+EDGE-073-AA;29/08/2025 00:00;56775,00;50,44;1,897;Diesel;Oui;BP;Essence;Plein test auto 4
+EDGE-074-AA;13/06/2025 00:00;44871,00;37,81;1,548;Diesel;Oui;Esso;Carte pro;Plein test auto 1
+EDGE-074-AA;09/07/2025 00:00;45955,00;45,57;1,784;Essence;Oui;Esso;Essence;Plein test auto 2
+EDGE-074-AA;04/08/2025 00:00;47826,00;32,38;1,753;Essence;Non;Esso;Virement;Plein test auto 3
+EDGE-074-AA;30/08/2025 00:00;48840,00;47,88;1,846;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-074-AA;25/09/2025 00:00;49761,00;51,69;1,878;Diesel;Oui;Total;Essence;Plein test auto 5
+EDGE-075-AA;14/06/2025 00:00;25919,00;47,17;1,479;Essence;Oui;Carrefour;Virement;Plein test auto 1
+EDGE-075-AA;10/07/2025 00:00;28006,00;56,78;1,543;Essence;Oui;BP;Essence;Plein test auto 2
+EDGE-075-AA;05/08/2025 00:00;28857,00;31,70;1,742;Diesel;Non;BP;Virement;Plein test auto 3
+EDGE-075-AA;31/08/2025 00:00;30856,00;54,07;1,901;Essence;Oui;Shell;Virement;Plein test auto 4
+EDGE-075-AA;26/09/2025 00:00;32701,00;37,14;1,825;Diesel;Oui;Total;Carte pro;Plein test auto 5
+EDGE-075-AA;22/10/2025 00:00;34792,00;52,72;1,649;Diesel;Oui;Shell;Carte pro;Plein test auto 6
+EDGE-076-AA;15/06/2025 00:00;132052,00;51,47;1,493;Diesel;Oui;Shell;Virement;Plein test auto 1
+EDGE-076-AA;11/07/2025 00:00;133511,00;54,55;1,875;Essence;Oui;BP;Carte pro;Plein test auto 2
+EDGE-076-AA;06/08/2025 00:00;135542,00;46,18;1,838;Essence;Non;Esso;Carte pro;Plein test auto 3
+EDGE-076-AA;01/09/2025 00:00;137320,00;53,16;1,851;Essence;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-077-AA;16/06/2025 00:00;78727,00;57,67;1,815;Diesel;Oui;Shell;Essence;Plein test auto 1
+EDGE-077-AA;12/07/2025 00:00;80901,00;35,07;1,638;Diesel;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-077-AA;07/08/2025 00:00;82473,00;51,72;1,485;Essence;Non;Leclerc;Virement;Plein test auto 3
+EDGE-077-AA;02/09/2025 00:00;83747,00;56,04;1,673;Diesel;Oui;Shell;Essence;Plein test auto 4
+EDGE-077-AA;28/09/2025 00:00;85939,00;33,88;1,853;Diesel;Oui;Leclerc;Carte pro;Plein test auto 5
+EDGE-078-AA;17/06/2025 00:00;267613,00;45,92;1,697;Diesel;Oui;Carrefour;Carte pro;Plein test auto 1
+EDGE-078-AA;13/07/2025 00:00;268911,00;31,30;1,528;Essence;Oui;Esso;Virement;Plein test auto 2
+EDGE-078-AA;08/08/2025 00:00;270870,00;49,53;1,777;Essence;Non;Shell;Virement;Plein test auto 3
+EDGE-078-AA;03/09/2025 00:00;273061,00;36,26;1,749;Diesel;Oui;Shell;Carte pro;Plein test auto 4
+EDGE-078-AA;29/09/2025 00:00;274214,00;36,47;1,761;Essence;Oui;Carrefour;Carte pro;Plein test auto 5
+EDGE-078-AA;25/10/2025 00:00;275949,00;52,22;1,870;Diesel;Oui;Total;Carte pro;Plein test auto 6
+EDGE-079-AA;18/06/2025 00:00;75253,00;29,02;1,828;Diesel;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-079-AA;14/07/2025 00:00;77186,00;37,46;1,611;Diesel;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-079-AA;09/08/2025 00:00;78916,00;35,72;1,678;Essence;Non;Carrefour;Essence;Plein test auto 3
+EDGE-079-AA;04/09/2025 00:00;80354,00;49,87;1,563;Diesel;Oui;Esso;Carte pro;Plein test auto 4
+EDGE-080-AA;10/06/2025 00:00;103776,00;53,86;1,547;Diesel;Oui;Esso;Virement;Plein test auto 1
+EDGE-080-AA;06/07/2025 00:00;104591,00;32,75;1,581;Diesel;Oui;Shell;Essence;Plein test auto 2
+EDGE-080-AA;01/08/2025 00:00;106056,00;35,60;1,779;Essence;Non;Shell;Carte pro;Plein test auto 3
+EDGE-080-AA;27/08/2025 00:00;107788,00;28,87;1,762;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-080-AA;22/09/2025 00:00;108736,00;36,24;1,627;Essence;Oui;Leclerc;Essence;Plein test auto 5
+EDGE-081-AA;11/06/2025 00:00;165394,00;45,35;1,786;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-081-AA;07/07/2025 00:00;167242,00;36,74;1,648;Diesel;Oui;Carrefour;Virement;Plein test auto 2
+EDGE-081-AA;02/08/2025 00:00;169402,00;44,82;1,656;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-081-AA;28/08/2025 00:00;171483,00;35,14;1,614;Essence;Oui;Total;Carte pro;Plein test auto 4
+EDGE-081-AA;23/09/2025 00:00;172516,00;34,29;1,468;Diesel;Oui;Total;Essence;Plein test auto 5
+EDGE-081-AA;19/10/2025 00:00;174445,00;32,08;1,862;Diesel;Oui;BP;Virement;Plein test auto 6
+EDGE-082-AA;12/06/2025 00:00;128269,00;54,27;1,800;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-082-AA;08/07/2025 00:00;129433,00;44,21;1,718;Essence;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-082-AA;03/08/2025 00:00;130531,00;52,64;1,473;Essence;Non;Leclerc;Carte pro;Plein test auto 3
+EDGE-082-AA;29/08/2025 00:00;132140,00;38,89;1,487;Diesel;Oui;BP;Virement;Plein test auto 4
+EDGE-083-AA;13/06/2025 00:00;190983,00;35,82;1,853;Diesel;Oui;BP;Carte pro;Plein test auto 1
+EDGE-083-AA;09/07/2025 00:00;192875,00;36,08;1,912;Diesel;Oui;Leclerc;Carte pro;Plein test auto 2
+EDGE-083-AA;04/08/2025 00:00;194095,00;53,09;1,591;Essence;Non;Esso;Essence;Plein test auto 3
+EDGE-083-AA;30/08/2025 00:00;195100,00;40,68;1,893;Diesel;Oui;Shell;Virement;Plein test auto 4
+EDGE-083-AA;25/09/2025 00:00;196435,00;49,64;1,516;Essence;Oui;Total;Essence;Plein test auto 5
+EDGE-084-AA;14/06/2025 00:00;254432,00;49,25;1,846;Essence;Oui;Esso;Carte pro;Plein test auto 1
+EDGE-084-AA;10/07/2025 00:00;255566,00;28,87;1,794;Essence;Oui;BP;Essence;Plein test auto 2
+EDGE-084-AA;05/08/2025 00:00;257680,00;39,87;1,755;Essence;Non;Total;Essence;Plein test auto 3
+EDGE-084-AA;31/08/2025 00:00;259808,00;44,24;1,502;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-084-AA;26/09/2025 00:00;261583,00;34,55;1,808;Essence;Oui;Shell;Carte pro;Plein test auto 5
+EDGE-084-AA;22/10/2025 00:00;263161,00;50,95;1,576;Diesel;Oui;Esso;Virement;Plein test auto 6
+EDGE-085-AA;15/06/2025 00:00;167580,00;50,31;1,706;Essence;Oui;Carrefour;Carte pro;Plein test auto 1
+EDGE-085-AA;11/07/2025 00:00;168581,00;30,22;1,516;Diesel;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-085-AA;06/08/2025 00:00;169570,00;40,50;1,755;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-085-AA;01/09/2025 00:00;171530,00;39,48;1,453;Essence;Oui;Leclerc;Virement;Plein test auto 4
+EDGE-086-AA;16/06/2025 00:00;35512,00;54,35;1,591;Essence;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-086-AA;12/07/2025 00:00;37416,00;54,26;1,868;Diesel;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-086-AA;07/08/2025 00:00;38829,00;55,36;1,773;Essence;Non;Esso;Virement;Plein test auto 3
+EDGE-086-AA;02/09/2025 00:00;40710,00;40,68;1,539;Essence;Oui;Total;Virement;Plein test auto 4
+EDGE-086-AA;28/09/2025 00:00;41887,00;48,59;1,897;Essence;Oui;Carrefour;Essence;Plein test auto 5
+EDGE-087-AA;17/06/2025 00:00;186259,00;49,51;1,849;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-087-AA;13/07/2025 00:00;187778,00;46,79;1,688;Essence;Oui;BP;Carte pro;Plein test auto 2
+EDGE-087-AA;08/08/2025 00:00;189601,00;28,84;1,776;Diesel;Non;Leclerc;Essence;Plein test auto 3
+EDGE-087-AA;03/09/2025 00:00;191287,00;32,22;1,820;Diesel;Oui;Carrefour;Carte pro;Plein test auto 4
+EDGE-087-AA;29/09/2025 00:00;193215,00;47,30;1,670;Essence;Oui;BP;Virement;Plein test auto 5
+EDGE-087-AA;25/10/2025 00:00;194609,00;33,41;1,893;Diesel;Oui;Carrefour;Virement;Plein test auto 6
+EDGE-088-AA;18/06/2025 00:00;201202,00;33,44;1,735;Diesel;Oui;Leclerc;Essence;Plein test auto 1
+EDGE-088-AA;14/07/2025 00:00;202034,00;42,17;1,680;Essence;Oui;Shell;Essence;Plein test auto 2
+EDGE-088-AA;09/08/2025 00:00;204025,00;56,72;1,852;Diesel;Non;Leclerc;Virement;Plein test auto 3
+EDGE-088-AA;04/09/2025 00:00;205594,00;41,89;1,851;Essence;Oui;Carrefour;Carte pro;Plein test auto 4
+EDGE-089-AA;19/06/2025 00:00;141252,00;47,92;1,461;Essence;Oui;Shell;Virement;Plein test auto 1
+EDGE-089-AA;15/07/2025 00:00;142566,00;41,34;1,518;Diesel;Oui;Esso;Carte pro;Plein test auto 2
+EDGE-089-AA;10/08/2025 00:00;143825,00;52,61;1,767;Diesel;Non;Esso;Carte pro;Plein test auto 3
+EDGE-089-AA;05/09/2025 00:00;144771,00;45,60;1,611;Essence;Oui;Total;Essence;Plein test auto 4
+EDGE-089-AA;01/10/2025 00:00;145987,00;37,13;1,898;Essence;Oui;BP;Essence;Plein test auto 5
+EDGE-090-AA;11/06/2025 00:00;111517,00;40,71;1,747;Diesel;Oui;Shell;Carte pro;Plein test auto 1
+EDGE-090-AA;07/07/2025 00:00;112834,00;49,95;1,777;Diesel;Oui;Esso;Virement;Plein test auto 2
+EDGE-090-AA;02/08/2025 00:00;113947,00;57,94;1,497;Essence;Non;Total;Carte pro;Plein test auto 3
+EDGE-090-AA;28/08/2025 00:00;115163,00;39,31;1,629;Diesel;Oui;Carrefour;Virement;Plein test auto 4
+EDGE-090-AA;23/09/2025 00:00;116866,00;33,12;1,812;Essence;Oui;Carrefour;Virement;Plein test auto 5
+EDGE-090-AA;19/10/2025 00:00;118952,00;37,63;1,528;Diesel;Oui;BP;Carte pro;Plein test auto 6
+EDGE-091-AA;12/06/2025 00:00;161525,00;34,85;1,450;Essence;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-091-AA;08/07/2025 00:00;162600,00;50,41;1,850;Diesel;Oui;Shell;Carte pro;Plein test auto 2
+EDGE-091-AA;03/08/2025 00:00;163816,00;56,40;1,476;Diesel;Non;Shell;Virement;Plein test auto 3
+EDGE-091-AA;29/08/2025 00:00;165048,00;49,02;1,793;Essence;Oui;BP;Essence;Plein test auto 4
+EDGE-092-AA;13/06/2025 00:00;65667,00;28,60;1,836;Diesel;Oui;Shell;Essence;Plein test auto 1
+EDGE-092-AA;09/07/2025 00:00;66806,00;55,66;1,664;Diesel;Oui;Total;Carte pro;Plein test auto 2
+EDGE-092-AA;04/08/2025 00:00;67813,00;45,61;1,897;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-092-AA;30/08/2025 00:00;69961,00;47,52;1,726;Essence;Oui;Total;Carte pro;Plein test auto 4
+EDGE-092-AA;25/09/2025 00:00;71899,00;46,88;1,752;Diesel;Oui;BP;Carte pro;Plein test auto 5
+EDGE-093-AA;14/06/2025 00:00;210823,00;49,45;1,754;Diesel;Oui;Leclerc;Virement;Plein test auto 1
+EDGE-093-AA;10/07/2025 00:00;212137,00;54,73;1,745;Diesel;Oui;BP;Virement;Plein test auto 2
+EDGE-093-AA;05/08/2025 00:00;213374,00;43,14;1,742;Essence;Non;Shell;Virement;Plein test auto 3
+EDGE-093-AA;31/08/2025 00:00;214839,00;49,31;1,637;Diesel;Oui;BP;Essence;Plein test auto 4
+EDGE-093-AA;26/09/2025 00:00;215646,00;32,40;1,859;Essence;Oui;Shell;Virement;Plein test auto 5
+EDGE-093-AA;22/10/2025 00:00;217266,00;37,76;1,725;Diesel;Oui;Shell;Carte pro;Plein test auto 6
+EDGE-094-AA;15/06/2025 00:00;244857,00;47,97;1,532;Essence;Oui;Shell;Essence;Plein test auto 1
+EDGE-094-AA;11/07/2025 00:00;246680,00;34,30;1,884;Essence;Oui;Carrefour;Essence;Plein test auto 2
+EDGE-094-AA;06/08/2025 00:00;248661,00;44,94;1,759;Essence;Non;BP;Essence;Plein test auto 3
+EDGE-094-AA;01/09/2025 00:00;249749,00;51,35;1,827;Essence;Oui;Carrefour;Carte pro;Plein test auto 4
+EDGE-095-AA;16/06/2025 00:00;193122,00;48,17;1,761;Diesel;Oui;Total;Essence;Plein test auto 1
+EDGE-095-AA;12/07/2025 00:00;194914,00;41,89;1,831;Diesel;Oui;Carrefour;Virement;Plein test auto 2
+EDGE-095-AA;07/08/2025 00:00;195834,00;53,86;1,891;Diesel;Non;BP;Virement;Plein test auto 3
+EDGE-095-AA;02/09/2025 00:00;197603,00;53,44;1,850;Diesel;Oui;Esso;Essence;Plein test auto 4
+EDGE-095-AA;28/09/2025 00:00;198837,00;36,58;1,729;Essence;Oui;Total;Essence;Plein test auto 5
+EDGE-096-AA;17/06/2025 00:00;71422,00;49,11;1,838;Essence;Oui;Leclerc;Essence;Plein test auto 1
+EDGE-096-AA;13/07/2025 00:00;72326,00;29,78;1,652;Essence;Oui;Leclerc;Essence;Plein test auto 2
+EDGE-096-AA;08/08/2025 00:00;74119,00;42,88;1,865;Diesel;Non;Carrefour;Essence;Plein test auto 3
+EDGE-096-AA;03/09/2025 00:00;76188,00;46,32;1,581;Essence;Oui;Total;Carte pro;Plein test auto 4
+EDGE-096-AA;29/09/2025 00:00;77761,00;47,98;1,818;Essence;Oui;Shell;Essence;Plein test auto 5
+EDGE-096-AA;25/10/2025 00:00;79150,00;47,24;1,451;Diesel;Oui;BP;Essence;Plein test auto 6
+EDGE-097-AA;18/06/2025 00:00;229413,00;56,23;1,797;Essence;Oui;BP;Carte pro;Plein test auto 1
+EDGE-097-AA;14/07/2025 00:00;230434,00;38,64;1,690;Essence;Oui;Shell;Virement;Plein test auto 2
+EDGE-097-AA;09/08/2025 00:00;231935,00;49,21;1,530;Essence;Non;Carrefour;Carte pro;Plein test auto 3
+EDGE-097-AA;04/09/2025 00:00;233080,00;39,24;1,767;Diesel;Oui;Total;Essence;Plein test auto 4
+EDGE-098-AA;19/06/2025 00:00;53238,00;33,41;1,566;Essence;Oui;Shell;Essence;Plein test auto 1
+EDGE-098-AA;15/07/2025 00:00;54725,00;38,04;1,632;Diesel;Oui;Carrefour;Carte pro;Plein test auto 2
+EDGE-098-AA;10/08/2025 00:00;56387,00;42,01;1,866;Essence;Non;Total;Essence;Plein test auto 3
+EDGE-098-AA;05/09/2025 00:00;58519,00;37,42;1,546;Essence;Oui;Esso;Virement;Plein test auto 4
+EDGE-098-AA;01/10/2025 00:00;59887,00;47,52;1,665;Essence;Oui;Total;Carte pro;Plein test auto 5
+EDGE-099-AA;20/06/2025 00:00;128479,00;44,32;1,549;Essence;Oui;Shell;Carte pro;Plein test auto 1
+EDGE-099-AA;16/07/2025 00:00;129370,00;56,43;1,731;Essence;Oui;Total;Virement;Plein test auto 2
+EDGE-099-AA;11/08/2025 00:00;130286,00;28,44;1,470;Essence;Non;BP;Virement;Plein test auto 3
+EDGE-099-AA;06/09/2025 00:00;131496,00;32,79;1,495;Diesel;Oui;Total;Virement;Plein test auto 4
+EDGE-099-AA;02/10/2025 00:00;133164,00;35,39;1,744;Essence;Oui;Carrefour;Carte pro;Plein test auto 5
+EDGE-099-AA;28/10/2025 00:00;134769,00;43,81;1,805;Essence;Oui;Total;Essence;Plein test auto 6

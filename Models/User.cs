@@ -50,8 +50,7 @@ namespace FleetManager.Models
         [Column("ImagePath")]
         public string? ImagePath { get; set; }
 
-        // Navigation properties
-        public virtual ICollection<FuelRecord> FuelRecords { get; set; } = new List<FuelRecord>();
+        // Navigation properties (pas de lien FuelRecord : évite UserId fantôme = 0 et échec des INSERT pleins)
         public virtual ICollection<MaintenanceRecord> MaintenanceRecords { get; set; } = new List<MaintenanceRecord>();
     }
 }

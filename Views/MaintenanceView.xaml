@@ -14,8 +14,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24">
-            <!-- EN-TÊTE Dashboard Style -->
+        <StackPanel Margin="24,20,24,32">
             <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -23,47 +22,37 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Maintenance" 
-                              FontFamily="Inter, Segoe UI"
-                              FontSize="28" 
-                              FontWeight="Bold" 
-                              Foreground="{StaticResource TextPrimaryBrush}" 
-                              Margin="0,0,0,6"/>
-                    <TextBlock Text="Gérez les opérations de maintenance de votre flotte" 
-                              FontSize="14" 
-                              Foreground="{StaticResource TextSubtleBrush}"/>
+                    <TextBlock Text="Entretien" Style="{StaticResource FleetPremiumPageTitle}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Planification et suivi des opérations de maintenance" Style="{StaticResource FleetPremiumPageSubtitle}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Border Background="Transparent"
+                    <Border Background="{StaticResource SurfaceBrush}"
                            BorderBrush="{StaticResource FleetChromeBorderBrush}"
                            BorderThickness="1"
-                           CornerRadius="8"
-                           Padding="12,8"
+                           CornerRadius="12"
+                           Padding="0"
                            Height="40"
-                           Margin="0,0,12,0"
+                           Margin="0,0,10,0"
                            Cursor="Hand">
-                        <Button Background="Transparent"
-                               BorderThickness="0"
+                        <Button Style="{StaticResource FleetFlatButton}"
                                Foreground="{StaticResource TextSecondaryBrush}"
-                               FontSize="14"
-                               Padding="0"
-                               Content="🔄 Actualiser"
+                               FontSize="13" FontWeight="SemiBold"
+                               Padding="14,0"
+                               Content="Actualiser"
                                Command="{Binding RefreshCommand}"
                                Cursor="Hand"/>
                     </Border>
-                    <Border Background="{StaticResource PrimaryBrush}"
-                           CornerRadius="8"
-                           Padding="12,8"
+                    <Border Background="{StaticResource FleetPrimaryGradientBrush}"
+                           CornerRadius="12"
+                           Padding="0"
                            Height="40"
                            Cursor="Hand">
-                        <Button Background="Transparent"
-                               BorderThickness="0"
-                               Foreground="{StaticResource TextOnPrimaryBrush}"
-                               FontSize="14"
-                               FontWeight="Medium"
-                               Padding="0"
-                               Content="🔧 Nouvelle Maintenance"
+                        <Button Style="{StaticResource FleetFlatPrimaryButton}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Padding="14,0"
+                               Content="Nouvelle maintenance"
                                Command="{Binding AddMaintenanceCommand}"
                                Cursor="Hand"/>
                     </Border>
@@ -78,7 +67,7 @@
                    Padding="16" 
                    Margin="0,0,0,20">
                 <Border.Effect>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
+                    <StaticResource ResourceKey="FleetDropShadowCard"/>
                 </Border.Effect>
                 <WrapPanel Orientation="Horizontal">
                     <!-- Recherche -->
@@ -149,6 +138,38 @@
                 </WrapPanel>
             </Border>
 
+            <TextBlock Text="Aperçu des entretiens"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimaryBrush}"
+                       Margin="0,0,0,10"/>
+
+            <Border MinHeight="100"
+                    Background="{StaticResource SurfaceContainerLowBrush}"
+                    BorderBrush="{StaticResource FleetChromeBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasMaintenanceRows}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="Aucun entretien à afficher (filtres trop restrictifs ou aucune donnée). Essayez « Réinitialiser » ou « Actualiser »."
+                           TextWrapping="Wrap"
+                           FontSize="14"
+                           Foreground="{StaticResource TextSubtleBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"/>
+            </Border>
+
             <!-- LISTE DES MAINTENANCES -->
             <ItemsControl ItemsSource="{Binding MaintenanceRecords}">
                 <ItemsControl.ItemTemplate>
@@ -161,7 +182,7 @@
                                Margin="0,0,0,12"
                                Cursor="Hand">
                             <Border.Effect>
-                                <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
+                                <StaticResource ResourceKey="FleetDropShadowCard"/>
                             </Border.Effect>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -244,7 +265,7 @@
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="Pending">
                                                                 <Setter Property="Text" Value="⏰ En attente"/>
-                                                                <Setter Property="Foreground" Value="#D97706"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding MaintenanceRecord.Status}" Value="InProgress">
                                                                 <Setter Property="Text" Value="⚙️ En cours"/>

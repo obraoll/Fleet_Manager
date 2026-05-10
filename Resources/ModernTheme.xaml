@@ -63,7 +63,7 @@
     <!-- TYPOGRAPHIE - TAILLES RÉDUITES ET COHÉRENTES -->
     <!-- ======================================================================================== -->
     
-    <FontFamily x:Key="PrimaryFont">Segoe UI, -apple-system, sans-serif</FontFamily>
+    <FontFamily x:Key="PrimaryFont">pack://application:,,,/FleetManager;component/Resources/Fonts/Sen-Variable.ttf#Sen, Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
     
     <!-- Tailles de Police Réduites -->
     <system:Double x:Key="FontSizeXs" xmlns:system="clr-namespace:System;assembly=mscorlib">9</system:Double>

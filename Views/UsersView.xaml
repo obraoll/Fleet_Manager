@@ -15,8 +15,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24">
-            <!-- EN-TÊTE Dashboard Style -->
+        <StackPanel Margin="24,20,24,32">
             <Grid Margin="0,0,0,24">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -24,46 +23,37 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <TextBlock Text="Gestion des Utilisateurs"
-                           FontFamily="Inter, Segoe UI"
-                           FontSize="28" 
-                           FontWeight="Bold" 
-                           Foreground="{StaticResource TextPrimaryBrush}" 
-                           Margin="0,0,0,6"/>
-                <TextBlock Text="Gérez les comptes utilisateurs de l'application"
-                           FontSize="14" 
-                           Foreground="{StaticResource TextSubtleBrush}"/>
+                <TextBlock Text="Utilisateurs" Style="{StaticResource FleetPremiumPageTitle}" Margin="0,0,0,8"/>
+                <TextBlock Text="Comptes et rôles de l'application" Style="{StaticResource FleetPremiumPageSubtitle}"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Border Background="Transparent"
+                <Border Background="{StaticResource SurfaceBrush}"
                        BorderBrush="{StaticResource FleetChromeBorderBrush}"
                        BorderThickness="1"
-                       CornerRadius="8"
-                       Padding="12,8"
+                       CornerRadius="12"
+                       Padding="0"
                        Height="40"
-                       Margin="0,0,12,0"
+                       Margin="0,0,10,0"
                        Cursor="Hand">
-                    <Button Background="Transparent"
-                           BorderThickness="0"
+                    <Button Style="{StaticResource FleetFlatButton}"
                            Foreground="{StaticResource TextSecondaryBrush}"
-                           FontSize="14"
-                           Padding="0"
-                           Content="🔄 Actualiser"
+                           FontSize="13" FontWeight="SemiBold"
+                           Padding="14,0"
+                           Content="Actualiser"
+                           Command="{Binding RefreshCommand}"
                            Cursor="Hand"/>
                 </Border>
-                <Border Background="{StaticResource PrimaryBrush}"
-                       CornerRadius="8"
-                       Padding="12,8"
+                <Border Background="{StaticResource FleetPrimaryGradientBrush}"
+                       CornerRadius="12"
+                       Padding="0"
                        Height="40"
                        Cursor="Hand">
-                    <Button Background="Transparent"
-                           BorderThickness="0"
-                           Foreground="{StaticResource TextOnPrimaryBrush}"
-                           FontSize="14"
-                           FontWeight="Medium"
-                           Padding="0"
-                           Content="👤 Nouvel Utilisateur"
+                    <Button Style="{StaticResource FleetFlatPrimaryButton}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Padding="14,0"
+                           Content="Nouvel utilisateur"
                            Command="{Binding AddUserCommand}"
                            Cursor="Hand"/>
                 </Border>
@@ -78,7 +68,7 @@
                    Padding="16" 
                    Margin="0,0,0,20">
                 <Border.Effect>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="8" ShadowDepth="2"/>
+                    <StaticResource ResourceKey="FleetDropShadowCard"/>
                 </Border.Effect>
             
             <WrapPanel Orientation="Horizontal">
@@ -157,10 +147,7 @@
                                         CornerRadius="40"
                                         ClipToBounds="True">
                                     <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#00488D" Offset="0"/>
-                                            <GradientStop Color="#005FB8" Offset="1"/>
-                                        </LinearGradientBrush>
+                                        <StaticResource ResourceKey="FleetPrimaryGradientBrush"/>
                                     </Border.Background>
                                     <Grid>
                                         <!-- Image avec recadrage circulaire parfait -->

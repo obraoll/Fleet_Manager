@@ -20,7 +20,8 @@ namespace FleetManager.ViewModels
         private readonly ExportService _exportService;
         private readonly FleetActivityNotifier _fleetActivityNotifier;
 
-        // Collections
+        // Collections — _all* = source complète ; MaintenanceRecords = vue filtrée (comme Carburant)
+        private ObservableCollection<MaintenanceRecordViewModel> _allMaintenanceRecordViewModels = new();
         private ObservableCollection<MaintenanceRecordViewModel> _maintenanceRecords = new();
         private ObservableCollection<Vehicle> _vehicles = new();
         private ObservableCollection<string> _maintenanceTypes = new();
@@ -43,8 +44,15 @@ namespace FleetManager.ViewModels
         public ObservableCollection<MaintenanceRecordViewModel> MaintenanceRecords
         {
             get => _maintenanceRecords;
-            set => SetProperty(ref _maintenanceRecords, value);
+            set
+            {
+                if (SetProperty(ref _maintenanceRecords, value))
+                    OnPropertyChanged(nameof(HasMaintenanceRows));
+            }
         }
+
+        /// <summary>Vrai si au moins une ligne s’affiche après filtrage (message vide sinon).</summary>
+        public bool HasMaintenanceRows => _maintenanceRecords != null && _maintenanceRecords.Count > 0;
 
         public ObservableCollection<Vehicle> Vehicles
         {
@@ -254,50 +262,48 @@ namespace FleetManager.ViewModels
                 });
             }
 
-            MaintenanceRecords = new ObservableCollection<MaintenanceRecordViewModel>(
+            _allMaintenanceRecordViewModels = new ObservableCollection<MaintenanceRecordViewModel>(
                 viewModels.OrderByDescending(m => m.MaintenanceRecord.MaintenanceDate));
-            
-            System.Diagnostics.Debug.WriteLine($"MaintenanceRecords ObservableCollection créée avec {MaintenanceRecords.Count} éléments");
+
+            System.Diagnostics.Debug.WriteLine(
+                $"Maintenance: {_allMaintenanceRecordViewModels.Count} ligne(s) en base, filtres appliqués ensuite.");
 
             await ApplyFiltersAsync();
         }
 
         private async Task ApplyFiltersAsync()
         {
-            var filtered = MaintenanceRecords.AsEnumerable();
+            IEnumerable<MaintenanceRecordViewModel> filtered = _allMaintenanceRecordViewModels;
 
-            // Filtre par véhicule
             if (SelectedVehicle != null)
-            {
                 filtered = filtered.Where(m => m.MaintenanceRecord.VehicleId == SelectedVehicle.VehicleId);
-            }
 
-            // Filtre par type
             if (!string.IsNullOrEmpty(SelectedMaintenanceType) && SelectedMaintenanceType != "Tous les types")
             {
-                filtered = filtered.Where(m => m.MaintenanceRecord.MaintenanceType == SelectedMaintenanceType);
+                filtered = filtered.Where(m =>
+                    string.Equals(m.MaintenanceRecord.MaintenanceType, SelectedMaintenanceType, StringComparison.Ordinal));
             }
 
-            // Filtre par date
-            filtered = filtered.Where(m => m.MaintenanceRecord.MaintenanceDate >= StartDate 
-                && m.MaintenanceRecord.MaintenanceDate <= EndDate);
+            // Filtre période retiré : StartDate/EndDate existent dans le VM mais aucun contrôle dans MaintenanceView.xaml,
+            // ce qui excluait silencieusement tout hors des 6 derniers mois.
 
-            // Filtre par recherche
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
-                var search = SearchText.ToLower();
+                var search = SearchText.Trim().ToLowerInvariant();
                 filtered = filtered.Where(m =>
-                    m.VehicleRegistration.ToLower().Contains(search) ||
-                    m.VehicleName.ToLower().Contains(search) ||
-                    m.MaintenanceRecord.MaintenanceType.ToLower().Contains(search) ||
-                    (m.MaintenanceRecord.Garage?.ToLower().Contains(search) ?? false) ||
-                    m.MaintenanceRecord.Description.ToLower().Contains(search));
+                    (m.VehicleRegistration?.ToLowerInvariant().Contains(search) ?? false) ||
+                    (m.VehicleName?.ToLowerInvariant().Contains(search) ?? false) ||
+                    (m.MaintenanceRecord.MaintenanceType?.ToLowerInvariant().Contains(search) ?? false) ||
+                    (m.MaintenanceRecord.Garage?.ToLowerInvariant().Contains(search) ?? false) ||
+                    (m.MaintenanceRecord.Description?.ToLowerInvariant().Contains(search) ?? false));
             }
 
-            var result = filtered.ToList();
+            var result = filtered
+                .OrderByDescending(m => m.MaintenanceRecord.MaintenanceDate)
+                .ToList();
+
             MaintenanceRecords = new ObservableCollection<MaintenanceRecordViewModel>(result);
 
-            // Mettre à jour les statistiques
             TotalMaintenances = result.Count;
             TotalCost = result.Sum(m => m.MaintenanceRecord.Cost);
 

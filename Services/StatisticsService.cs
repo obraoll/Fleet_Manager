@@ -388,6 +388,17 @@ namespace FleetManager.Services
         }
 
         /// <summary>
+        /// Compteurs pour badges navigation (Carburant / Entretien), alignés sur les alertes métier.
+        /// </summary>
+        public async Task<(int FuelRelatedAlerts, int MaintenanceDueWithin30Days)> GetNavBadgeCountsAsync()
+        {
+            var alerts = await GetDashboardAlertsAsync();
+            var fuel = alerts.Count(a => a.Type == AlertType.HighConsumption);
+            var maint = await GetVehiclesDueMaintenanceCountAsync();
+            return (fuel, maint);
+        }
+
+        /// <summary>
         /// Obtient les alertes du tableau de bord
         /// </summary>
         public async Task<List<DashboardAlert>> GetDashboardAlertsAsync()

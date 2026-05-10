@@ -51,6 +51,28 @@ namespace FleetManager.Services
                 DatabasePath = Path.Combine(appDirectory, "fleet_manager.db");
                 ConnectionString = $"Data Source={DatabasePath}";
             }
+
+            // SQLite : un chemin relatif (ex. Data Source=fleet_manager.db) est sinon résolu par SQLite
+            // selon le répertoire de travail du processus — données « vides » dans l’UI alors qu’un autre .db existe ailleurs.
+            if (CurrentDatabaseType == DatabaseType.SQLite)
+                NormalizeSqliteDatabasePath();
+        }
+
+        /// <summary>
+        /// Ancre le fichier SQLite sous le dossier de l’application (BaseDirectory), pas le cwd.
+        /// </summary>
+        private void NormalizeSqliteDatabasePath()
+        {
+            if (string.IsNullOrWhiteSpace(DatabasePath))
+                return;
+
+            var p = DatabasePath.Trim();
+            if (!Path.IsPathRooted(p))
+                DatabasePath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, p));
+            else
+                DatabasePath = Path.GetFullPath(p);
+
+            ConnectionString = $"Data Source={DatabasePath}";
         }
 
         private string ExtractSqlitePath(string connectionString)

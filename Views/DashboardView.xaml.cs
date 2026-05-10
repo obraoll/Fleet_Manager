@@ -12,6 +12,11 @@ namespace FleetManager.Views
         {
             InitializeComponent();
             DataContext = viewModel;
+            Unloaded += (_, _) =>
+            {
+                if (viewModel is IDisposable d)
+                    d.Dispose();
+            };
             System.Diagnostics.Debug.WriteLine($"DashboardView créée avec ViewModel: {viewModel != null}");
         }
 

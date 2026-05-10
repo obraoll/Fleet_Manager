@@ -69,6 +69,7 @@ namespace FleetManager.Services
             var vUpdated = 0;
             var fOk = 0;
             var fSkip = 0;
+            string? firstFuelError = null;
             var mOk = 0;
             var mSkip = 0;
 
@@ -130,9 +131,13 @@ namespace FleetManager.Services
                     Notes = dto.Notes
                 };
 
-                var (ok, _) = await _fuel.AddFuelRecordAsync(fr);
+                var (ok, err) = await _fuel.AddFuelRecordAsync(fr);
                 if (ok) fOk++;
-                else fSkip++;
+                else
+                {
+                    fSkip++;
+                    firstFuelError ??= err;
+                }
             }
 
             foreach (var dto in doc.MaintenanceRecords)
@@ -187,6 +192,8 @@ namespace FleetManager.Services
             var msg =
                 $"Import bundle terminé. Véhicules : {vCreated} créé(s), {vUpdated} mis à jour. " +
                 $"Pleins : {fOk} ajouté(s), {fSkip} ignoré(s). Entretiens : {mOk} ajouté(s), {mSkip} ignoré(s).";
+            if (fOk == 0 && fSkip > 0 && !string.IsNullOrWhiteSpace(firstFuelError))
+                msg += " Premier échec plein : " + firstFuelError;
             return (true, msg);
         }
 

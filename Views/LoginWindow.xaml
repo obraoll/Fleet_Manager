@@ -12,9 +12,9 @@
         AllowsTransparency="True"
         Background="Transparent">
 
-    <Border CornerRadius="12" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1">
+    <Border CornerRadius="{StaticResource FleetRadiusCard}" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource FleetChromeBorderBrush}" BorderThickness="1">
         <Border.Effect>
-            <DropShadowEffect Color="#000000" Direction="0" ShadowDepth="0" Opacity="0.12" BlurRadius="8"/>
+            <StaticResource ResourceKey="FleetDropShadowLogin"/>
         </Border.Effect>
         
         <Grid>
@@ -37,8 +37,8 @@
             <StackPanel VerticalAlignment="Center" Margin="32,36,32,28">
                 <!-- En-tête -->
                 <StackPanel HorizontalAlignment="Center" Margin="0,0,0,24">
-                    <Border Width="48" Height="48" Background="{StaticResource PrimaryBrush}" CornerRadius="8" Margin="0,0,0,16">
-                        <TextBlock Text="🚗" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource FleetPrimaryGradientBrush}" Margin="0,0,0,16">
+                        <TextBlock Text="FM" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextOnPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Fleet Manager"
                                Style="{StaticResource H1}"
@@ -65,12 +65,12 @@
                                  Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{x:Null}"
                                  Foreground="{StaticResource TextPrimaryBrush}"
-                                 CaretBrush="#111827"
-                                 SelectionBrush="#6366F1"
+                                 CaretBrush="{StaticResource TextPrimaryBrush}"
+                                 SelectionBrush="{StaticResource PrimaryLightBrush}"
                                  SelectionOpacity="0.3"
                                  Background="Transparent"
                                  BorderThickness="0"
-                                 FontFamily="Segoe UI"
+                                 FontFamily="{StaticResource PrimaryFont}"
                                  FontSize="13"
                                  Height="44"
                                  Padding="12,10"
@@ -95,7 +95,7 @@
                                     Foreground="{StaticResource TextPrimaryBrush}"
                                     Background="Transparent"
                                     BorderThickness="0"
-                                    FontFamily="Segoe UI"
+                                    FontFamily="{StaticResource PrimaryFont}"
                                     FontSize="13"
                                     Height="44"
                                     Padding="12,10"

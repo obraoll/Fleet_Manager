@@ -17,6 +17,13 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
             <helpers:InverseBoolConverter x:Key="InverseBoolConverter"/>
             <helpers:StringToVisibilityConverter x:Key="StringToVisibility"/>
+            <helpers:CountToVisibilityConverter x:Key="CountToVisibility"/>
+            <helpers:StringEqualsToVisibilityConverter x:Key="StringEqualsToVisibility"/>
+
+            <!-- Police Sen sur toutes les fenêtres (héritée par le contenu). -->
+            <Style TargetType="Window">
+                <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+            </Style>
 
         </ResourceDictionary>
     </Application.Resources>

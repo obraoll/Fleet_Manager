@@ -35,11 +35,24 @@
     <SolidColorBrush x:Key="SidebarHoverBrush" Color="#e2e8f0"/>
     <SolidColorBrush x:Key="TextOnSidebarBrush" Color="#191c1d"/>
 
-    <FontFamily x:Key="PrimaryFont">Inter, Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
+    <!-- Sen (OFL, Google Fonts) embarquée + repli système si chargement impossible. -->
+    <FontFamily x:Key="PrimaryFont">pack://application:,,,/FleetManager;component/Resources/Fonts/Sen-Variable.ttf#Sen, Segoe UI Variable, Segoe UI, sans-serif</FontFamily>
 
     <!-- Ombre type DESIGN.md (teinte bleue légère) -->
     <DropShadowEffect x:Key="FleetShadowFloat" BlurRadius="20" ShadowDepth="4" Opacity="0.08" Color="#00488D"/>
     <DropShadowEffect x:Key="ShadowSm" BlurRadius="8" ShadowDepth="1" Opacity="0.06" Color="#191c1d"/>
+    <!-- Ombres nommées pour les vues (pas de hex dans les XAML de vues) -->
+    <DropShadowEffect x:Key="FleetDropShadowCard" BlurRadius="8" ShadowDepth="2" Opacity="0.04" Color="#000000"/>
+    <DropShadowEffect x:Key="FleetDropShadowBlueGlow" BlurRadius="16" ShadowDepth="6" Opacity="0.15" Color="#00488D"/>
+    <DropShadowEffect x:Key="FleetDropShadowPopup" BlurRadius="20" ShadowDepth="0" Opacity="0.1" Color="#1E293B"/>
+    <DropShadowEffect x:Key="FleetDropShadowLogin" BlurRadius="16" ShadowDepth="0" Opacity="0.08" Color="#191c1d"/>
+    <DropShadowEffect x:Key="FleetDropShadowMedium" BlurRadius="10" ShadowDepth="2" Opacity="0.1" Color="#000000"/>
+
+    <!-- En-tête fenêtres graphiques (dégradé légèrement plus large que le bouton standard) -->
+    <LinearGradientBrush x:Key="FleetExtendedHeaderGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00488d" Offset="0"/>
+        <GradientStop Color="#1976d2" Offset="1"/>
+    </LinearGradientBrush>
 
     <!-- Dégradé bouton primaire FleetStream -->
     <LinearGradientBrush x:Key="FleetPrimaryGradientBrush" StartPoint="0,0" EndPoint="1,1">
@@ -59,10 +72,24 @@
     <SolidColorBrush x:Key="FleetOverlayBrush" Color="#80000000"/>
     <SolidColorBrush x:Key="FleetHeaderGlassBrush" Color="#CCFFFFFF"/>
 
+    <!-- SaaS premium clair — accents KPI / navigation (réf. maquette premium, palette FleetStream) -->
+    <SolidColorBrush x:Key="FleetKpiAccentPrimaryBrush" Color="#00488d"/>
+    <SolidColorBrush x:Key="FleetKpiAccentSuccessBrush" Color="#047857"/>
+    <SolidColorBrush x:Key="FleetKpiAccentWarningBrush" Color="#b45309"/>
+    <SolidColorBrush x:Key="FleetKpiAccentDangerBrush" Color="#ba1a1a"/>
+    <SolidColorBrush x:Key="FleetNavBadgeDangerFgBrush" Color="#ba1a1a"/>
+    <SolidColorBrush x:Key="FleetNavBadgeDangerBgBrush" Color="#ffdad6"/>
+    <SolidColorBrush x:Key="FleetNavBadgeWarnFgBrush" Color="#b45309"/>
+    <SolidColorBrush x:Key="FleetNavBadgeWarnBgBrush" Color="#fef3c7"/>
+    <SolidColorBrush x:Key="FleetTopBarBorderBrush" Color="#e2e8f0" Opacity="0.65"/>
+    <SolidColorBrush x:Key="FleetPanelEdgeBrush" Color="#e2e8f0" Opacity="0.5"/>
+
     <!-- Rayons cartes FleetStream (12px) -->
     <CornerRadius x:Key="FleetRadiusCard">12</CornerRadius>
     <CornerRadius x:Key="FleetRadiusButton">12</CornerRadius>
     <sys:Double x:Key="FleetFontTitle">28</sys:Double>
+    <sys:Double x:Key="FleetTopBarHeight">56</sys:Double>
+    <sys:Double x:Key="FleetSidebarWidth">256</sys:Double>
 
     <!-- Boutons sans chrome système : évite le rectangle blanc au survol sur fond coloré (Button par défaut WPF). -->
     <Style x:Key="FleetFlatButton" TargetType="Button">
@@ -84,5 +111,111 @@
     <Style x:Key="FleetFlatPrimaryButton" TargetType="Button" BasedOn="{StaticResource FleetFlatButton}">
         <Setter Property="Foreground" Value="{StaticResource TextOnPrimaryBrush}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <!-- TextBox sans chrome (évite le double cadre bleu du style global dans les champs « intégrés »). -->
+    <Style x:Key="FleetInlineSearchTextBox" TargetType="TextBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0,10,8,10"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource PrimaryBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border Background="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="0" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Libellés de section sidebar (PRINCIPAL / ADMINISTRATION / OUTILS) -->
+    <Style x:Key="FleetPremiumNavSectionLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource FleetTextCaptionBrush}"/>
+        <Setter Property="Margin" Value="20,14,20,6"/>
+        <Setter Property="Opacity" Value="0.85"/>
+    </Style>
+
+    <!-- Badge navigation (alertes module) -->
+    <Style x:Key="FleetPremiumNavBadge" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="6,2"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
+    </Style>
+
+    <!-- Logo marque SaaS (remplace dégradés inline dans les vues) -->
+    <Style x:Key="FleetLogoMarkBorder" TargetType="Border">
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Background" Value="{StaticResource FleetPrimaryGradientBrush}"/>
+    </Style>
+
+    <!-- Carte page premium : surface + bordure chrome + ombre légère -->
+    <Style x:Key="FleetPremiumCard" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource FleetChromeBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource FleetRadiusCard}"/>
+        <Setter Property="Padding" Value="18,16"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Effect" Value="{StaticResource ShadowSm}"/>
+    </Style>
+
+    <!-- Titre de page principal (zone contenu) -->
+    <Style x:Key="FleetPremiumPageTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+
+    <Style x:Key="FleetPremiumPageSubtitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PrimaryFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+
+    <!-- Navigation latérale premium : bordure gauche sur l’item actif -->
+    <Style x:Key="FleetPremiumNavButton" TargetType="Button">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="12,2,12,2"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="NavRoot"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="12"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          TextElement.FontWeight="{TemplateBinding FontWeight}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="NavRoot" Property="Background" Value="{StaticResource SidebarHoverBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 </ResourceDictionary>

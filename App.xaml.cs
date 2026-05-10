@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Extensions.Configuration;
@@ -22,6 +24,12 @@ namespace FleetManager
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            CultureInfo.DefaultThreadCurrentCulture = fr;
+            CultureInfo.DefaultThreadCurrentUICulture = fr;
+            Thread.CurrentThread.CurrentCulture = fr;
+            Thread.CurrentThread.CurrentUICulture = fr;
 
             // Ajouter un gestionnaire d'exceptions global pour capturer les InnerExceptions
             DispatcherUnhandledException += (s, args) =>
@@ -100,6 +108,7 @@ namespace FleetManager
             // Service de persistance des notifications
             services.AddSingleton<NotificationPersistenceService>();
             services.AddSingleton<IApplicationNavigationService, ApplicationNavigationService>();
+            services.AddSingleton<UiPreferencesService>();
             services.AddSingleton<FleetActivityNotifier>();
             services.AddTransient<ParcManagementService>();
             services.AddTransient<TcoService>();

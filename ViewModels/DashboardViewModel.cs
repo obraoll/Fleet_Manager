@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -18,7 +19,7 @@ using SkiaSharp;
 
 namespace FleetManager.ViewModels
 {
-    public class DashboardViewModel : BaseViewModel
+    public class DashboardViewModel : BaseViewModel, IDisposable
     {
         private readonly VehicleService _vehicleService;
         private readonly FuelService _fuelService;
@@ -26,6 +27,7 @@ namespace FleetManager.ViewModels
         private readonly ExportService _exportService;
         private readonly ITargetService _targetService;
         private readonly IApplicationNavigationService _applicationNavigation;
+        private readonly UiPreferencesService _uiPreferences;
 
         // Propriétés pour les indicateurs clés
         private int _totalVehicles;
@@ -106,7 +108,8 @@ namespace FleetManager.ViewModels
             StatisticsService statisticsService,
             ExportService exportService,
             ITargetService targetService,
-            IApplicationNavigationService applicationNavigation)
+            IApplicationNavigationService applicationNavigation,
+            UiPreferencesService uiPreferences)
         {
             _vehicleService = vehicleService;
             _fuelService = fuelService;
@@ -114,6 +117,8 @@ namespace FleetManager.ViewModels
             _exportService = exportService;
             _targetService = targetService;
             _applicationNavigation = applicationNavigation;
+            _uiPreferences = uiPreferences ?? throw new ArgumentNullException(nameof(uiPreferences));
+            ((INotifyPropertyChanged)_uiPreferences).PropertyChanged += UiPreferencesOnPropertyChanged;
 
             LoadDataCommand = new AsyncRelayCommand(_ => LoadDataAsync(null));
             RefreshCommand = new AsyncRelayCommand(_ => RefreshDataAsync(null));
@@ -174,6 +179,20 @@ namespace FleetManager.ViewModels
             {
                 System.Diagnostics.Debug.WriteLine($"Erreur lors de l'initialisation du chargement: {ex.Message}");
             }
+        }
+
+        private void UiPreferencesOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(UiPreferencesService.AdvancedUiMode))
+                OnPropertyChanged(nameof(ShowAdvancedUiShortcuts));
+        }
+
+        /// <summary>Raccourcis vers statistiques détaillées (masqués en interface simple).</summary>
+        public bool ShowAdvancedUiShortcuts => _uiPreferences.AdvancedUiMode;
+
+        public void Dispose()
+        {
+            ((INotifyPropertyChanged)_uiPreferences).PropertyChanged -= UiPreferencesOnPropertyChanged;
         }
 
         #region Propriétés des indicateurs clés
@@ -1325,11 +1344,8 @@ namespace FleetManager.ViewModels
             {
                 // Créer et ouvrir la fenêtre de configuration
                 var viewModel = new SettingsViewModel();
-                var window = new FleetManager.Views.SettingsWindow(viewModel)
-                {
-                    Owner = Application.Current.MainWindow,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
+                var window = new FleetManager.Views.SettingsWindow(viewModel);
+                DialogOwnerHelper.SetDialogOwner(window);
                 window.ShowDialog();
                 
                 // Après fermeture des paramètres, recharger les données si nécessaire
