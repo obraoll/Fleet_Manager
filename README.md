@@ -1,4 +1,4 @@
-﻿# Fleet Manager
+# Fleet Manager
 
 Application de gestion de parc automobile développée en C# WPF (.NET 8.0).
 
@@ -35,14 +35,15 @@ Fleet Manager est une application desktop complète pour la gestion d'un parc au
 
 1. Clonez le dépôt :
 ```bash
-git clone https://github.com/VOTRE_USERNAME/FleetManager.git
-cd FleetManager
+git clone https://github.com/obraoll/Fleet_Manager.git
+cd Fleet_Manager
 ```
 
 2. Configurez la base de données :
    - Créez une base de données MySQL nommée `fleet_manager`
    - Copiez `appsettings.example.json` vers `appsettings.json`
    - Modifiez la chaîne de connexion dans `appsettings.json` avec vos identifiants MySQL
+   - (Optionnel) Chargez des données de démo : `mysql -u root -p fleet_manager < Database/Scripts/Database_SampleData.sql`
 
 3. Restaurez les packages NuGet :
 ```bash
@@ -78,7 +79,10 @@ FleetManager/
 ├── Services/        # Services métier
 ├── Helpers/         # Utilitaires et convertisseurs
 ├── Resources/       # Styles et thèmes
-└── Migrations/      # Migrations de base de données
+├── Components/      # Composants d'interface réutilisables
+├── Themes/          # Thèmes de l'application
+├── Database/        # Migrations C#, diagnostic et scripts SQL
+└── design/          # Maquettes HTML de l'interface
 ```
 
 ## 🎨 Design
@@ -95,13 +99,7 @@ Ce projet est développé dans le cadre d'un projet BTS SIO.
 
 ## 👤 Auteur
 
-Obraoll - Etudiant BTS SIO SLAM
+Obraoll Dawn-Smith, projet réalisé pendant le BTS SIO SLAM (INSTA Paris)
 
-## 🤝 Contribution
-
-Les contributions sont les bienvenues ! N'hésitez pas à ouvrir une issue ou une pull request.
-
----
-
-**Note** : Ce projet est en développement actif. Certaines fonctionnalités peuvent être en cours d'implémentation.
-
+- GitHub : [github.com/obraoll](https://github.com/obraoll)
+- LinkedIn : [linkedin.com/in/dawn-smith-obraoll](https://www.linkedin.com/in/dawn-smith-obraoll)
